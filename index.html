@@ -949,7 +949,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v5.0.1</span>
+      <span class="version-tag">v5.0.2</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1333,7 +1333,7 @@
     <div id="correctionAdminCard" class="card card-admin hidden">
       <h2 style="color: var(--star); margin-bottom: 8px;">🛠️ 訂正願 管理メニュー（CSVアップロード・自動解析）</h2>
       <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
-        BLEND生徒連絡の回答CSVをアップロードします。「いいえ（訂正願いを出す）」のみ抽出し、複数科目の行分割および授業マスターからの担当教員補完を自動実行します。同じ考査名で中学・高校を続けて登録すると1つに統合されます。
+        BLEND生徒連絡の回答CSVをアップロードします。「いいえ（訂正願いを出す）」のみ抽出し、複数科目の行分割および授業マスターからの担当教員補完を自動実行します。同じ考査名を指定して複数回アップロードすると<strong>既存データを残したまま末尾へ追記</strong>されます（完全に同一のレコードは自動で重複除外されます）。
       </p>
 
       <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px;">
