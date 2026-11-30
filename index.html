@@ -2600,7 +2600,51 @@
       });
       deleteExamSection.classList.remove('hidden');
     }
+    
+    const renameExamInput = document.getElementById('renameExamInput');
+    const renameExamBtn = document.getElementById('renameExamBtn');
 
+    if (renameExamBtn) {
+      renameExamBtn.addEventListener('click', async () => {
+        deleteExamStatus.textContent = '';
+        deleteExamSuccess.textContent = '';
+        deleteExamError.textContent = '';
+
+        const oldTitle = deleteExamSelect.value;
+        const newTitle = renameExamInput.value.trim();
+        if (!oldTitle) return;
+        if (!newTitle) {
+          deleteExamError.textContent = '新しい考査名称を入力してください。';
+          return;
+        }
+
+        renameExamBtn.disabled = true;
+        deleteExamStatus.textContent = '考査時間割の名称を変更しています...';
+        try {
+          const res = await callGas({
+            action: 'renameExam',
+            userId: sessionAuth.userId,
+            password: sessionAuth.password,
+            oldTitle: oldTitle,
+            newTitle: newTitle
+          });
+          deleteExamStatus.textContent = '';
+          if (res.status === 'success') {
+            deleteExamSuccess.textContent = '✅ ' + res.message;
+            renameExamInput.value = '';
+            await fetchExamsData(newTitle);
+          } else {
+            deleteExamError.textContent = res.message || '名称変更に失敗しました。';
+          }
+        } catch (err) {
+          deleteExamStatus.textContent = '';
+          deleteExamError.textContent = '通信エラー: ' + err.message;
+        } finally {
+          renameExamBtn.disabled = false;
+        }
+      });
+    }
+    
     deleteExamBtn.addEventListener('click', async () => {
       deleteExamStatus.textContent = '';
       deleteExamSuccess.textContent = '';
