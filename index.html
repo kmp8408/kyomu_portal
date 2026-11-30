@@ -6,6 +6,8 @@
   <title>教務部ポータルくん</title>
   <!-- Excel読み込み用ライブラリ (SheetJS) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- PDF出力用ライブラリ (html2pdf.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       --bg-main: #f1f5f9;
@@ -942,7 +944,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v4.3.0</span>
+      <span class="version-tag">v4.4.0</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1286,8 +1288,17 @@
           </div>
         </div>
 
-        <!-- 表示ブロック切り替えボタン -->
-        <div id="examBlockFilterBar" class="block-filter-bar"></div>
+        <!-- 表示ブロック切り替え ＆ 横長PDFダウンロード -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+          <div id="examBlockFilterBar" class="block-filter-bar" style="margin-bottom: 0;"></div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <select id="examPdfSizeSelect" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+              <option value="a3">A3横（見やすい標準）</option>
+              <option value="a4">A4横（コンパクト）</option>
+            </select>
+            <button type="button" id="downloadExamPdfBtn" class="btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">📄 全体表をPDFダウンロード</button>
+          </div>
+        </div>
 
         <!-- 時間割全体テーブル -->
         <div class="exam-table-wrapper">
@@ -2907,7 +2918,194 @@
         examGridTable.appendChild(tr);
       }
     }
+    
+    // ==========================================
+    // 考査時間割：全体表 横長PDFダウンロード（A3横 / A4横）
+    // ==========================================
+    const examPdfSizeSelect = document.getElementById('examPdfSizeSelect');
+    const downloadExamPdfBtn = document.getElementById('downloadExamPdfBtn');
 
+    if (downloadExamPdfBtn) {
+      downloadExamPdfBtn.addEventListener('click', async () => {
+        if (typeof html2pdf === 'undefined') {
+          alert('PDF出力ライブラリが読み込まれていません。ページを再読み込みしてお試しください。');
+          return;
+        }
+
+        const title = examSelect.value;
+        const grid = savedExams[title];
+        if (!grid || grid.length === 0) {
+          alert('出力する考査時間割データがありません。');
+          return;
+        }
+
+        const paperSize = examPdfSizeSelect ? examPdfSizeSelect.value : 'a3';
+        const sizeLabel = paperSize === 'a3' ? 'A3横' : 'A4横';
+        const origBtnText = downloadExamPdfBtn.textContent;
+        downloadExamPdfBtn.disabled = true;
+        downloadExamPdfBtn.textContent = '⏳ PDF生成中...';
+
+        // 画面外の印刷用コンテナを生成（常に全ブロックを展開して描画）
+        const pdfWrapper = document.createElement('div');
+        pdfWrapper.style.position = 'fixed';
+        pdfWrapper.style.left = '-20000px';
+        pdfWrapper.style.top = '0';
+        pdfWrapper.style.backgroundColor = '#ffffff';
+        pdfWrapper.style.color = '#1e293b';
+        pdfWrapper.style.padding = '16px';
+        pdfWrapper.style.fontFamily = '"Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+
+        const teacherLabel = sessionAuth.teacherName.endsWith('先生')
+          ? sessionAuth.teacherName
+          : sessionAuth.teacherName + '先生';
+
+        const headerDiv = document.createElement('div');
+        headerDiv.style.display = 'flex';
+        headerDiv.style.justifyContent = 'space-between';
+        headerDiv.style.alignItems = 'center';
+        headerDiv.style.marginBottom = '10px';
+        headerDiv.style.paddingBottom = '8px';
+        headerDiv.style.borderBottom = '2px solid #0284c7';
+        headerDiv.innerHTML = `
+          <div>
+            <div style="font-size: 18px; font-weight: bold; color: #0f172a;">📅 ${escapeHtml(title)}</div>
+            <div style="font-size: 12px; color: #475569; margin-top: 2px;">対象教員：<strong>${escapeHtml(teacherLabel)}</strong>（オレンジ枠：作成者 ／ ブルー枠：監督・別室・控え）</div>
+          </div>
+          <div style="display: flex; gap: 12px; font-size: 13px; font-weight: bold;">
+            <span style="background: #ffedd5; color: #9a3412; border: 1px solid #f97316; padding: 5px 12px; border-radius: 6px;">${escapeHtml(examCreatorCountText.textContent)}</span>
+            <span style="background: #dbeafe; color: #1e40af; border: 1px solid #2563eb; padding: 5px 12px; border-radius: 6px;">${escapeHtml(examSupCountText.textContent)} ${escapeHtml(examSupSubText.textContent)}</span>
+          </div>
+        `;
+        pdfWrapper.appendChild(headerDiv);
+
+        const pdfTable = document.createElement('table');
+        pdfTable.style.borderCollapse = 'collapse';
+        pdfTable.style.fontSize = '11px';
+        pdfTable.style.width = 'max-content';
+
+        const allBlocks = detectExamBlocks(grid);
+        let inNoteSection = false;
+
+        for (let r = 0; r < grid.length; r++) {
+          const row = grid[r];
+          const col0 = String(row[0] || '').trim();
+          const tr = document.createElement('tr');
+
+          const isHeaderRow = col0.replace(/\s+/g, '').includes('クラス') && col0.replace(/\s+/g, '').includes('時間割');
+          if (col0 === '補足情報') inNoteSection = true;
+
+          allBlocks.forEach((b, bIdx) => {
+            if (bIdx > 0) {
+              const sepTd = document.createElement('td');
+              sepTd.style.backgroundColor = '#e2e8f0';
+              sepTd.style.width = '8px';
+              sepTd.style.minWidth = '8px';
+              sepTd.style.border = '1px solid #94a3b8';
+              tr.appendChild(sepTd);
+            }
+
+            for (let c = b.startCol; c <= b.endCol; c++) {
+              const td = document.createElement('td');
+              const rawVal = String(row[c] || '').trim();
+              const isLabelCol = (c === b.startCol || c === b.startCol + 1);
+
+              td.style.border = '1px solid #94a3b8';
+              td.style.padding = '4px 6px';
+              td.style.textAlign = inNoteSection ? 'left' : 'center';
+              td.style.whiteSpace = inNoteSection ? 'normal' : 'nowrap';
+              td.style.verticalAlign = 'middle';
+
+              if (isHeaderRow) {
+                td.style.backgroundColor = '#e2e8f0';
+                td.style.fontWeight = 'bold';
+                td.style.color = '#0f172a';
+                td.style.borderTop = '2px solid #475569';
+                td.style.borderBottom = '2px solid #475569';
+              } else if (inNoteSection) {
+                td.style.backgroundColor = '#fefce8';
+                td.style.color = '#713f12';
+              } else if (isLabelCol) {
+                td.style.backgroundColor = '#f1f5f9';
+                td.style.fontWeight = 'bold';
+                td.style.color = '#334155';
+              } else if (col0 === '作成者') {
+                td.style.backgroundColor = '#ffffff';
+                td.style.color = '#475569';
+              } else if (col0 === '監督') {
+                td.style.backgroundColor = '#ffffff';
+                td.style.color = '#0f172a';
+                td.style.borderBottom = '2px solid #64748b';
+              } else {
+                td.style.backgroundColor = '#f8fafc';
+                td.style.fontWeight = 'bold';
+                td.style.color = '#1e293b';
+                td.style.borderTop = '2px solid #64748b';
+              }
+
+              // 本人セルの装飾（PDF画像化でくっきり出るようborderと背景色で強調）
+              if (!isHeaderRow && !inNoteSection && !isLabelCol) {
+                if (col0 === '作成者' && isMyTeacherCell(rawVal)) {
+                  td.style.backgroundColor = '#ffedd5';
+                  td.style.color = '#9a3412';
+                  td.style.fontWeight = 'bold';
+                  td.style.border = '2px solid #f97316';
+                } else if (col0 === '監督' && isMyTeacherCell(rawVal)) {
+                  td.style.backgroundColor = '#dbeafe';
+                  td.style.color = '#1e40af';
+                  td.style.fontWeight = 'bold';
+                  td.style.border = '2px solid #2563eb';
+                }
+              }
+
+              td.innerHTML = escapeHtml(rawVal).replace(/\n/g, '<br>');
+              tr.appendChild(td);
+            }
+          });
+
+          pdfTable.appendChild(tr);
+        }
+
+        pdfWrapper.appendChild(pdfTable);
+        document.body.appendChild(pdfWrapper);
+
+        try {
+          const fullWidth = pdfWrapper.scrollWidth;
+          pdfWrapper.style.width = fullWidth + 'px';
+
+          const safeTitle = title.replace(/[\\/:*?"<>|]/g, '_');
+          const safeName = sessionAuth.teacherName.replace(/[\s \\/:"*?<>|]/g, '');
+          const fileName = `${safeTitle}_${safeName}_${sizeLabel}.pdf`;
+
+          const opt = {
+            margin: [6, 6, 6, 6],
+            filename: fileName,
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: {
+              scale: 2,
+              useCORS: true,
+              width: fullWidth,
+              windowWidth: fullWidth,
+              scrollX: 0,
+              scrollY: 0
+            },
+            jsPDF: {
+              unit: 'mm',
+              format: paperSize,
+              orientation: 'landscape'
+            }
+          };
+
+          await html2pdf().set(opt).from(pdfWrapper).save();
+        } catch (err) {
+          alert('PDF生成中にエラーが発生しました: ' + err.message);
+        } finally {
+          document.body.removeChild(pdfWrapper);
+          downloadExamPdfBtn.disabled = false;
+          downloadExamPdfBtn.textContent = origBtnText;
+        }
+      });
+    }
+    
     // ==========================================
     // 5. ユーザー一覧管理 モジュール（新スイッチ＆プリセット設計）
     // ==========================================
