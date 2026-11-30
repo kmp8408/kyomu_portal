@@ -949,7 +949,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v4.6.0</span>
+      <span class="version-tag">v5.0.0</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1018,16 +1018,16 @@
           <span id="tileExamBadge" class="tile-badge">全体閲覧・コマ集計</span>
         </div>
 
-        <!-- タイル3：訂正願（今後追加予定） -->
-        <div id="tileCorrection" class="portal-tile disabled-tile">
+        <!-- タイル3：訂正願 -->
+        <div id="tileCorrection" class="portal-tile">
           <div>
             <div class="tile-icon">📝</div>
             <div class="tile-title">訂正願</div>
             <div class="tile-desc">
-              定期考査の点数訂正・成績訂正に関する申請と一覧管理を行います。
+              生徒連絡CSVから点数訂正願を自動解析し、担当教員別の訂正一覧を確認・管理します。
             </div>
           </div>
-          <span class="tile-badge coming">今後追加予定（準備中）</span>
+          <span id="tileCorrectionBadge" class="tile-badge">閲覧可能</span>
         </div>
 
         <!-- タイル4：ユーザー一覧管理（admin・管理職のみ表示） -->
@@ -1324,7 +1324,154 @@
       </div>
     </div>
   </div>
+  
+  <!-- ========================================================
+       4-2. 訂正願画面
+       ======================================================== -->
+  <div id="correctionAppView" class="container-wide hidden">
+    <!-- 訂正担当者・admin専用：CSVアップロード・解析プレビュー・名称変更/削除パネル -->
+    <div id="correctionAdminCard" class="card card-admin hidden">
+      <h2 style="color: var(--star); margin-bottom: 8px;">🛠️ 訂正願 管理メニュー（CSVアップロード・自動解析）</h2>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+        BLEND生徒連絡の回答CSVをアップロードします。「いいえ（訂正願いを出す）」のみ抽出し、複数科目の行分割および授業マスターからの担当教員補完を自動実行します。同じ考査名で中学・高校を続けて登録すると1つに統合されます。
+      </p>
 
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px;">
+        <div class="form-group" style="flex: 1; min-width: 260px; max-width: 440px; margin-bottom: 0;">
+          <label for="corrExamTitleInput">考査名称（保存名）</label>
+          <input type="text" id="corrExamTitleInput" placeholder="例：2026年度 2学期中間考査" />
+        </div>
+        <div class="form-group" style="min-width: 200px; max-width: 240px; margin-bottom: 0;">
+          <label for="corrDivisionSelect">学校区分（クラス接頭辞）</label>
+          <select id="corrDivisionSelect">
+            <option value="M">中学（M1年A組〜）</option>
+            <option value="H" selected>高校（H1年A組〜）</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="corrDropZone" class="drop-zone">
+        <div style="font-size: 2rem;">📝</div>
+        <strong>生徒連絡回答CSVファイル（.csv）をここにドラッグ＆ドロップ</strong>
+        <p>またはクリックしてファイルを選択してください（中学・高校それぞれアップロード可能）</p>
+        <input type="file" id="corrFileInput" accept=".csv" class="hidden" />
+      </div>
+
+      <div id="corrPreviewArea" class="hidden" style="margin-top: 18px;">
+        <div id="corrParseStatus" style="font-size: 0.92rem; color: var(--accent); font-weight: bold; margin-bottom: 10px;"></div>
+        <div id="corrUnassignedAlert" class="notice-box hidden" style="background-color: #fef3c7; border-left-color: #d97706; color: #92400e;"></div>
+
+        <div style="overflow-x: auto; max-height: 360px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px;">
+          <table class="std-table" style="margin-top: 0; font-size: 0.85rem;">
+            <thead>
+              <tr>
+                <th>クラス</th>
+                <th>番号</th>
+                <th>生徒名</th>
+                <th style="min-width: 130px;">科目（編集可）</th>
+                <th style="min-width: 150px;">担当教員（編集可）</th>
+                <th>訂正内容詳細</th>
+              </tr>
+            </thead>
+            <tbody id="corrPreviewTableBody"></tbody>
+          </table>
+        </div>
+
+        <button type="button" id="uploadCorrSaveBtn" class="btn-success">☁️ この内容でサーバーに保存・公開する</button>
+        <div id="uploadCorrStatus" class="status-msg"></div>
+        <div id="uploadCorrSuccess" class="success-msg"></div>
+        <div id="uploadCorrError" class="error-msg"></div>
+      </div>
+
+      <div id="deleteCorrSection" class="delete-survey-box hidden">
+        <label style="font-size: 0.88rem; font-weight: bold; color: var(--text-muted);">✏️ 登録済み訂正願の名称変更・削除</label>
+        <div class="delete-row">
+          <select id="deleteCorrSelect"></select>
+          <input type="text" id="renameCorrInput" placeholder="新しい考査名称を入力" style="max-width: 280px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;" />
+          <button type="button" id="renameCorrBtn" class="btn-primary" style="padding: 7px 14px; font-size: 0.88rem;">名称を変更</button>
+          <button type="button" id="deleteCorrBtn" class="btn-danger">選択した訂正願を削除</button>
+        </div>
+        <div id="deleteCorrStatus" class="status-msg"></div>
+        <div id="deleteCorrSuccess" class="success-msg"></div>
+        <div id="deleteCorrError" class="error-msg"></div>
+      </div>
+    </div>
+
+    <!-- 全教員共通：訂正願 一覧表示カード -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h2>📝 訂正願 一覧</h2>
+        <button type="button" id="reloadCorrBtn" class="btn-outline" style="font-size: 0.85rem; padding: 6px 12px;">🔄 最新データを再取得</button>
+      </div>
+
+      <div id="corrLoadStatus" class="status-msg" style="margin-top: 10px;"></div>
+      <div id="noCorrMsg" class="error-msg hidden" style="margin-top: 10px;"></div>
+
+      <div id="corrContentArea" class="hidden">
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-top: 14px;">
+          <div class="form-group" style="min-width: 260px; margin-bottom: 0;">
+            <label for="corrExamSelect">表示する考査</label>
+            <select id="corrExamSelect"></select>
+          </div>
+          <div id="corrMetaInfo" style="font-size: 0.84rem; color: var(--text-muted); padding-bottom: 8px;"></div>
+        </div>
+
+        <!-- 全閲覧・編集権限者向けフィルタバー -->
+        <div id="corrFilterBar" class="hidden" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--bg-sub); border: 1px solid var(--border-light); border-radius: 8px; padding: 12px 16px; margin-top: 14px;">
+          <div>
+            <label style="font-size: 0.78rem; font-weight: bold; color: var(--text-muted); display: block;">区分</label>
+            <select id="corrFilterDiv" style="padding: 5px 10px; font-size: 0.86rem;">
+              <option value="ALL">すべて（中高）</option>
+              <option value="M">中学 (M)</option>
+              <option value="H">高校 (H)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; font-weight: bold; color: var(--text-muted); display: block;">クラス</label>
+            <select id="corrFilterClass" style="padding: 5px 10px; font-size: 0.86rem;">
+              <option value="ALL">すべてのクラス</option>
+            </select>
+          </div>
+          <div style="flex: 1; min-width: 200px;">
+            <label style="font-size: 0.78rem; font-weight: bold; color: var(--text-muted); display: block;">教員名・科目・生徒名で検索</label>
+            <input type="text" id="corrSearchInput" placeholder="例：森、数学、松田、田中..." style="width: 100%; padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.86rem;" />
+          </div>
+          <div id="corrOnlyUnassignedWrap" class="hidden" style="padding-top: 16px;">
+            <label style="font-size: 0.84rem; font-weight: bold; color: #b45309; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+              <input type="checkbox" id="corrOnlyUnassignedChk" /> ⚠️ 担当未確定のみ
+            </label>
+          </div>
+        </div>
+
+        <!-- 件数サマリー -->
+        <div id="corrSummaryInfo" style="margin: 14px 0 10px; font-size: 0.92rem; font-weight: bold; color: var(--text-main);"></div>
+
+        <!-- 該当なしメッセージ（一般教員で0件のとき） -->
+        <div id="corrZeroResultBox" class="hidden" style="background-color: var(--success-light); border: 1px solid #6ee7b7; color: #065f46; padding: 24px; border-radius: 10px; text-align: center; font-weight: bold; font-size: 1.05rem; margin-top: 12px;">
+          ✅ 該当なし（現在、該当する訂正願いはありません）
+        </div>
+
+        <!-- 訂正願テーブル -->
+        <div id="corrTableWrapper" style="overflow-x: auto;">
+          <table class="std-table">
+            <thead>
+              <tr>
+                <th style="width: 72px;">区分</th>
+                <th style="width: 110px;">クラス</th>
+                <th style="width: 70px;">番号</th>
+                <th style="width: 120px;">生徒名</th>
+                <th style="width: 130px;">科目</th>
+                <th style="width: 160px;">担当教員</th>
+                <th>訂正内容詳細</th>
+              </tr>
+            </thead>
+            <tbody id="corrTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  
   <!-- ========================================================
        5. ユーザー一覧管理画面（admin / 管理職）
        ======================================================== -->
@@ -1449,14 +1596,17 @@
     const tileSurveyBadge = document.getElementById('tileSurveyBadge');
     const tileExam = document.getElementById('tileExam');
     const tileExamBadge = document.getElementById('tileExamBadge');
+    const tileCorrection = document.getElementById('tileCorrection');
+    const tileCorrectionBadge = document.getElementById('tileCorrectionBadge');
     const tileUsers = document.getElementById('tileUsers');
     const tileUsersDesc = document.getElementById('tileUsersDesc');
     const tileUsersBadge = document.getElementById('tileUsersBadge');
 
     const surveyAppView = document.getElementById('surveyAppView');
     const examAppView = document.getElementById('examAppView');
+    const correctionAppView = document.getElementById('correctionAppView');
     const usersAppView = document.getElementById('usersAppView');
-
+    
     // ==========================================
     // 共通ユーティリティ
     // ==========================================
@@ -1647,6 +1797,22 @@
         tileExamBadge.className = 'tile-badge coming';
       }
 
+      const hasCorrAny = p.correctionEdit || p.correctionViewAll || p.correctionSelf;
+      tileCorrection.classList.toggle('disabled-tile', !hasCorrAny);
+      if (p.correctionEdit) {
+        tileCorrectionBadge.textContent = '編集・CSV登録可 ＋ 全閲覧';
+        tileCorrectionBadge.className = 'tile-badge edit';
+      } else if (p.correctionViewAll) {
+        tileCorrectionBadge.textContent = '全閲覧可';
+        tileCorrectionBadge.className = 'tile-badge';
+      } else if (p.correctionSelf) {
+        tileCorrectionBadge.textContent = '個閲覧（自分宛ての訂正）';
+        tileCorrectionBadge.className = 'tile-badge';
+      } else {
+        tileCorrectionBadge.textContent = '閲覧権限なし';
+        tileCorrectionBadge.className = 'tile-badge coming';
+      }
+
       if (p.usersEdit) {
         tileUsers.classList.remove('hidden');
         tileUsersDesc.textContent = '教員マスターの登録・編集、および各機能の権限スイッチ設定を行います。';
@@ -1663,6 +1829,7 @@
       portalView.classList.toggle('hidden', screenName !== 'portal');
       surveyAppView.classList.toggle('hidden', screenName !== 'survey');
       examAppView.classList.toggle('hidden', screenName !== 'exam');
+      correctionAppView.classList.toggle('hidden', screenName !== 'correction');
       usersAppView.classList.toggle('hidden', screenName !== 'users');
       backToPortalBtn.classList.toggle('hidden', screenName === 'portal');
     }
@@ -1680,6 +1847,10 @@
       if (!tileExam.classList.contains('disabled-tile')) openExamApp();
     });
 
+    tileCorrection.addEventListener('click', () => {
+      if (!tileCorrection.classList.contains('disabled-tile')) openCorrectionApp();
+    });
+
     tileUsers.addEventListener('click', () => openUsersApp());
 
     logoutBtn.addEventListener('click', () => {
@@ -1690,6 +1861,9 @@
       savedExams = {};
       savedExamMeta = {};
       examsLoaded = false;
+      savedCorrections = {};
+      savedCorrMeta = {};
+      correctionsLoaded = false;
       passwordInput.value = '';
       loginError.textContent = '';
       loginStatus.textContent = '';
@@ -1698,6 +1872,7 @@
       portalView.classList.add('hidden');
       surveyAppView.classList.add('hidden');
       examAppView.classList.add('hidden');
+      correctionAppView.classList.add('hidden');
       usersAppView.classList.add('hidden');
       loginView.classList.remove('hidden');
     });
@@ -3278,6 +3453,1008 @@
           downloadExamPdfBtn.textContent = origBtnText;
         }
       });
+    }
+    
+    // ==========================================
+    // 4-2. 訂正願 モジュール（Q2自動分割・授業マスター補完・表示・管理）
+    // ==========================================
+    let stagedCorrections = [];
+    let savedCorrections = {};
+    let savedCorrMeta = {};
+    let correctionsLoaded = false;
+    let corrCanViewAll = false;
+    let corrCanEdit = false;
+
+    // 中学・高校 授業マスター（クラス×科目 → 担当教員）
+    const BUILTIN_CLASS_MASTER = [
+      // 中学 (M)
+      { div: 'M', grade: 1, cls: 'A', subj: '国語', teachers: '上松貢・林勇介' },
+      { div: 'M', grade: 1, cls: 'B', subj: '国語', teachers: '上松貢・林勇介' },
+      { div: 'M', grade: 1, cls: 'C', subj: '国語', teachers: '上松貢・林勇介' },
+      { div: 'M', grade: 2, cls: 'A', subj: '国語', teachers: '林勇介' },
+      { div: 'M', grade: 2, cls: 'B', subj: '国語', teachers: '林勇介' },
+      { div: 'M', grade: 2, cls: 'C', subj: '国語', teachers: '小島源太朗' },
+      { div: 'M', grade: 3, cls: 'A', subj: '国語', teachers: '川口麻衣子' },
+      { div: 'M', grade: 3, cls: 'B', subj: '国語', teachers: '川口麻衣子' },
+      { div: 'M', grade: 1, cls: 'A', subj: '社会', teachers: '谷上京' },
+      { div: 'M', grade: 1, cls: 'B', subj: '社会', teachers: '谷上京' },
+      { div: 'M', grade: 1, cls: 'C', subj: '社会', teachers: '谷上京' },
+      { div: 'M', grade: 2, cls: 'A', subj: '社会', teachers: '藤本優子' },
+      { div: 'M', grade: 2, cls: 'B', subj: '社会', teachers: '藤本優子' },
+      { div: 'M', grade: 2, cls: 'C', subj: '社会', teachers: '藤本優子' },
+      { div: 'M', grade: 3, cls: 'A', subj: '社会', teachers: '藤本優子' },
+      { div: 'M', grade: 3, cls: 'B', subj: '社会', teachers: '藤本優子' },
+      { div: 'M', grade: 1, cls: 'A', subj: '数学', teachers: '芳野一輝・中原恒夫' },
+      { div: 'M', grade: 1, cls: 'B', subj: '数学', teachers: '芳野一輝・中原恒夫' },
+      { div: 'M', grade: 1, cls: 'C', subj: '数学', teachers: '芳野一輝・中原恒夫' },
+      { div: 'M', grade: 2, cls: 'A', subj: '数学', teachers: '奥田悠登・籔内久美子' },
+      { div: 'M', grade: 2, cls: 'B', subj: '数学', teachers: '奥田悠登・籔内久美子' },
+      { div: 'M', grade: 2, cls: 'C', subj: '数学', teachers: '奥田悠登・籔内久美子' },
+      { div: 'M', grade: 3, cls: 'A', subj: '数学', teachers: '大黒翔生' },
+      { div: 'M', grade: 3, cls: 'B', subj: '数学', teachers: '大黒翔生・森堅詞' },
+      { div: 'M', grade: 1, cls: 'A', subj: '理科①', teachers: '尾関優一' },
+      { div: 'M', grade: 1, cls: 'A', subj: '理科②', teachers: '嶋田妹子' },
+      { div: 'M', grade: 1, cls: 'B', subj: '理科①', teachers: '尾関優一' },
+      { div: 'M', grade: 1, cls: 'B', subj: '理科②', teachers: '嶋田妹子' },
+      { div: 'M', grade: 1, cls: 'C', subj: '理科①', teachers: '尾関優一' },
+      { div: 'M', grade: 1, cls: 'C', subj: '理科②', teachers: '嶋田妹子' },
+      { div: 'M', grade: 2, cls: 'A', subj: '理科①', teachers: '尾関優一' },
+      { div: 'M', grade: 2, cls: 'A', subj: '理科②', teachers: '坂田啓三' },
+      { div: 'M', grade: 2, cls: 'B', subj: '理科①', teachers: '尾関優一' },
+      { div: 'M', grade: 2, cls: 'B', subj: '理科②', teachers: '坂田啓三' },
+      { div: 'M', grade: 2, cls: 'C', subj: '理科①', teachers: '尾関優一' },
+      { div: 'M', grade: 2, cls: 'C', subj: '理科②', teachers: '坂田啓三' },
+      { div: 'M', grade: 3, cls: 'A', subj: '理科①', teachers: '酒井祥生' },
+      { div: 'M', grade: 3, cls: 'A', subj: '理科②', teachers: '飯田卓也' },
+      { div: 'M', grade: 3, cls: 'B', subj: '理科①', teachers: '酒井祥生' },
+      { div: 'M', grade: 3, cls: 'B', subj: '理科②', teachers: '飯田卓也' },
+      { div: 'M', grade: 1, cls: 'A', subj: '音楽', teachers: '山寺由利子' },
+      { div: 'M', grade: 1, cls: 'B', subj: '音楽', teachers: '山寺由利子' },
+      { div: 'M', grade: 1, cls: 'C', subj: '音楽', teachers: '山寺由利子' },
+      { div: 'M', grade: 2, cls: 'A', subj: '音楽', teachers: '山寺由利子' },
+      { div: 'M', grade: 2, cls: 'B', subj: '音楽', teachers: '山寺由利子' },
+      { div: 'M', grade: 2, cls: 'C', subj: '音楽', teachers: '山寺由利子' },
+      { div: 'M', grade: 3, cls: 'A', subj: '音楽', teachers: '山寺由利子' },
+      { div: 'M', grade: 3, cls: 'B', subj: '音楽', teachers: '山寺由利子' },
+      { div: 'M', grade: 1, cls: 'A', subj: '美術', teachers: '山木雅憲' },
+      { div: 'M', grade: 1, cls: 'B', subj: '美術', teachers: '山木雅憲' },
+      { div: 'M', grade: 1, cls: 'C', subj: '美術', teachers: '山木雅憲' },
+      { div: 'M', grade: 2, cls: 'A', subj: '美術', teachers: '山木雅憲' },
+      { div: 'M', grade: 2, cls: 'B', subj: '美術', teachers: '山木雅憲' },
+      { div: 'M', grade: 2, cls: 'C', subj: '美術', teachers: '山木雅憲' },
+      { div: 'M', grade: 3, cls: 'A', subj: '美術', teachers: '山木雅憲' },
+      { div: 'M', grade: 3, cls: 'B', subj: '美術', teachers: '山木雅憲' },
+      { div: 'M', grade: 1, cls: 'ALL', subj: '保健体育', teachers: '白垣友康・園部皓右・友谷康子' },
+      { div: 'M', grade: 2, cls: 'ALL', subj: '保健体育', teachers: '白垣友康・園部皓右・髙屋有須' },
+      { div: 'M', grade: 3, cls: 'ALL', subj: '保健体育', teachers: '髙橋侑也・友谷康子' },
+      { div: 'M', grade: 1, cls: 'A', subj: '技術・家庭', teachers: '田中敏文・村山泉美' },
+      { div: 'M', grade: 1, cls: 'B', subj: '技術・家庭', teachers: '田中敏文・村山泉美' },
+      { div: 'M', grade: 1, cls: 'C', subj: '技術・家庭', teachers: '田中敏文・村山泉美' },
+      { div: 'M', grade: 2, cls: 'A', subj: '技術・家庭', teachers: '田中敏文・村山泉美' },
+      { div: 'M', grade: 2, cls: 'B', subj: '技術・家庭', teachers: '田中敏文・村山泉美' },
+      { div: 'M', grade: 2, cls: 'C', subj: '技術・家庭', teachers: '田中敏文・村山泉美' },
+      { div: 'M', grade: 3, cls: 'A', subj: '技術・家庭', teachers: '田中敏文・村山泉美' },
+      { div: 'M', grade: 3, cls: 'B', subj: '技術・家庭', teachers: '田中敏文・村山泉美' },
+      { div: 'M', grade: 1, cls: 'A', subj: '英語', teachers: '花坂耕治・二宗厚貴・ｱｰﾝﾂﾆｯｸﾌﾛﾘｱﾝ' },
+      { div: 'M', grade: 1, cls: 'B', subj: '英語', teachers: '花坂耕治・二宗厚貴・ｱｰﾝﾂﾆｯｸﾌﾛﾘｱﾝ' },
+      { div: 'M', grade: 1, cls: 'C', subj: '英語', teachers: '花坂耕治・二宗厚貴・ｱｰﾝﾂﾆｯｸﾌﾛﾘｱﾝ' },
+      { div: 'M', grade: 2, cls: 'A', subj: '英語', teachers: '松原里穂・二宗厚貴・ｱｰﾝﾂﾆｯｸﾌﾛﾘｱﾝ' },
+      { div: 'M', grade: 2, cls: 'B', subj: '英語', teachers: '松原里穂・二宗厚貴・ｱｰﾝﾂﾆｯｸﾌﾛﾘｱﾝ' },
+      { div: 'M', grade: 2, cls: 'C', subj: '英語', teachers: '松原里穂・二宗厚貴・ｱｰﾝﾂﾆｯｸﾌﾛﾘｱﾝ' },
+      { div: 'M', grade: 3, cls: 'A', subj: '英語', teachers: '中村優希・ｱｰﾝﾂﾆｯｸﾌﾛﾘｱﾝ' },
+      { div: 'M', grade: 3, cls: 'B', subj: '英語', teachers: '中村優希・ｱｰﾝﾂﾆｯｸﾌﾛﾘｱﾝ' },
+      { div: 'M', grade: 1, cls: 'ALL', subj: '宗教', teachers: '石黒直人' },
+      { div: 'M', grade: 2, cls: 'ALL', subj: '宗教', teachers: '梶山満夫' },
+      { div: 'M', grade: 3, cls: 'ALL', subj: '宗教', teachers: '石黒直人' },
+
+      // 高校 (H)
+      { div: 'H', grade: 1, cls: 'A', subj: '現代の国語', teachers: '山田佳奈' },
+      { div: 'H', grade: 1, cls: 'A', subj: '言語文化', teachers: '松田笙' },
+      { div: 'H', grade: 1, cls: 'B', subj: '現代の国語', teachers: '山田佳奈' },
+      { div: 'H', grade: 1, cls: 'B', subj: '言語文化', teachers: '松田笙' },
+      { div: 'H', grade: 1, cls: 'C', subj: '現代の国語', teachers: '山田佳奈' },
+      { div: 'H', grade: 1, cls: 'C', subj: '言語文化', teachers: '松田笙' },
+      { div: 'H', grade: 1, cls: 'D', subj: '現代の国語', teachers: '山田佳奈' },
+      { div: 'H', grade: 1, cls: 'D', subj: '言語文化', teachers: '山田佳奈' },
+      { div: 'H', grade: 1, cls: 'E', subj: '現代の国語', teachers: '山田佳奈' },
+      { div: 'H', grade: 1, cls: 'E', subj: '言語文化', teachers: '山田佳奈' },
+      { div: 'H', grade: 1, cls: 'F', subj: '現代の国語', teachers: '小島源太朗' },
+      { div: 'H', grade: 1, cls: 'F', subj: '言語文化', teachers: '小島源太朗' },
+      { div: 'H', grade: 2, cls: 'A', subj: '国語演習①', teachers: '小島源太朗' },
+      { div: 'H', grade: 2, cls: 'A', subj: '文学国語', teachers: '小川幸洋' },
+      { div: 'H', grade: 2, cls: 'A', subj: '論理国語', teachers: '池原来美' },
+      { div: 'H', grade: 2, cls: 'B', subj: '国語演習①', teachers: '小島源太朗' },
+      { div: 'H', grade: 2, cls: 'B', subj: '文学国語', teachers: '小川幸洋' },
+      { div: 'H', grade: 2, cls: 'B', subj: '論理国語', teachers: '池原来美' },
+      { div: 'H', grade: 2, cls: 'C', subj: '国語演習①', teachers: '小島源太朗' },
+      { div: 'H', grade: 2, cls: 'C', subj: '文学国語', teachers: '小川幸洋' },
+      { div: 'H', grade: 2, cls: 'C', subj: '論理国語', teachers: '池原来美' },
+      { div: 'H', grade: 2, cls: 'D', subj: '古典探究', teachers: '角田陽子' },
+      { div: 'H', grade: 2, cls: 'D', subj: '国語演習①', teachers: '池原来美' },
+      { div: 'H', grade: 2, cls: 'D', subj: '論理国語', teachers: '的場和博' },
+      { div: 'H', grade: 2, cls: 'E', subj: '論理国語', teachers: '的場和博' },
+      { div: 'H', grade: 2, cls: 'E', subj: '古典探究', teachers: '角田陽子' },
+      { div: 'H', grade: 2, cls: 'E', subj: '国語演習①', teachers: '池原来美' },
+      { div: 'H', grade: 2, cls: 'F', subj: '国語演習①', teachers: '小島源太朗' },
+      { div: 'H', grade: 3, cls: 'A', subj: '国語演習①', teachers: '的場和博' },
+      { div: 'H', grade: 3, cls: 'A', subj: '国語演習②', teachers: '的場和博' },
+      { div: 'H', grade: 3, cls: 'A', subj: '文学国語', teachers: '小川幸洋' },
+      { div: 'H', grade: 3, cls: 'A', subj: '論理国語', teachers: '小川幸洋' },
+      { div: 'H', grade: 3, cls: 'B', subj: '国語演習①', teachers: '的場和博' },
+      { div: 'H', grade: 3, cls: 'B', subj: '国語演習②', teachers: '的場和博' },
+      { div: 'H', grade: 3, cls: 'B', subj: '文学国語', teachers: '小川幸洋' },
+      { div: 'H', grade: 3, cls: 'B', subj: '論理国語', teachers: '小川幸洋' },
+      { div: 'H', grade: 3, cls: 'C', subj: '国語演習①', teachers: '的場和博' },
+      { div: 'H', grade: 3, cls: 'C', subj: '国語演習②', teachers: '的場和博' },
+      { div: 'H', grade: 3, cls: 'C', subj: '文学国語', teachers: '小川幸洋' },
+      { div: 'H', grade: 3, cls: 'C', subj: '論理国語', teachers: '小川幸洋' },
+      { div: 'H', grade: 3, cls: 'D', subj: '古典探究', teachers: '川口麻衣子' },
+      { div: 'H', grade: 3, cls: 'D', subj: '論理国語', teachers: '松田笙' },
+      { div: 'H', grade: 3, cls: 'D', subj: '国語演習①', teachers: '川口麻衣子' },
+      { div: 'H', grade: 3, cls: 'E', subj: '国語演習①', teachers: '的場和博' },
+      { div: 'H', grade: 3, cls: 'F', subj: '国語演習①', teachers: '小島源太朗' },
+      { div: 'H', grade: 1, cls: 'ALL', subj: '地理総合', teachers: '灰谷政則' },
+      { div: 'H', grade: 1, cls: 'ALL', subj: '歴史総合', teachers: '神田雄太' },
+      { div: 'H', grade: 2, cls: 'A', subj: '日本史演習', teachers: '松島芳久' },
+      { div: 'H', grade: 2, cls: 'A', subj: '日本史探究', teachers: '谷川颯太' },
+      { div: 'H', grade: 2, cls: 'B', subj: '日本史探究', teachers: '谷川颯太' },
+      { div: 'H', grade: 2, cls: 'B', subj: '世界史探究', teachers: '立山典和' },
+      { div: 'H', grade: 2, cls: 'B', subj: '日本史演習', teachers: '松島芳久' },
+      { div: 'H', grade: 2, cls: 'B', subj: '世界史演習', teachers: '立山典和' },
+      { div: 'H', grade: 2, cls: 'C', subj: '日本史演習', teachers: '松島芳久' },
+      { div: 'H', grade: 2, cls: 'C', subj: '日本史探究', teachers: '谷川颯太' },
+      { div: 'H', grade: 2, cls: 'D', subj: '日本史探究', teachers: '谷川颯太' },
+      { div: 'H', grade: 2, cls: 'D', subj: '世界史探究', teachers: '立山典和' },
+      { div: 'H', grade: 2, cls: 'E', subj: '日本史探究', teachers: '谷川颯太' },
+      { div: 'H', grade: 2, cls: 'E', subj: '世界史探究', teachers: '立山典和' },
+      { div: 'H', grade: 2, cls: 'F', subj: '総合社会', teachers: '富来豪' },
+      { div: 'H', grade: 3, cls: 'A', subj: '日本史演習', teachers: '浅田隆裕' },
+      { div: 'H', grade: 3, cls: 'A', subj: '日本史探究', teachers: '浅田隆裕' },
+      { div: 'H', grade: 3, cls: 'B', subj: '世界史探究', teachers: '柏原愛斗' },
+      { div: 'H', grade: 3, cls: 'B', subj: '日本史探究', teachers: '浅田隆裕' },
+      { div: 'H', grade: 3, cls: 'B', subj: '世界史演習', teachers: '柏原愛斗' },
+      { div: 'H', grade: 3, cls: 'B', subj: '日本史演習', teachers: '浅田隆裕' },
+      { div: 'H', grade: 3, cls: 'C', subj: '日本史探究', teachers: '浅田隆裕' },
+      { div: 'H', grade: 3, cls: 'C', subj: '日本史演習', teachers: '浅田隆裕' },
+      { div: 'H', grade: 3, cls: 'D', subj: '世界史探究', teachers: '柏原愛斗' },
+      { div: 'H', grade: 3, cls: 'D', subj: '日本史探究', teachers: '大前智宏' },
+      { div: 'H', grade: 2, cls: 'A', subj: '公共', teachers: '谷上京' },
+      { div: 'H', grade: 2, cls: 'B', subj: '公共', teachers: '谷上京' },
+      { div: 'H', grade: 2, cls: 'C', subj: '公共', teachers: '谷上京' },
+      { div: 'H', grade: 2, cls: 'D', subj: '公共', teachers: '伊藤優' },
+      { div: 'H', grade: 2, cls: 'E', subj: '公共', teachers: '伊藤優' },
+      { div: 'H', grade: 3, cls: 'D', subj: '公民演習', teachers: '伊藤優' },
+      { div: 'H', grade: 3, cls: 'E', subj: '公民演習', teachers: '伊藤優' },
+      { div: 'H', grade: 3, cls: 'F', subj: '公共', teachers: '立山典和' },
+      { div: 'H', grade: 1, cls: 'A', subj: '数学Ⅰ', teachers: '樋口正浩' },
+      { div: 'H', grade: 1, cls: 'A', subj: '数学A', teachers: '籔内久美子' },
+      { div: 'H', grade: 1, cls: 'B', subj: '数学Ⅰ', teachers: '樋口正浩' },
+      { div: 'H', grade: 1, cls: 'B', subj: '数学A', teachers: '籔内久美子' },
+      { div: 'H', grade: 1, cls: 'C', subj: '数学Ⅰ', teachers: '樋口正浩' },
+      { div: 'H', grade: 1, cls: 'C', subj: '数学A', teachers: '籔内久美子' },
+      { div: 'H', grade: 1, cls: 'D', subj: '数学Ⅰ', teachers: '南垣内一樹' },
+      { div: 'H', grade: 1, cls: 'D', subj: '数学A', teachers: '青山大介' },
+      { div: 'H', grade: 1, cls: 'E', subj: '数学Ⅰ', teachers: '南垣内一樹' },
+      { div: 'H', grade: 1, cls: 'E', subj: '数学A', teachers: '青山大介' },
+      { div: 'H', grade: 1, cls: 'F', subj: '数学Ⅰ', teachers: '南垣内一樹' },
+      { div: 'H', grade: 1, cls: 'F', subj: '数学A', teachers: '青山大介' },
+      { div: 'H', grade: 2, cls: 'B', subj: '数学演習①', teachers: '森堅詞' },
+      { div: 'H', grade: 2, cls: 'C', subj: '数学演習①', teachers: '森堅詞' },
+      { div: 'H', grade: 2, cls: 'D', subj: '数学Ⅱ', teachers: 'デソウザ夢' },
+      { div: 'H', grade: 2, cls: 'D', subj: '数学B', teachers: '中原恒夫' },
+      { div: 'H', grade: 2, cls: 'E', subj: '数学Ⅱ', teachers: '青山大介・デソウザ夢' },
+      { div: 'H', grade: 2, cls: 'E', subj: '数学B', teachers: '中原恒夫' },
+      { div: 'H', grade: 2, cls: 'F', subj: '数学Ⅱ', teachers: '青山大介' },
+      { div: 'H', grade: 2, cls: 'F', subj: '数学B', teachers: '大黒翔生' },
+      { div: 'H', grade: 3, cls: 'B', subj: '数学演習①', teachers: '竹田啓人' },
+      { div: 'H', grade: 3, cls: 'C', subj: '数学演習①', teachers: '竹田啓人' },
+      { div: 'H', grade: 3, cls: 'D', subj: '数学C', teachers: '水谷泰治' },
+      { div: 'H', grade: 3, cls: 'D', subj: '数学演習①', teachers: '竹田啓人' },
+      { div: 'H', grade: 3, cls: 'E', subj: '数学Ⅲ', teachers: '竹田啓人' },
+      { div: 'H', grade: 3, cls: 'E', subj: '数学C', teachers: '御厨優治・デソウザ夢' },
+      { div: 'H', grade: 3, cls: 'E', subj: '数学演習①', teachers: '御厨優治・水谷泰治' },
+      { div: 'H', grade: 3, cls: 'F', subj: '数学Ⅲ', teachers: '竹田啓人' },
+      { div: 'H', grade: 3, cls: 'F', subj: '数学C', teachers: '水谷泰治' },
+      { div: 'H', grade: 1, cls: 'A', subj: '化学基礎', teachers: '中澤正展' },
+      { div: 'H', grade: 1, cls: 'A', subj: '生物基礎', teachers: '坂田啓三' },
+      { div: 'H', grade: 1, cls: 'A', subj: '物理基礎', teachers: '酒井祥生' },
+      { div: 'H', grade: 1, cls: 'B', subj: '化学基礎', teachers: '中澤正展' },
+      { div: 'H', grade: 1, cls: 'B', subj: '生物基礎', teachers: '坂田啓三' },
+      { div: 'H', grade: 1, cls: 'B', subj: '物理基礎', teachers: '酒井祥生' },
+      { div: 'H', grade: 1, cls: 'C', subj: '化学基礎', teachers: '中澤正展' },
+      { div: 'H', grade: 1, cls: 'C', subj: '生物基礎', teachers: '坂田啓三' },
+      { div: 'H', grade: 1, cls: 'C', subj: '物理基礎', teachers: '酒井祥生' },
+      { div: 'H', grade: 1, cls: 'D', subj: '化学基礎', teachers: '芝田智明' },
+      { div: 'H', grade: 1, cls: 'D', subj: '生物基礎', teachers: '坂田啓三' },
+      { div: 'H', grade: 1, cls: 'D', subj: '物理基礎', teachers: '中澤正展' },
+      { div: 'H', grade: 1, cls: 'E', subj: '化学基礎', teachers: '芝田智明' },
+      { div: 'H', grade: 1, cls: 'E', subj: '生物基礎', teachers: '坂田啓三' },
+      { div: 'H', grade: 1, cls: 'E', subj: '物理基礎', teachers: '中澤正展' },
+      { div: 'H', grade: 1, cls: 'F', subj: '化学基礎', teachers: '芝田智明' },
+      { div: 'H', grade: 1, cls: 'F', subj: '生物基礎', teachers: '岡田康治' },
+      { div: 'H', grade: 1, cls: 'F', subj: '物理基礎', teachers: '酒井祥生' },
+      { div: 'H', grade: 2, cls: 'B', subj: '理科演習①', teachers: '飯田卓也' },
+      { div: 'H', grade: 2, cls: 'C', subj: '理科演習①', teachers: '飯田卓也' },
+      { div: 'H', grade: 2, cls: 'D', subj: '理科演習①', teachers: '今西康晴' },
+      { div: 'H', grade: 2, cls: 'D', subj: '理科演習②', teachers: '飯田卓也' },
+      { div: 'H', grade: 2, cls: 'E', subj: '理科演習①', teachers: '今西康晴' },
+      { div: 'H', grade: 2, cls: 'E', subj: '理科演習②', teachers: '飯田卓也' },
+      { div: 'H', grade: 2, cls: 'E', subj: '化学', teachers: '今西康晴' },
+      { div: 'H', grade: 2, cls: 'E', subj: '物理', teachers: '中澤正展' },
+      { div: 'H', grade: 2, cls: 'E', subj: '生物', teachers: '岡田康治' },
+      { div: 'H', grade: 2, cls: 'F', subj: '化学', teachers: '今西康晴' },
+      { div: 'H', grade: 2, cls: 'F', subj: '物理', teachers: '中澤正展' },
+      { div: 'H', grade: 2, cls: 'F', subj: '生物', teachers: '岡田康治' },
+      { div: 'H', grade: 3, cls: 'B', subj: '理科演習②', teachers: '中里椎菜' },
+      { div: 'H', grade: 3, cls: 'C', subj: '理科演習②', teachers: '中里椎菜' },
+      { div: 'H', grade: 3, cls: 'D', subj: '理科演習③', teachers: '波田浩文' },
+      { div: 'H', grade: 3, cls: 'D', subj: '理科演習④', teachers: '中里椎菜' },
+      { div: 'H', grade: 3, cls: 'E', subj: '化学', teachers: '波田浩文' },
+      { div: 'H', grade: 3, cls: 'E', subj: '物理', teachers: '波田浩文' },
+      { div: 'H', grade: 3, cls: 'E', subj: '生物', teachers: '中里椎菜' },
+      { div: 'H', grade: 3, cls: 'F', subj: '化学', teachers: '芝田智明' },
+      { div: 'H', grade: 3, cls: 'F', subj: '物理', teachers: '波田浩文' },
+      { div: 'H', grade: 3, cls: 'F', subj: '生物', teachers: '中里椎菜' },
+      { div: 'H', grade: 1, cls: 'ALL', subj: '保健', teachers: '白垣友康' },
+      { div: 'H', grade: 1, cls: 'ALL', subj: '体育', teachers: '和田勉・園部皓右' },
+      { div: 'H', grade: 2, cls: 'A', subj: '保健', teachers: '河田浩忠' },
+      { div: 'H', grade: 2, cls: 'B', subj: '保健', teachers: '河田浩忠' },
+      { div: 'H', grade: 2, cls: 'C', subj: '保健', teachers: '河田浩忠' },
+      { div: 'H', grade: 2, cls: 'D', subj: '保健', teachers: '友谷康子' },
+      { div: 'H', grade: 2, cls: 'E', subj: '保健', teachers: '友谷康子' },
+      { div: 'H', grade: 2, cls: 'F', subj: '保健', teachers: '寺本佳代子' },
+      { div: 'H', grade: 2, cls: 'ALL', subj: '体育', teachers: '髙橋侑也・髙屋有須' },
+      { div: 'H', grade: 3, cls: 'ALL', subj: '体育', teachers: '河田浩忠・寺本佳代子' },
+      { div: 'H', grade: 1, cls: 'ALL', subj: '音楽Ⅰ', teachers: '水村安紀子' },
+      { div: 'H', grade: 2, cls: 'ALL', subj: '音楽Ⅰ', teachers: '山寺由利子' },
+      { div: 'H', grade: 3, cls: 'A', subj: '美術Ⅰ', teachers: '山木雅憲' },
+      { div: 'H', grade: 3, cls: 'B', subj: '音楽Ⅱ', teachers: '山寺由利子' },
+      { div: 'H', grade: 3, cls: 'C', subj: '美術Ⅰ', teachers: '山木雅憲' },
+      { div: 'H', grade: 1, cls: 'A', subj: '英語コミュニケーションⅠ', teachers: '二宗厚貴' },
+      { div: 'H', grade: 1, cls: 'B', subj: '英語コミュニケーションⅠ', teachers: '二宗厚貴' },
+      { div: 'H', grade: 1, cls: 'C', subj: '英語コミュニケーションⅠ', teachers: '二宗厚貴' },
+      { div: 'H', grade: 1, cls: 'D', subj: '英語コミュニケーションⅠ', teachers: '前七奈' },
+      { div: 'H', grade: 1, cls: 'E', subj: '英語コミュニケーションⅠ', teachers: '前七奈' },
+      { div: 'H', grade: 1, cls: 'F', subj: '英語コミュニケーションⅠ', teachers: '前七奈' },
+      { div: 'H', grade: 1, cls: 'F', subj: '論理・表現Ⅰ', teachers: '三宅孝明' },
+      { div: 'H', grade: 1, cls: 'ALL', subj: '論理・表現Ⅰ', teachers: '泉谷十萌' },
+      { div: 'H', grade: 2, cls: 'A', subj: '英語演習①', teachers: '中野美佐子' },
+      { div: 'H', grade: 2, cls: 'A', subj: '英語コミュニケーションⅡ', teachers: '井田亜佑子' },
+      { div: 'H', grade: 2, cls: 'A', subj: '総合英語', teachers: '中野美佐子' },
+      { div: 'H', grade: 2, cls: 'B', subj: '英語コミュニケーションⅡ', teachers: '井田亜佑子' },
+      { div: 'H', grade: 2, cls: 'B', subj: '英語演習①', teachers: '中野美佐子' },
+      { div: 'H', grade: 2, cls: 'B', subj: '総合英語', teachers: '中野美佐子' },
+      { div: 'H', grade: 2, cls: 'C', subj: '英語コミュニケーションⅡ', teachers: '井田亜佑子' },
+      { div: 'H', grade: 2, cls: 'D', subj: '英語コミュニケーションⅡ', teachers: '三宅孝明' },
+      { div: 'H', grade: 2, cls: 'E', subj: '英語コミュニケーションⅡ', teachers: '三宅孝明' },
+      { div: 'H', grade: 2, cls: 'E', subj: '英語演習①', teachers: '積川淳一' },
+      { div: 'H', grade: 2, cls: 'F', subj: '英語演習①', teachers: '二宗厚貴' },
+      { div: 'H', grade: 2, cls: 'F', subj: '英語コミュニケーションⅡ', teachers: '三宅孝明' },
+      { div: 'H', grade: 2, cls: 'ALL', subj: '論理・表現Ⅱ', teachers: '積川淳一' },
+      { div: 'H', grade: 3, cls: 'A', subj: '英語コミュニケーションⅢ', teachers: '市塲貴志' },
+      { div: 'H', grade: 3, cls: 'A', subj: '英語演習②', teachers: '中野美佐子' },
+      { div: 'H', grade: 3, cls: 'A', subj: '総合英語', teachers: '市塲貴志' },
+      { div: 'H', grade: 3, cls: 'A', subj: '論理・表現Ⅲ', teachers: '舟川祥文' },
+      { div: 'H', grade: 3, cls: 'B', subj: '英語コミュニケーションⅢ', teachers: '市塲貴志' },
+      { div: 'H', grade: 3, cls: 'B', subj: '総合英語', teachers: '中村優希' },
+      { div: 'H', grade: 3, cls: 'B', subj: '論理・表現Ⅲ', teachers: '舟川祥文' },
+      { div: 'H', grade: 3, cls: 'B', subj: '英語演習②', teachers: '中野美佐子' },
+      { div: 'H', grade: 3, cls: 'C', subj: '英語コミュニケーションⅢ', teachers: '市塲貴志' },
+      { div: 'H', grade: 3, cls: 'C', subj: '総合英語', teachers: '中村優希' },
+      { div: 'H', grade: 3, cls: 'C', subj: '論理・表現Ⅲ', teachers: '中村優希・舟川祥文' },
+      { div: 'H', grade: 3, cls: 'C', subj: '英語演習②', teachers: '中野美佐子' },
+      { div: 'H', grade: 3, cls: 'D', subj: '英語コミュニケーションⅢ', teachers: '舟川祥文' },
+      { div: 'H', grade: 3, cls: 'D', subj: '論理・表現Ⅲ', teachers: '藤川誠' },
+      { div: 'H', grade: 3, cls: 'D', subj: '英語演習①', teachers: '三宅孝明' },
+      { div: 'H', grade: 3, cls: 'D', subj: '英語演習②', teachers: '藤川誠' },
+      { div: 'H', grade: 3, cls: 'E', subj: '英語コミュニケーションⅢ', teachers: '舟川祥文' },
+      { div: 'H', grade: 3, cls: 'E', subj: '論理・表現Ⅲ', teachers: '藤川誠' },
+      { div: 'H', grade: 3, cls: 'F', subj: '英語コミュニケーションⅢ', teachers: '舟川祥文・ｱｰﾝﾂﾆｯｸﾌﾛﾘｱﾝ' },
+      { div: 'H', grade: 3, cls: 'F', subj: '論理・表現Ⅲ', teachers: '藤川誠' },
+      { div: 'H', grade: 2, cls: 'A', subj: '家庭基礎', teachers: '矢野沙也加' },
+      { div: 'H', grade: 2, cls: 'B', subj: '家庭基礎', teachers: '矢野沙也加' },
+      { div: 'H', grade: 2, cls: 'C', subj: '家庭基礎', teachers: '矢野沙也加' },
+      { div: 'H', grade: 2, cls: 'D', subj: '家庭基礎', teachers: '福永紀子' },
+      { div: 'H', grade: 2, cls: 'E', subj: '家庭基礎', teachers: '福永紀子' },
+      { div: 'H', grade: 2, cls: 'F', subj: '家庭基礎', teachers: '矢野沙也加' },
+      { div: 'H', grade: 1, cls: 'ALL', subj: '情報Ⅰ', teachers: '相澤良子' },
+      { div: 'H', grade: 3, cls: 'F', subj: 'プログラミング演習', teachers: '相澤良子' },
+      { div: 'H', grade: 1, cls: 'ALL', subj: '宗教', teachers: '石黒直人' },
+      { div: 'H', grade: 2, cls: 'ALL', subj: '宗教', teachers: '梶山満夫' },
+      { div: 'H', grade: 3, cls: 'ALL', subj: '宗教', teachers: '石黒直人' }
+    ];
+
+    const correctionAdminCard = document.getElementById('correctionAdminCard');
+    const corrExamTitleInput = document.getElementById('corrExamTitleInput');
+    const corrDivisionSelect = document.getElementById('corrDivisionSelect');
+    const corrDropZone = document.getElementById('corrDropZone');
+    const corrFileInput = document.getElementById('corrFileInput');
+    const corrPreviewArea = document.getElementById('corrPreviewArea');
+    const corrParseStatus = document.getElementById('corrParseStatus');
+    const corrUnassignedAlert = document.getElementById('corrUnassignedAlert');
+    const corrPreviewTableBody = document.getElementById('corrPreviewTableBody');
+    const uploadCorrSaveBtn = document.getElementById('uploadCorrSaveBtn');
+    const uploadCorrStatus = document.getElementById('uploadCorrStatus');
+    const uploadCorrSuccess = document.getElementById('uploadCorrSuccess');
+    const uploadCorrError = document.getElementById('uploadCorrError');
+
+    const deleteCorrSection = document.getElementById('deleteCorrSection');
+    const deleteCorrSelect = document.getElementById('deleteCorrSelect');
+    const renameCorrInput = document.getElementById('renameCorrInput');
+    const renameCorrBtn = document.getElementById('renameCorrBtn');
+    const deleteCorrBtn = document.getElementById('deleteCorrBtn');
+    const deleteCorrStatus = document.getElementById('deleteCorrStatus');
+    const deleteCorrSuccess = document.getElementById('deleteCorrSuccess');
+    const deleteCorrError = document.getElementById('deleteCorrError');
+
+    const reloadCorrBtn = document.getElementById('reloadCorrBtn');
+    const corrLoadStatus = document.getElementById('corrLoadStatus');
+    const noCorrMsg = document.getElementById('noCorrMsg');
+    const corrContentArea = document.getElementById('corrContentArea');
+    const corrExamSelect = document.getElementById('corrExamSelect');
+    const corrMetaInfo = document.getElementById('corrMetaInfo');
+    const corrFilterBar = document.getElementById('corrFilterBar');
+    const corrFilterDiv = document.getElementById('corrFilterDiv');
+    const corrFilterClass = document.getElementById('corrFilterClass');
+    const corrSearchInput = document.getElementById('corrSearchInput');
+    const corrOnlyUnassignedWrap = document.getElementById('corrOnlyUnassignedWrap');
+    const corrOnlyUnassignedChk = document.getElementById('corrOnlyUnassignedChk');
+    const corrSummaryInfo = document.getElementById('corrSummaryInfo');
+    const corrZeroResultBox = document.getElementById('corrZeroResultBox');
+    const corrTableWrapper = document.getElementById('corrTableWrapper');
+    const corrTableBody = document.getElementById('corrTableBody');
+
+    function openCorrectionApp() {
+      correctionAdminCard.classList.toggle('hidden', !sessionAuth.permissions.correctionEdit);
+      showScreen('correction');
+      if (!correctionsLoaded) {
+        fetchCorrectionsData();
+      } else {
+        renderCorrectionView();
+      }
+    }
+
+    // 科目名の略称・表記ゆれ正規化
+    function normalizeSubjectAlias(rawSubj) {
+      let s = String(rawSubj || '').normalize('NFKC').trim();
+      if (!s) return '';
+      s = s.replace(/1/g, 'Ⅰ').replace(/2/g, 'Ⅱ').replace(/3/g, 'Ⅲ');
+      const aliasMap = [
+        [/^現国$|^現代国語$/, '現代の国語'],
+        [/^文国$/, '文学国語'],
+        [/^論国$/, '論理国語'],
+        [/^国演Ⅰ?$|^国語演習$/, '国語演習①'],
+        [/^国演Ⅱ$/, '国語演習②'],
+        [/^数Ⅰ$|^数学$/, '数学Ⅰ'],
+        [/^数A$/, '数学A'],
+        [/^数Ⅱ$/, '数学Ⅱ'],
+        [/^数B$/, '数学B'],
+        [/^数Ⅲ$/, '数学Ⅲ'],
+        [/^数C$/, '数学C'],
+        [/^数演Ⅰ?$|^数学演習$/, '数学演習①'],
+        [/^物理$/, '物理基礎'],
+        [/^化学$/, '化学基礎'],
+        [/^生物$/, '生物基礎'],
+        [/^理演Ⅰ?$|^理科演習$/, '理科演習①'],
+        [/^理演Ⅱ$/, '理科演習②'],
+        [/^地理$/, '地理総合'],
+        [/^歴史$/, '歴史総合'],
+        [/^日本史$|^日本史探求$/, '日本史探究'],
+        [/^世界史$|^世界史探求$/, '世界史探究'],
+        [/^保険$|^保健$/, '保健'],
+        [/^英語CI$|^英語Cl$|^英語c$|^CI$|^CⅠ$|^英語コミュニケーション$/, '英語コミュニケーションⅠ'],
+        [/^英語CⅡ$|^CⅡ$/, '英語コミュニケーションⅡ'],
+        [/^英語CⅢ$|^CⅢ$/, '英語コミュニケーションⅢ'],
+        [/^論表$|^論理表現$|^論理$/, '論理・表現Ⅰ'],
+        [/^論表Ⅱ$|^論理表現Ⅱ$/, '論理・表現Ⅱ'],
+        [/^論表Ⅲ$|^論理表現Ⅲ$/, '論理・表現Ⅲ'],
+        [/^英演Ⅰ?$|^英語演習$/, '英語演習①'],
+        [/^英演Ⅱ$/, '英語演習②'],
+        [/^総英$/, '総合英語'],
+        [/^家庭$|^家庭科$/, '家庭基礎'],
+        [/^情報$/, '情報Ⅰ'],
+        [/^音楽$/, '音楽Ⅰ'],
+        [/^美術$/, '美術Ⅰ']
+      ];
+      for (const [re, target] of aliasMap) {
+        if (re.test(s)) return target;
+      }
+      return s;
+    }
+
+    // 授業マスターから担当教員を検索
+    function lookupMasterTeachers(div, gradeNum, classLetter, rawSubj, hintedSurname) {
+      const normSubj = normalizeSubjectAlias(rawSubj);
+      const candidates = BUILTIN_CLASS_MASTER.filter(m =>
+        m.div === div &&
+        m.grade === gradeNum &&
+        (m.cls === classLetter || m.cls === 'ALL')
+      );
+
+      // 1. 科目名で一致検索
+      let matched = candidates.filter(m =>
+        m.subj === normSubj ||
+        m.subj.replace(/[①②ⅠⅡⅢ]/g, '') === normSubj.replace(/[①②ⅠⅡⅢ]/g, '') ||
+        (normSubj.length >= 2 && m.subj.includes(normSubj))
+      );
+
+      // 高2以上の純粋「物理」「化学」「生物」優先調整
+      if (gradeNum >= 2 && ['物理', '化学', '生物'].includes(String(rawSubj || '').normalize('NFKC').trim())) {
+        const exactAdv = candidates.filter(m => m.subj === String(rawSubj || '').normalize('NFKC').trim());
+        if (exactAdv.length > 0) matched = exactAdv;
+      }
+
+      if (matched.length > 0) {
+        if (hintedSurname) {
+          const cleanHint = cleanBaseName(hintedSurname);
+          const exactTeacher = matched.find(m => cleanBaseName(m.teachers).includes(cleanHint));
+          if (exactTeacher) return { subject: exactTeacher.subj, teachers: exactTeacher.teachers };
+        }
+        return { subject: matched[0].subj, teachers: matched[0].teachers };
+      }
+
+      // 2. 科目不明で教員名だけ書かれていた場合、そのクラスの担当教員から科目を逆引き
+      if (hintedSurname) {
+        const cleanHint = cleanBaseName(hintedSurname);
+        const byTeacher = candidates.filter(m => cleanBaseName(m.teachers).includes(cleanHint));
+        if (byTeacher.length > 0) {
+          return { subject: rawSubj || byTeacher[0].subj, teachers: byTeacher[0].teachers };
+        }
+      }
+
+      return { subject: normSubj || rawSubj, teachers: '' };
+    }
+
+    // Q2テキストから1件以上の { subject, teacher, detail } を抽出
+    function parseQ2DetailItems(q2Text, div, gradeNum, classLetter) {
+      const cleaned = String(q2Text || '')
+        .replace(/^[「『]+|[」』]+$/g, '')
+        .trim();
+
+      if (!cleaned || /^(未記入|特になし|なし|ありません|大丈夫です|間違いなかったです)[。．.]*$/.test(cleaned)) {
+        return [];
+      }
+
+      // 複数訂正の分割（改行 または 句点「。」の後ろに新しい科目/先生名が続く場合）
+      const subjectKeywords = '(?:現代の国語|現国|言語文化|文学国語|文国|論理国語|論国|国語演習[①②12]?|国演[①②12]?|古典探究|国語|地理総合|地理|歴史総合|歴史|日本史探究|日本史探求|日本史演習|日本史|世界史探究|世界史探求|世界史演習|世界史|公共|公民演習|社会|数学[ⅠⅡⅢABC123]|数[ⅠⅡⅢABC123]|数学演習[①1]?|数演[①1]?|数学|化学基礎|生物基礎|物理基礎|化学|生物|物理|理科演習[①②③④1234]?|理演[①②③④1234]?|理科[①②]?|理科|保健体育|保健|保険|体育|音楽[ⅠⅡ12]?|音楽|美術[Ⅰ1]?|美術|英語コミュニケーション[ⅠⅡⅢ123]?|英語C[ⅠⅡⅢI123l]|英語[cｃ]|論理・表現[ⅠⅡⅢ123]?|論理表現[ⅠⅡⅢ123]?|論表[ⅠⅡⅢ123]?|論理|英語演習[①②12]?|英演[①②12]?|総合英語|総英|英語|家庭基礎|家庭科|家庭|技術・家庭|情報[Ⅰ1]?|情報|プログラミング演習|宗教)';
+
+      let preSplit = cleaned
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        // 「。現代の国語〜」のように句点の直後に科目名が来る場合に改行を挿入
+        .replace(new RegExp(`([。．])\\s*(?=${subjectKeywords})`, 'g'), '$1\n')
+        // 「〜です英語演習中野先生〜」のように文末直後に科目名が来る場合にも改行を挿入
+        .replace(new RegExp(`(です|ます|した)\\s*(?=${subjectKeywords})`, 'g'), '$1\n');
+
+      const rawLines = preSplit.split('\n').map(l => l.trim()).filter(Boolean);
+
+      // 2行構成（「言語文化、松田先生」＋「素点は61だけど…」）を結合する判定
+      const mergedSegments = [];
+      const lineStartSubjOrTeacherRe = new RegExp(`^(?:${subjectKeywords}|[一-龠ぁ-んァ-ヶー]{1,6}先生)`);
+
+      for (let i = 0; i < rawLines.length; i++) {
+        const line = rawLines[i];
+        if (mergedSegments.length === 0) {
+          mergedSegments.push(line);
+        } else {
+          // 新しい行が科目名または「〇〇先生」で始まっていれば別レコード、そうでなければ前行の詳細続き
+          if (lineStartSubjOrTeacherRe.test(line)) {
+            mergedSegments.push(line);
+          } else {
+            mergedSegments[mergedSegments.length - 1] += ' ' + line;
+          }
+        }
+      }
+
+      return mergedSegments.map(seg => {
+        let extractedSubj = '';
+        let extractedTeacher = '';
+
+        // 教員名（「〇〇先生」）の抽出
+        const tMatch = seg.match(/([一-龠ぁ-んァ-ヶー]{1,6})\s*先生/);
+        if (tMatch) {
+          extractedTeacher = tMatch[1];
+        }
+
+        // 科目名の抽出
+        const sMatch = seg.match(new RegExp(`(${subjectKeywords})`));
+        if (sMatch) {
+          extractedSubj = sMatch[1];
+        }
+
+        const resolved = lookupMasterTeachers(div, gradeNum, classLetter, extractedSubj, extractedTeacher);
+        const finalTeacher = resolved.teachers || (extractedTeacher ? extractedTeacher + '先生' : '');
+
+        return {
+          subject: resolved.subject || extractedSubj,
+          teacher: finalTeacher,
+          detail: seg
+        };
+      });
+    }
+
+    corrDropZone.addEventListener('click', () => corrFileInput.click());
+    corrDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      corrDropZone.classList.add('dragover');
+    });
+    corrDropZone.addEventListener('dragleave', () => corrDropZone.classList.remove('dragover'));
+    corrDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      corrDropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) handleCorrectionCsvFile(e.dataTransfer.files[0]);
+    });
+    corrFileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) handleCorrectionCsvFile(e.target.files[0]);
+    });
+
+    function handleCorrectionCsvFile(file) {
+      if (!corrExamTitleInput.value.trim()) {
+        corrExamTitleInput.value = file.name.replace(/\.[^/.]+$/, '');
+      }
+      uploadCorrSuccess.textContent = '';
+      uploadCorrError.textContent = '';
+      uploadCorrStatus.textContent = '';
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const buf = new Uint8Array(e.target.result);
+          let text = new TextDecoder('utf-8').decode(buf);
+          if (text.includes('\uFFFD')) {
+            text = new TextDecoder('shift_jis').decode(buf);
+          }
+          const grid = parseCsvText(text);
+          if (grid.length < 2) {
+            alert('CSVデータが空です。');
+            return;
+          }
+
+          // ファイル名やクラス列（D〜F組の有無）から中学/高校を自動判定
+          const headers = grid[0].map(h => String(h || '').trim());
+          const classColIdx = headers.findIndex(h => h === 'クラス');
+          let hasHighOnlyClass = false;
+          if (classColIdx >= 0) {
+            for (let r = 1; r < grid.length; r++) {
+              if (/[DEF]組/.test(String(grid[r][classColIdx] || ''))) {
+                hasHighOnlyClass = true;
+                break;
+              }
+            }
+          }
+          if (file.name.includes('中学')) corrDivisionSelect.value = 'M';
+          else if (file.name.includes('高校') || hasHighOnlyClass) corrDivisionSelect.value = 'H';
+
+          parseCorrectionGridAndRenderPreview(grid, file.name);
+        } catch (err) {
+          alert('CSVファイルの解析に失敗しました: ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function parseCorrectionGridAndRenderPreview(grid, fileName) {
+      const div = corrDivisionSelect.value; // 'M' or 'H'
+      const headers = grid[0].map(h => String(h || '').trim());
+
+      const gradeIdx = headers.findIndex(h => h === '学年');
+      const classIdx = headers.findIndex(h => h === 'クラス');
+      const numIdx = headers.findIndex(h => h === '出席番号');
+      const nameIdx = headers.findIndex(h => h === '生徒名');
+      const q1Idx = headers.findIndex(h => h.startsWith('Q1'));
+      const q2Idx = headers.findIndex(h => h.startsWith('Q2'));
+
+      if (q1Idx < 0 || q2Idx < 0 || classIdx < 0 || nameIdx < 0) {
+        alert('BLEND生徒連絡のCSV形式（クラス・生徒名・Q1・Q2列）と一致しません。');
+        return;
+      }
+
+      const results = [];
+      let rawNoCount = 0;
+
+      for (let r = 1; r < grid.length; r++) {
+        const row = grid[r];
+        const q1Val = String(row[q1Idx] || '').trim();
+        if (!q1Val.includes('いいえ')) continue;
+        rawNoCount++;
+
+        const rawClass = String(row[classIdx] || '').trim();
+        const gradeNum = gradeIdx >= 0 ? Number(row[gradeIdx]) : Number((rawClass.match(/(\d)/) || [0, 0])[1]);
+        const classLetterMatch = rawClass.match(/([A-Za-z])組/);
+        const classLetter = classLetterMatch ? classLetterMatch[1].toUpperCase() : '';
+        const prefixedClass = rawClass.startsWith(div) ? rawClass : `${div}${rawClass}`;
+
+        const num = numIdx >= 0 ? String(row[numIdx] || '').trim() : '';
+        const studentName = String(row[nameIdx] || '').trim();
+        const q2Val = String(row[q2Idx] || '').trim();
+
+        const items = parseQ2DetailItems(q2Val, div, gradeNum, classLetter);
+        items.forEach(item => {
+          results.push({
+            division: div,
+            cls: prefixedClass,
+            num: num,
+            studentName: studentName,
+            subject: item.subject,
+            teacher: item.teacher,
+            detail: item.detail
+          });
+        });
+      }
+
+      stagedCorrections = results;
+      renderCorrectionPreviewTable(fileName, rawNoCount);
+    }
+
+    function renderCorrectionPreviewTable(fileName, rawNoCount) {
+      corrPreviewArea.classList.remove('hidden');
+      const divLabel = corrDivisionSelect.value === 'M' ? '中学 (M)' : '高校 (H)';
+      corrParseStatus.textContent = `✅ 解析完了: ${fileName}【${divLabel}】／ 「いいえ」${rawNoCount} 名 → 訂正明細 ${stagedCorrections.length} 件に展開済み`;
+
+      const unassignedCount = stagedCorrections.filter(r => !r.teacher).length;
+      if (unassignedCount > 0) {
+        corrUnassignedAlert.textContent = `⚠️ 生徒が科目・先生名を未記入のため担当教員が自動判定できなかった行が ${unassignedCount} 件あります（黄色ハイライト）。下の表で担当教員を入力してから保存してください。`;
+        corrUnassignedAlert.classList.remove('hidden');
+      } else {
+        corrUnassignedAlert.classList.add('hidden');
+      }
+
+      corrPreviewTableBody.innerHTML = '';
+      stagedCorrections.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        if (!item.teacher) tr.style.backgroundColor = '#fef9c3';
+
+        tr.innerHTML = `
+          <td style="white-space:nowrap;"><strong>${escapeHtml(item.cls)}</strong></td>
+          <td>${escapeHtml(item.num)}</td>
+          <td style="white-space:nowrap;">${escapeHtml(item.studentName)}</td>
+          <td><input type="text" data-cidx="${idx}" data-cfield="subject" value="${escapeHtml(item.subject)}" placeholder="科目名" style="width:100%; padding:4px 6px; border:1px solid var(--border); border-radius:4px; font-size:0.84rem;" /></td>
+          <td><input type="text" data-cidx="${idx}" data-cfield="teacher" value="${escapeHtml(item.teacher)}" placeholder="担当教員（例:森堅詞）" style="width:100%; padding:4px 6px; border:1px solid ${item.teacher ? 'var(--border)' : '#d97706'}; border-radius:4px; font-size:0.84rem;" /></td>
+          <td>${escapeHtml(item.detail)}</td>
+        `;
+        corrPreviewTableBody.appendChild(tr);
+      });
+
+      corrPreviewTableBody.querySelectorAll('input[type="text"]').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const i = Number(e.target.dataset.cidx);
+          const f = e.target.dataset.cfield;
+          stagedCorrections[i][f] = e.target.value.trim();
+        });
+      });
+    }
+
+    uploadCorrSaveBtn.addEventListener('click', async () => {
+      uploadCorrSuccess.textContent = '';
+      uploadCorrError.textContent = '';
+      const examTitle = corrExamTitleInput.value.trim();
+      const division = corrDivisionSelect.value;
+
+      if (!examTitle) {
+        uploadCorrError.textContent = '考査名称を入力してください。';
+        return;
+      }
+      if (stagedCorrections.length === 0) {
+        uploadCorrError.textContent = '保存する訂正願データがありません。';
+        return;
+      }
+
+      uploadCorrSaveBtn.disabled = true;
+      uploadCorrStatus.textContent = 'サーバーへ訂正願データを保存しています...';
+
+      try {
+        const res = await callGas({
+          action: 'uploadCorrections',
+          userId: sessionAuth.userId,
+          password: sessionAuth.password,
+          examTitle: examTitle,
+          division: division,
+          records: stagedCorrections
+        });
+        uploadCorrStatus.textContent = '';
+        if (res.status === 'success') {
+          uploadCorrSuccess.textContent = '🎉 ' + res.message;
+          await fetchCorrectionsData(examTitle);
+        } else {
+          uploadCorrError.textContent = res.message || '保存に失敗しました。';
+        }
+      } catch (err) {
+        uploadCorrStatus.textContent = '';
+        uploadCorrError.textContent = '通信エラー: ' + err.message;
+      } finally {
+        uploadCorrSaveBtn.disabled = false;
+      }
+    });
+
+    function updateDeleteCorrDropdown() {
+      if (!sessionAuth.permissions.correctionEdit || !savedCorrections) {
+        deleteCorrSection.classList.add('hidden');
+        return;
+      }
+      const titles = Object.keys(savedCorrections);
+      if (titles.length === 0) {
+        deleteCorrSection.classList.add('hidden');
+        return;
+      }
+      deleteCorrSelect.innerHTML = '';
+      titles.slice().reverse().forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        deleteCorrSelect.appendChild(opt);
+      });
+      deleteCorrSection.classList.remove('hidden');
+    }
+
+    renameCorrBtn.addEventListener('click', async () => {
+      deleteCorrStatus.textContent = '';
+      deleteCorrSuccess.textContent = '';
+      deleteCorrError.textContent = '';
+
+      const oldTitle = deleteCorrSelect.value;
+      const newTitle = renameCorrInput.value.trim();
+      if (!oldTitle) return;
+      if (!newTitle) {
+        deleteCorrError.textContent = '新しい考査名称を入力してください。';
+        return;
+      }
+
+      renameCorrBtn.disabled = true;
+      deleteCorrStatus.textContent = '訂正願の名称を変更しています...';
+      try {
+        const res = await callGas({
+          action: 'renameCorrection',
+          userId: sessionAuth.userId,
+          password: sessionAuth.password,
+          oldTitle: oldTitle,
+          newTitle: newTitle
+        });
+        deleteCorrStatus.textContent = '';
+        if (res.status === 'success') {
+          deleteCorrSuccess.textContent = '✅ ' + res.message;
+          renameCorrInput.value = '';
+          await fetchCorrectionsData(newTitle);
+        } else {
+          deleteCorrError.textContent = res.message || '名称変更に失敗しました。';
+        }
+      } catch (err) {
+        deleteCorrStatus.textContent = '';
+        deleteCorrError.textContent = '通信エラー: ' + err.message;
+      } finally {
+        renameCorrBtn.disabled = false;
+      }
+    });
+
+    deleteCorrBtn.addEventListener('click', async () => {
+      deleteCorrStatus.textContent = '';
+      deleteCorrSuccess.textContent = '';
+      deleteCorrError.textContent = '';
+      const targetTitle = deleteCorrSelect.value;
+      if (!targetTitle) return;
+      if (!confirm(`本当に訂正願「${targetTitle}」を削除しますか？`)) return;
+
+      deleteCorrBtn.disabled = true;
+      deleteCorrStatus.textContent = '削除しています...';
+      try {
+        const res = await callGas({
+          action: 'deleteCorrection',
+          userId: sessionAuth.userId,
+          password: sessionAuth.password,
+          examTitle: targetTitle
+        });
+        deleteCorrStatus.textContent = '';
+        if (res.status === 'success') {
+          deleteCorrSuccess.textContent = '✅ ' + res.message;
+          await fetchCorrectionsData();
+        } else {
+          deleteCorrError.textContent = res.message || '削除に失敗しました。';
+        }
+      } catch (err) {
+        deleteCorrStatus.textContent = '';
+        deleteCorrError.textContent = '通信エラー: ' + err.message;
+      } finally {
+        deleteCorrBtn.disabled = false;
+      }
+    });
+
+    reloadCorrBtn.addEventListener('click', () => fetchCorrectionsData(corrExamSelect.value));
+    corrExamSelect.addEventListener('change', () => {
+      corrFilterDiv.value = 'ALL';
+      corrFilterClass.value = 'ALL';
+      renderCorrectionView();
+    });
+    corrFilterDiv.addEventListener('change', () => {
+      corrFilterClass.value = 'ALL';
+      renderCorrectionView();
+    });
+    corrFilterClass.addEventListener('change', renderCorrectionTableOnly);
+    corrSearchInput.addEventListener('input', renderCorrectionTableOnly);
+    corrOnlyUnassignedChk.addEventListener('change', renderCorrectionTableOnly);
+
+    async function fetchCorrectionsData(presetTitle) {
+      noCorrMsg.classList.add('hidden');
+      corrLoadStatus.textContent = 'サーバーから訂正願データを取得しています...';
+      try {
+        const res = await callGas({
+          action: 'getCorrections',
+          userId: sessionAuth.userId,
+          password: sessionAuth.password
+        });
+        corrLoadStatus.textContent = '';
+        if (res.status !== 'success') {
+          noCorrMsg.textContent = res.message || '取得に失敗しました。';
+          noCorrMsg.classList.remove('hidden');
+          return;
+        }
+        savedCorrections = res.corrections || {};
+        savedCorrMeta = res.corrMeta || {};
+        corrCanViewAll = Boolean(res.canViewAll);
+        corrCanEdit = Boolean(res.canEdit);
+        correctionsLoaded = true;
+
+        updateDeleteCorrDropdown();
+        const titles = Object.keys(savedCorrections);
+        if (titles.length === 0) {
+          corrContentArea.classList.add('hidden');
+          noCorrMsg.textContent = '現在登録されている訂正願データはありません。';
+          noCorrMsg.classList.remove('hidden');
+          return;
+        }
+
+        corrExamSelect.innerHTML = '';
+        titles.slice().reverse().forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t;
+          opt.textContent = t;
+          corrExamSelect.appendChild(opt);
+        });
+        if (presetTitle && savedCorrections[presetTitle]) {
+          corrExamSelect.value = presetTitle;
+        }
+
+        corrContentArea.classList.remove('hidden');
+        renderCorrectionView();
+      } catch (err) {
+        corrLoadStatus.textContent = '';
+        noCorrMsg.textContent = '通信エラー: ' + err.message;
+        noCorrMsg.classList.remove('hidden');
+      }
+    }
+
+    function renderCorrectionView() {
+      const title = corrExamSelect.value;
+      const list = savedCorrections[title] || [];
+      const meta = savedCorrMeta[title];
+      corrMetaInfo.textContent = meta ? `更新日時: ${meta.updatedAt}（登録者: ${meta.author}）` : '';
+
+      corrFilterBar.classList.toggle('hidden', !corrCanViewAll);
+      corrOnlyUnassignedWrap.classList.toggle('hidden', !corrCanEdit);
+
+      // クラスプルダウン構築
+      const selectedDiv = corrFilterDiv.value;
+      const classSet = new Set();
+      list.forEach(r => {
+        if (selectedDiv === 'ALL' || r.division === selectedDiv) {
+          if (r.cls) classSet.add(r.cls);
+        }
+      });
+      const prevClass = corrFilterClass.value;
+      corrFilterClass.innerHTML = '<option value="ALL">すべてのクラス</option>';
+      Array.from(classSet).sort().forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        corrFilterClass.appendChild(opt);
+      });
+      if (prevClass && (prevClass === 'ALL' || classSet.has(prevClass))) {
+        corrFilterClass.value = prevClass;
+      }
+
+      renderCorrectionTableOnly();
+    }
+
+    function renderCorrectionTableOnly() {
+      const title = corrExamSelect.value;
+      const list = savedCorrections[title] || [];
+
+      let filtered = list.slice();
+      if (corrCanViewAll) {
+        const divVal = corrFilterDiv.value;
+        const clsVal = corrFilterClass.value;
+        const kw = corrSearchInput.value.trim().toLowerCase();
+        const onlyUnassigned = corrCanEdit && corrOnlyUnassignedChk.checked;
+
+        if (divVal !== 'ALL') filtered = filtered.filter(r => r.division === divVal);
+        if (clsVal !== 'ALL') filtered = filtered.filter(r => r.cls === clsVal);
+        if (onlyUnassigned) filtered = filtered.filter(r => !r.teacher);
+        if (kw) {
+          filtered = filtered.filter(r =>
+            String(r.teacher || '').toLowerCase().includes(kw) ||
+            String(r.subject || '').toLowerCase().includes(kw) ||
+            String(r.studentName || '').toLowerCase().includes(kw) ||
+            String(r.detail || '').toLowerCase().includes(kw)
+          );
+        }
+      }
+
+      if (filtered.length === 0) {
+        corrSummaryInfo.textContent = '';
+        corrTableWrapper.classList.add('hidden');
+        corrZeroResultBox.textContent = corrCanViewAll
+          ? '✅ 該当なし（条件に一致する訂正願いはありません）'
+          : '✅ 該当なし（現在、先生宛ての訂正願いはありません）';
+        corrZeroResultBox.classList.remove('hidden');
+        return;
+      }
+
+      corrZeroResultBox.classList.add('hidden');
+      corrTableWrapper.classList.remove('hidden');
+
+      const mCnt = filtered.filter(r => r.division === 'M').length;
+      const hCnt = filtered.filter(r => r.division === 'H').length;
+      corrSummaryInfo.textContent = `表示件数：${filtered.length} 件（中学: ${mCnt} 件 ／ 高校: ${hCnt} 件）`;
+
+      corrTableBody.innerHTML = '';
+      filtered.forEach(r => {
+        const tr = document.createElement('tr');
+        const isM = r.division === 'M';
+        const divBadge = isM
+          ? '<span class="perm-tag-pill" style="background:#dcfce7; color:#166534; border-color:#86efac;">中学</span>'
+          : '<span class="perm-tag-pill" style="background:#e0f2fe; color:#075985; border-color:#7dd3fc;">高校</span>';
+
+        const teacherCellHtml = corrCanEdit
+          ? `<div style="display:flex; gap:4px; align-items:center;">
+               <input type="text" value="${escapeHtml(r.teacher)}" data-rowidx="${r.rowIndex}" data-subj="${escapeHtml(r.subject)}" placeholder="未確定" style="width:110px; padding:3px 6px; border:1px solid ${r.teacher ? 'var(--border)' : '#d97706'}; border-radius:4px; font-size:0.82rem; background:${r.teacher ? '#fff' : '#fef9c3'};" />
+               <button type="button" class="btn-outline corr-inline-save-btn" data-rowidx="${r.rowIndex}" style="padding:2px 6px; font-size:0.75rem;">保存</button>
+             </div>`
+          : (r.teacher ? `<strong>${escapeHtml(r.teacher)}</strong>` : '<span style="color:#d97706; font-weight:bold;">（未確定）</span>');
+
+        tr.innerHTML = `
+          <td>${divBadge}</td>
+          <td style="white-space:nowrap;"><strong>${escapeHtml(r.cls)}</strong></td>
+          <td>${escapeHtml(r.num)}</td>
+          <td style="white-space:nowrap;">${escapeHtml(r.studentName)}</td>
+          <td style="white-space:nowrap;">${escapeHtml(r.subject || '-')}</td>
+          <td>${teacherCellHtml}</td>
+          <td>${escapeHtml(r.detail)}</td>
+        `;
+        corrTableBody.appendChild(tr);
+      });
+
+      if (corrCanEdit) {
+        corrTableBody.querySelectorAll('.corr-inline-save-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const rowIndex = Number(e.target.dataset.rowidx);
+            const inputEl = corrTableBody.querySelector(`input[data-rowidx="${rowIndex}"]`);
+            if (!inputEl) return;
+            const newTeacher = inputEl.value.trim();
+            const subj = inputEl.dataset.subj || '';
+
+            btn.disabled = true;
+            btn.textContent = '...';
+            try {
+              const res = await callGas({
+                action: 'updateCorrectionRow',
+                userId: sessionAuth.userId,
+                password: sessionAuth.password,
+                rowIndex: rowIndex,
+                subject: subj,
+                teacher: newTeacher
+              });
+              if (res.status === 'success') {
+                await fetchCorrectionsData(corrExamSelect.value);
+              } else {
+                alert(res.message || '更新に失敗しました。');
+              }
+            } catch (err) {
+              alert('通信エラー: ' + err.message);
+            } finally {
+              btn.disabled = false;
+              btn.textContent = '保存';
+            }
+          });
+        });
+      }
     }
     
     // ==========================================
