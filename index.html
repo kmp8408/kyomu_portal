@@ -949,7 +949,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v5.0.0</span>
+      <span class="version-tag">v5.0.1</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1371,6 +1371,7 @@
                 <th style="min-width: 130px;">科目（編集可）</th>
                 <th style="min-width: 150px;">担当教員（編集可）</th>
                 <th>訂正内容詳細</th>
+                <th style="width: 65px; text-align: center;">操作</th>
               </tr>
             </thead>
             <tbody id="corrPreviewTableBody"></tbody>
@@ -4086,14 +4087,20 @@
       renderCorrectionPreviewTable(fileName, rawNoCount);
     }
 
+    let lastCorrFileName = '';
+    let lastCorrRawNoCount = 0;
+
     function renderCorrectionPreviewTable(fileName, rawNoCount) {
+      if (fileName !== undefined) lastCorrFileName = fileName;
+      if (rawNoCount !== undefined) lastCorrRawNoCount = rawNoCount;
+
       corrPreviewArea.classList.remove('hidden');
       const divLabel = corrDivisionSelect.value === 'M' ? '中学 (M)' : '高校 (H)';
-      corrParseStatus.textContent = `✅ 解析完了: ${fileName}【${divLabel}】／ 「いいえ」${rawNoCount} 名 → 訂正明細 ${stagedCorrections.length} 件に展開済み`;
+      corrParseStatus.textContent = `✅ 解析完了: ${lastCorrFileName}【${divLabel}】／ 「いいえ」${lastCorrRawNoCount} 名 → 訂正明細 ${stagedCorrections.length} 件（保存対象）`;
 
       const unassignedCount = stagedCorrections.filter(r => !r.teacher).length;
       if (unassignedCount > 0) {
-        corrUnassignedAlert.textContent = `⚠️ 生徒が科目・先生名を未記入のため担当教員が自動判定できなかった行が ${unassignedCount} 件あります（黄色ハイライト）。下の表で担当教員を入力してから保存してください。`;
+        corrUnassignedAlert.textContent = `⚠️ 生徒が科目・先生名を未記入のため担当教員が自動判定できなかった行が ${unassignedCount} 件あります（黄色ハイライト）。不要な行は右端の「削除」で除外できます。`;
         corrUnassignedAlert.classList.remove('hidden');
       } else {
         corrUnassignedAlert.classList.add('hidden');
@@ -4111,6 +4118,7 @@
           <td><input type="text" data-cidx="${idx}" data-cfield="subject" value="${escapeHtml(item.subject)}" placeholder="科目名" style="width:100%; padding:4px 6px; border:1px solid var(--border); border-radius:4px; font-size:0.84rem;" /></td>
           <td><input type="text" data-cidx="${idx}" data-cfield="teacher" value="${escapeHtml(item.teacher)}" placeholder="担当教員（例:森堅詞）" style="width:100%; padding:4px 6px; border:1px solid ${item.teacher ? 'var(--border)' : '#d97706'}; border-radius:4px; font-size:0.84rem;" /></td>
           <td>${escapeHtml(item.detail)}</td>
+          <td style="text-align:center; white-space:nowrap;"><button type="button" class="btn-danger corr-preview-del-btn" data-delcidx="${idx}" style="padding:3px 8px; font-size:0.78rem;">削除</button></td>
         `;
         corrPreviewTableBody.appendChild(tr);
       });
@@ -4122,8 +4130,16 @@
           stagedCorrections[i][f] = e.target.value.trim();
         });
       });
-    }
 
+      corrPreviewTableBody.querySelectorAll('.corr-preview-del-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const i = Number(e.target.dataset.delcidx);
+          stagedCorrections.splice(i, 1);
+          renderCorrectionPreviewTable();
+        });
+      });
+    }
+    
     uploadCorrSaveBtn.addEventListener('click', async () => {
       uploadCorrSuccess.textContent = '';
       uploadCorrError.textContent = '';
