@@ -942,7 +942,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v4.1.1</span>
+      <span class="version-tag">v4.2.0</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -2880,87 +2880,30 @@
       }
     }
 
-    // D列文字列 -> 10個のスイッチ状態へ分解
+    // D列文字列 -> 6個のスイッチ状態へ分解（v4.2.0）
     function roleStrToFlags(roleStr) {
-      const raw = String(roleStr || '').trim();
-
-      // 空欄（無印）はデフォルト（個閲覧すべてON＋考査閲覧ON）
-      if (raw === '') {
-        return {
-          admin: false,
-          exec: false,
-          surveyEdit: false,
-          surveyAll: false,
-          surveySelf: true,
-          examEdit: false,
-          examView: true,
-          correctionEdit: false,
-          correctionAll: false,
-          correctionSelf: true
-        };
-      }
-
-      const tokens = raw
+      const tokens = String(roleStr || '')
         .split(/[,、，\s ]+/)
         .map(t => t.trim().toLowerCase())
         .filter(t => t.length > 0);
 
-      if (tokens.includes('admin') || tokens.includes('admin0')) {
-        return {
-          admin: true,
-          exec: false,
-          surveyEdit: true,
-          surveyAll: true,
-          surveySelf: true,
-          examEdit: true,
-          examView: true,
-          correctionEdit: true,
-          correctionAll: true,
-          correctionSelf: true
-        };
-      }
+      const admin = tokens.includes('admin') || tokens.includes('admin0');
+      const exec = tokens.includes('exec') || tokens.includes('管理職');
+      const chief = tokens.includes('chief') || tokens.includes('主任');
 
-      if (tokens.length === 1 && (tokens.includes('exec') || tokens.includes('管理職'))) {
-        return {
-          admin: false,
-          exec: true,
-          surveyEdit: false,
-          surveyAll: true,
-          surveySelf: false,
-          examEdit: false,
-          examView: true,
-          correctionEdit: false,
-          correctionAll: true,
-          correctionSelf: false
-        };
-      }
-
-      if (tokens.length === 1 && (tokens.includes('chief') || tokens.includes('主任'))) {
-        return {
-          admin: false,
-          exec: false,
-          surveyEdit: false,
-          surveyAll: true,
-          surveySelf: false,
-          examEdit: false,
-          examView: true,
-          correctionEdit: false,
-          correctionAll: false,
-          correctionSelf: true
-        };
-      }
+      const surveyEdit = admin || tokens.includes('survey:edit') || tokens.includes('admin1');
+      const surveyAll = admin || surveyEdit || exec || chief || tokens.includes('survey:all') || tokens.includes('survey:view') || tokens.includes('admin2');
+      const examEdit = admin || tokens.includes('exam:edit');
+      const correctionEdit = admin || tokens.includes('correction:edit');
+      const correctionAll = admin || correctionEdit || exec || tokens.includes('correction:all') || tokens.includes('correction:view');
 
       return {
-        admin: false,
-        exec: tokens.includes('exec') || tokens.includes('管理職'),
-        surveyEdit: tokens.includes('survey:edit') || tokens.includes('admin1'),
-        surveyAll: tokens.includes('survey:all') || tokens.includes('survey:view') || tokens.includes('admin2'),
-        surveySelf: tokens.includes('survey:self'),
-        examEdit: tokens.includes('exam:edit'),
-        examView: tokens.includes('exam:view'),
-        correctionEdit: tokens.includes('correction:edit'),
-        correctionAll: tokens.includes('correction:all') || tokens.includes('correction:view'),
-        correctionSelf: tokens.includes('correction:self')
+        admin: admin,
+        surveyEdit: surveyEdit,
+        surveyAll: surveyAll,
+        examEdit: examEdit,
+        correctionEdit: correctionEdit,
+        correctionAll: correctionAll
       };
     }
 
@@ -2968,103 +2911,62 @@
     function flagsToRoleStr(f) {
       if (f.admin) return 'admin';
 
-      // デフォルト（無印）と完全一致する場合は空欄 "" で保存
-      const isDefault =
-        !f.exec &&
-        !f.surveyEdit && !f.surveyAll && f.surveySelf &&
-        !f.examEdit && f.examView &&
-        !f.correctionEdit && !f.correctionAll && f.correctionSelf;
-
-      if (isDefault) return '';
-
       const tags = [];
-      if (f.exec) tags.push('exec');
       if (f.surveyEdit) tags.push('survey:edit');
       if (f.surveyAll) tags.push('survey:all');
-      if (f.surveySelf) tags.push('survey:self');
       if (f.examEdit) tags.push('exam:edit');
-      if (f.examView) tags.push('exam:view');
       if (f.correctionEdit) tags.push('correction:edit');
       if (f.correctionAll) tags.push('correction:all');
-      if (f.correctionSelf) tags.push('correction:self');
 
-      return tags.length > 0 ? tags.join(',') : 'none';
+      // すべてOFFの場合は空欄（デフォルト無印）で保存
+      return tags.join(',');
     }
 
-    // プリセット定義
+    // プリセット定義（上位権限ON時は下位も自動ON）
     const PRESET_MAP = {
       default: {
-        admin: false, exec: false,
-        surveyEdit: false, surveyAll: false, surveySelf: true,
-        examEdit: false, examView: true,
-        correctionEdit: false, correctionAll: false, correctionSelf: true
+        admin: false,
+        surveyEdit: false, surveyAll: false,
+        examEdit: false,
+        correctionEdit: false, correctionAll: false
       },
       admin: {
-        admin: true, exec: false,
-        surveyEdit: true, surveyAll: true, surveySelf: true,
-        examEdit: true, examView: true,
-        correctionEdit: true, correctionAll: true, correctionSelf: true
+        admin: true,
+        surveyEdit: true, surveyAll: true,
+        examEdit: true,
+        correctionEdit: true, correctionAll: true
       },
       exec: {
-        admin: false, exec: false,
-        surveyEdit: false, surveyAll: true, surveySelf: false,
-        examEdit: false, examView: true,
-        correctionEdit: false, correctionAll: true, correctionSelf: false
+        admin: false,
+        surveyEdit: false, surveyAll: true,
+        examEdit: false,
+        correctionEdit: false, correctionAll: true
       },
       chief: {
-        admin: false, exec: false,
-        surveyEdit: false, surveyAll: true, surveySelf: false,
-        examEdit: false, examView: true,
-        correctionEdit: false, correctionAll: false, correctionSelf: true
+        admin: false,
+        surveyEdit: false, surveyAll: true,
+        examEdit: false,
+        correctionEdit: false, correctionAll: false
       },
       survey: {
-        admin: false, exec: false,
-        surveyEdit: true, surveyAll: true, surveySelf: true,
-        examEdit: false, examView: true,
-        correctionEdit: false, correctionAll: false, correctionSelf: true
+        admin: false,
+        surveyEdit: true, surveyAll: true,
+        examEdit: false,
+        correctionEdit: false, correctionAll: false
       },
       exam: {
-        admin: false, exec: false,
-        surveyEdit: false, surveyAll: false, surveySelf: true,
-        examEdit: true, examView: true,
-        correctionEdit: false, correctionAll: false, correctionSelf: true
+        admin: false,
+        surveyEdit: false, surveyAll: false,
+        examEdit: true,
+        correctionEdit: false, correctionAll: false
       },
       correction: {
-        admin: false, exec: false,
-        surveyEdit: false, surveyAll: false, surveySelf: true,
-        examEdit: false, examView: true,
-        correctionEdit: true, correctionAll: true, correctionSelf: true
+        admin: false,
+        surveyEdit: false, surveyAll: false,
+        examEdit: false,
+        correctionEdit: true, correctionAll: true
       }
     };
-
-    function formatRolePillsReadOnly(roleStr) {
-      const f = roleStrToFlags(roleStr);
-      if (f.admin) {
-        return '<span class="perm-tag-pill" style="background:var(--purple-bg);color:var(--purple);">admin（全権限）</span>';
-      }
-      const lines = [];
-      if (f.exec) {
-        lines.push('<span class="perm-tag-pill" style="background:var(--teal-bg);color:var(--teal);">管理職（ユーザー一覧閲覧）</span>');
-      }
-      const sArr = [];
-      if (f.surveyEdit) sArr.push('編集');
-      if (f.surveyAll) sArr.push('全閲覧');
-      if (f.surveySelf) sArr.push('個閲覧');
-      lines.push(`<span class="perm-tag-pill">アンケート: ${sArr.length ? sArr.join('・') : 'なし'}</span>`);
-
-      const eArr = [];
-      if (f.examEdit) eArr.push('編集');
-      if (f.examView) eArr.push('閲覧');
-      lines.push(`<span class="perm-tag-pill">考査: ${eArr.length ? eArr.join('・') : 'なし'}</span>`);
-
-      const cArr = [];
-      if (f.correctionEdit) cArr.push('編集');
-      if (f.correctionAll) cArr.push('全閲覧');
-      if (f.correctionSelf) cArr.push('個閲覧');
-      lines.push(`<span class="perm-tag-pill">訂正願: ${cArr.length ? cArr.join('・') : 'なし'}</span>`);
-
-      return lines.join(' ');
-    }
 
     function renderSwitchHtml(idx, flag, label, isChecked, onClass) {
       return `
@@ -3080,21 +2982,8 @@
 
       userListCache.forEach((u, idx) => {
         const tr = document.createElement('tr');
-
-        if (!usersCanEdit) {
-          tr.innerHTML = `
-            <td><strong>${escapeHtml(u.userId)}</strong></td>
-            <td style="color: var(--text-muted); letter-spacing: 2px;">********</td>
-            <td>${escapeHtml(u.teacherName)}</td>
-            <td>${formatRolePillsReadOnly(u.role)}</td>
-            <td>${escapeHtml(u.aliasRaw)}</td>
-            <td>${escapeHtml(u.aliasRaw2 || '')}</td>
-          `;
-          usersTableBody.appendChild(tr);
-          return;
-        }
-
         const f = roleStrToFlags(u.role);
+
         tr.innerHTML = `
           <td><input type="text" data-idx="${idx}" data-field="userId" value="${escapeHtml(u.userId)}" /></td>
           <td><input type="text" data-idx="${idx}" data-field="password" value="${escapeHtml(u.password)}" /></td>
@@ -3115,22 +3004,19 @@
                 <span class="perm-group-title">📊 授業アンケート</span>
                 ${renderSwitchHtml(idx, 'surveyEdit', '編集', f.surveyEdit, 'on-edit')}
                 ${renderSwitchHtml(idx, 'surveyAll', '全閲覧', f.surveyAll, 'on-all')}
-                ${renderSwitchHtml(idx, 'surveySelf', '個閲覧', f.surveySelf, 'on-self')}
               </div>
               <div class="perm-group-row">
                 <span class="perm-group-title">📅 考査時間割</span>
                 ${renderSwitchHtml(idx, 'examEdit', '編集', f.examEdit, 'on-edit')}
-                ${renderSwitchHtml(idx, 'examView', '閲覧', f.examView, 'on-all')}
               </div>
               <div class="perm-group-row">
                 <span class="perm-group-title">📝 訂正願い</span>
                 ${renderSwitchHtml(idx, 'correctionEdit', '編集', f.correctionEdit, 'on-edit')}
                 ${renderSwitchHtml(idx, 'correctionAll', '全閲覧', f.correctionAll, 'on-all')}
-                ${renderSwitchHtml(idx, 'correctionSelf', '個閲覧', f.correctionSelf, 'on-self')}
               </div>
               <div class="perm-group-row">
-                <span class="perm-group-title">⚙️ システム管理</span>
-                ${renderSwitchHtml(idx, 'admin', 'admin（全権限・ユーザー管理）', f.admin, 'on-admin')}
+                <span class="perm-group-title">⚙️ ユーザー管理</span>
+                ${renderSwitchHtml(idx, 'admin', 'ON（admin・全権限）', f.admin, 'on-admin')}
               </div>
             </div>
           </td>
@@ -3140,8 +3026,6 @@
         `;
         usersTableBody.appendChild(tr);
       });
-
-      if (!usersCanEdit) return;
 
       // テキスト入力変更
       usersTableBody.querySelectorAll('input[type="text"]').forEach(el => {
@@ -3165,7 +3049,7 @@
         });
       });
 
-      // 個別スイッチ切り替え
+      // 個別スイッチ切り替え（上位権限の包含連動付き）
       usersTableBody.querySelectorAll('input[type="checkbox"]').forEach(chk => {
         chk.addEventListener('change', (e) => {
           const i = Number(e.target.dataset.idx);
@@ -3181,9 +3065,14 @@
             }
           } else {
             flags[flag] = checked;
-            if (!checked) {
-              flags.admin = false;
-            }
+            if (!checked) flags.admin = false;
+
+            // 上位権限と下位権限の連動
+            if (flag === 'surveyEdit' && checked) flags.surveyAll = true;
+            if (flag === 'surveyAll' && !checked) flags.surveyEdit = false;
+
+            if (flag === 'correctionEdit' && checked) flags.correctionAll = true;
+            if (flag === 'correctionAll' && !checked) flags.correctionEdit = false;
           }
 
           userListCache[i].role = flagsToRoleStr(flags);
