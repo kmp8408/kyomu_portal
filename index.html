@@ -942,7 +942,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v4.2.0</span>
+      <span class="version-tag">v4.3.0</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1076,9 +1076,11 @@
         </div>
 
         <div id="deleteSurveySection" class="delete-survey-box hidden">
-          <label style="font-size: 0.88rem; font-weight: bold; color: var(--text-muted);">🗑️ 登録済みアンケートの削除</label>
+          <label style="font-size: 0.88rem; font-weight: bold; color: var(--text-muted);">✏️ 登録済みアンケートの名称変更・削除</label>
           <div class="delete-row">
             <select id="deleteSurveySelect"></select>
+            <input type="text" id="renameSurveyInput" placeholder="新しいアンケート名称を入力" style="max-width: 280px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;" />
+            <button type="button" id="renameSurveyBtn" class="btn-primary" style="padding: 7px 14px; font-size: 0.88rem;">名称を変更</button>
             <button type="button" id="deleteSurveyBtn" class="btn-danger">選択したアンケートを削除</button>
           </div>
           <div id="deleteSurveyStatus" class="status-msg"></div>
@@ -1238,9 +1240,11 @@
       </div>
 
       <div id="deleteExamSection" class="delete-survey-box hidden">
-        <label style="font-size: 0.88rem; font-weight: bold; color: var(--text-muted);">🗑️ 登録済み考査時間割の削除</label>
+        <label style="font-size: 0.88rem; font-weight: bold; color: var(--text-muted);">✏️ 登録済み考査時間割の名称変更・削除</label>
         <div class="delete-row">
           <select id="deleteExamSelect"></select>
+          <input type="text" id="renameExamInput" placeholder="新しい考査名称を入力" style="max-width: 280px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;" />
+          <button type="button" id="renameExamBtn" class="btn-primary" style="padding: 7px 14px; font-size: 0.88rem;">名称を変更</button>
           <button type="button" id="deleteExamBtn" class="btn-danger">選択した考査時間割を削除</button>
         </div>
         <div id="deleteExamStatus" class="status-msg"></div>
@@ -2013,7 +2017,49 @@
       });
       deleteSurveySection.classList.remove('hidden');
     }
+    
+    const renameSurveyInput = document.getElementById('renameSurveyInput');
+    const renameSurveyBtn = document.getElementById('renameSurveyBtn');
 
+    renameSurveyBtn.addEventListener('click', async () => {
+      deleteSurveyStatus.textContent = '';
+      deleteSurveySuccess.textContent = '';
+      deleteSurveyError.textContent = '';
+
+      const oldTitle = deleteSurveySelect.value;
+      const newTitle = renameSurveyInput.value.trim();
+      if (!oldTitle) return;
+      if (!newTitle) {
+        deleteSurveyError.textContent = '新しいアンケート名称を入力してください。';
+        return;
+      }
+
+      renameSurveyBtn.disabled = true;
+      deleteSurveyStatus.textContent = 'アンケート名称を変更しています...';
+      try {
+        const res = await callGas({
+          action: 'renameSurvey',
+          userId: sessionAuth.userId,
+          password: sessionAuth.password,
+          oldTitle: oldTitle,
+          newTitle: newTitle
+        });
+        deleteSurveyStatus.textContent = '';
+        if (res.status === 'success') {
+          deleteSurveySuccess.textContent = '✅ ' + res.message;
+          renameSurveyInput.value = '';
+          await fetchMySurveyData();
+        } else {
+          deleteSurveyError.textContent = res.message || '名称変更に失敗しました。';
+        }
+      } catch (err) {
+        deleteSurveyStatus.textContent = '';
+        deleteSurveyError.textContent = '通信エラー: ' + err.message;
+      } finally {
+        renameSurveyBtn.disabled = false;
+      }
+    });
+    
     deleteSurveyBtn.addEventListener('click', async () => {
       deleteSurveyStatus.textContent = '';
       deleteSurveySuccess.textContent = '';
