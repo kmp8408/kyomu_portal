@@ -949,7 +949,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v4.5.1</span>
+      <span class="version-tag">v4.6.0</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1304,11 +1304,16 @@
               <button type="button" id="examZoomInBtn" class="btn-outline" style="padding: 2px 8px; font-size: 0.85rem;" title="拡大">＋</button>
               <button type="button" id="examZoomResetBtn" class="btn-outline" style="padding: 2px 6px; font-size: 0.76rem;">標準</button>
             </div>
-            <select id="examPdfSizeSelect" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
-              <option value="a3">A3横（見やすい標準）</option>
-              <option value="a4">A4横（コンパクト）</option>
+            <select id="examPdfModeSelect" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+              <option value="all_a3">全体（A3横）</option>
+              <option value="multi_a4">全ブロック一括（A4縦・複数ページ）</option>
+              <option value="jhs_a4">中学（A4縦）</option>
+              <option value="h1_a4">高１（A4縦）</option>
+              <option value="h2_a4">高２（A4縦）</option>
+              <option value="h3_a4">高３（A4縦）</option>
+              <option value="special_a4">別室控え（A4縦）</option>
             </select>
-            <button type="button" id="downloadExamPdfBtn" class="btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">📄 全体表をPDFダウンロード</button>
+            <button type="button" id="downloadExamPdfBtn" class="btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">📄 PDFダウンロード</button>
           </div>
         </div>
 
@@ -2981,10 +2986,207 @@
     if (examZoomResetBtn) examZoomResetBtn.addEventListener('click', () => applyExamZoom(1.0));
 
     // ==========================================
-    // 考査時間割：全体表 横長PDFダウンロード（A3横 / A4横）
+    // 考査時間割：PDFダウンロード（全体A3横 / 学年別A4縦 / 全ブロック一括A4縦）
     // ==========================================
-    const examPdfSizeSelect = document.getElementById('examPdfSizeSelect');
+    const examPdfModeSelect = document.getElementById('examPdfModeSelect');
     const downloadExamPdfBtn = document.getElementById('downloadExamPdfBtn');
+
+    function buildExamPdfPageElement(title, grid, targetBlocks, subHeadingText) {
+      const wrapper = document.createElement('div');
+      wrapper.style.position = 'fixed';
+      wrapper.style.left = '0';
+      wrapper.style.top = '0';
+      wrapper.style.zIndex = '9998';
+      wrapper.style.backgroundColor = '#ffffff';
+      wrapper.style.color = '#1e293b';
+      wrapper.style.padding = '16px';
+      wrapper.style.fontFamily = '"Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+
+      const teacherLabel = sessionAuth.teacherName.endsWith('先生')
+        ? sessionAuth.teacherName
+        : sessionAuth.teacherName + '先生';
+
+      const headerDiv = document.createElement('div');
+      headerDiv.style.display = 'flex';
+      headerDiv.style.justifyContent = 'space-between';
+      headerDiv.style.alignItems = 'center';
+      headerDiv.style.flexWrap = 'wrap';
+      headerDiv.style.gap = '8px';
+      headerDiv.style.marginBottom = '10px';
+      headerDiv.style.paddingBottom = '8px';
+      headerDiv.style.borderBottom = '2px solid #0284c7';
+      headerDiv.innerHTML = `
+        <div>
+          <div style="font-size: 17px; font-weight: bold; color: #0f172a;">📅 ${escapeHtml(title)}【${escapeHtml(subHeadingText)}】</div>
+          <div style="font-size: 11px; color: #475569; margin-top: 2px;">対象教員：<strong>${escapeHtml(teacherLabel)}</strong>（オレンジ枠：作成者 ／ ブルー枠：監督・別室・控え）</div>
+        </div>
+        <div style="display: flex; gap: 8px; font-size: 12px; font-weight: bold;">
+          <span style="background: #ffedd5; color: #9a3412; border: 1px solid #f97316; padding: 4px 10px; border-radius: 6px;">${escapeHtml(examCreatorCountText.textContent)}</span>
+          <span style="background: #dbeafe; color: #1e40af; border: 1px solid #2563eb; padding: 4px 10px; border-radius: 6px;">${escapeHtml(examSupCountText.textContent)} ${escapeHtml(examSupSubText.textContent)}</span>
+        </div>
+      `;
+      wrapper.appendChild(headerDiv);
+
+      const pdfTable = document.createElement('table');
+      pdfTable.style.borderCollapse = 'collapse';
+      pdfTable.style.fontSize = targetBlocks.length === 1 ? '12px' : '11px';
+      pdfTable.style.width = 'max-content';
+
+      let inNoteSection = false;
+
+      for (let r = 0; r < grid.length; r++) {
+        const row = grid[r];
+        const col0 = String(row[0] || '').trim();
+        const tr = document.createElement('tr');
+
+        const isHeaderRow = col0.replace(/\s+/g, '').includes('クラス') && col0.replace(/\s+/g, '').includes('時間割');
+        if (col0 === '補足情報') inNoteSection = true;
+
+        targetBlocks.forEach((b, bIdx) => {
+          if (bIdx > 0) {
+            const sepTd = document.createElement('td');
+            sepTd.style.backgroundColor = '#e2e8f0';
+            sepTd.style.width = '8px';
+            sepTd.style.minWidth = '8px';
+            sepTd.style.border = '1px solid #94a3b8';
+            tr.appendChild(sepTd);
+          }
+
+          if (inNoteSection && b.endCol >= b.startCol + 2) {
+            for (let c = b.startCol; c <= b.startCol + 1; c++) {
+              const labelTd = document.createElement('td');
+              labelTd.style.border = '1px solid #94a3b8';
+              labelTd.style.padding = '5px 7px';
+              labelTd.style.backgroundColor = '#f1f5f9';
+              labelTd.style.fontWeight = 'bold';
+              labelTd.style.color = '#334155';
+              labelTd.style.textAlign = 'center';
+              labelTd.innerHTML = escapeHtml(String(row[c] || '').trim()).replace(/\n/g, '<br>');
+              tr.appendChild(labelTd);
+            }
+
+            const classSpan = b.endCol - (b.startCol + 2) + 1;
+            const noteTexts = [];
+            for (let c = b.startCol + 2; c <= b.endCol; c++) {
+              const v = String(row[c] || '').trim();
+              if (v) noteTexts.push(v);
+            }
+
+            const mergedTd = document.createElement('td');
+            mergedTd.colSpan = classSpan;
+            mergedTd.style.border = '1px solid #94a3b8';
+            mergedTd.style.padding = '5px 7px';
+            mergedTd.style.backgroundColor = '#fefce8';
+            mergedTd.style.color = '#713f12';
+            mergedTd.style.textAlign = 'left';
+            mergedTd.style.whiteSpace = 'normal';
+            mergedTd.innerHTML = escapeHtml(noteTexts.join(' ／ ')).replace(/\n/g, '<br>');
+            tr.appendChild(mergedTd);
+            return;
+          }
+
+          for (let c = b.startCol; c <= b.endCol; c++) {
+            const td = document.createElement('td');
+            const rawVal = String(row[c] || '').trim();
+            const isLabelCol = (c === b.startCol || c === b.startCol + 1);
+
+            td.style.border = '1px solid #94a3b8';
+            td.style.padding = targetBlocks.length === 1 ? '5px 8px' : '4px 6px';
+            td.style.textAlign = 'center';
+            td.style.whiteSpace = 'nowrap';
+            td.style.verticalAlign = 'middle';
+
+            if (isHeaderRow) {
+              td.style.backgroundColor = '#e2e8f0';
+              td.style.fontWeight = 'bold';
+              td.style.color = '#0f172a';
+              td.style.borderTop = '2px solid #475569';
+              td.style.borderBottom = '2px solid #475569';
+            } else if (isLabelCol) {
+              td.style.backgroundColor = '#f1f5f9';
+              td.style.fontWeight = 'bold';
+              td.style.color = '#334155';
+            } else if (col0 === '作成者') {
+              td.style.backgroundColor = '#ffffff';
+              td.style.color = '#475569';
+            } else if (col0 === '監督') {
+              td.style.backgroundColor = '#ffffff';
+              td.style.color = '#0f172a';
+              td.style.borderBottom = '2px solid #64748b';
+            } else {
+              td.style.backgroundColor = '#f8fafc';
+              td.style.fontWeight = 'bold';
+              td.style.color = '#1e293b';
+              td.style.borderTop = '2px solid #64748b';
+            }
+
+            if (!isHeaderRow && !inNoteSection && !isLabelCol) {
+              if (col0 === '作成者' && isMyTeacherCell(rawVal)) {
+                td.style.backgroundColor = '#ffedd5';
+                td.style.color = '#9a3412';
+                td.style.fontWeight = 'bold';
+                td.style.border = '2px solid #f97316';
+              } else if (col0 === '監督' && isMyTeacherCell(rawVal)) {
+                td.style.backgroundColor = '#dbeafe';
+                td.style.color = '#1e40af';
+                td.style.fontWeight = 'bold';
+                td.style.border = '2px solid #2563eb';
+              }
+            }
+
+            td.innerHTML = escapeHtml(rawVal).replace(/\n/g, '<br>');
+            tr.appendChild(td);
+          }
+        });
+
+        pdfTable.appendChild(tr);
+      }
+
+      wrapper.appendChild(pdfTable);
+      return wrapper;
+    }
+
+    async function renderElementToPdfPage(pdf, wrapper, isFirstPage, orientation, format) {
+      document.body.appendChild(wrapper);
+      try {
+        await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 50)));
+        const fullWidth = wrapper.scrollWidth;
+        const fullHeight = wrapper.scrollHeight;
+        wrapper.style.width = fullWidth + 'px';
+
+        const canvas = await html2canvas(wrapper, {
+          scale: 2,
+          backgroundColor: '#ffffff',
+          width: fullWidth,
+          height: fullHeight,
+          windowWidth: fullWidth + 40,
+          windowHeight: fullHeight + 40,
+          scrollX: 0,
+          scrollY: 0
+        });
+
+        if (!isFirstPage) {
+          pdf.addPage(format, orientation);
+        }
+
+        const imgData = canvas.toDataURL('image/jpeg', 0.96);
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 7;
+        const availW = pageWidth - margin * 2;
+        const availH = pageHeight - margin * 2;
+
+        const ratio = Math.min(availW / canvas.width, availH / canvas.height);
+        const renderW = canvas.width * ratio;
+        const renderH = canvas.height * ratio;
+        const offsetX = margin + (availW - renderW) / 2;
+        const offsetY = margin;
+
+        pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH);
+      } finally {
+        if (wrapper.parentNode) document.body.removeChild(wrapper);
+      }
+    }
 
     if (downloadExamPdfBtn) {
       downloadExamPdfBtn.addEventListener('click', async () => {
@@ -3000,13 +3202,36 @@
           return;
         }
 
-        const paperSize = examPdfSizeSelect ? examPdfSizeSelect.value : 'a3';
-        const sizeLabel = paperSize === 'a3' ? 'A3横' : 'A4横';
+        const mode = examPdfModeSelect ? examPdfModeSelect.value : 'all_a3';
+        const modeText = examPdfModeSelect ? examPdfModeSelect.options[examPdfModeSelect.selectedIndex].text : '全体（A3横）';
+        const allBlocks = detectExamBlocks(grid);
+
+        // 対象ブロックの抽出
+        let pageJobs = [];
+        if (mode === 'all_a3') {
+          pageJobs.push({ blocks: allBlocks, label: '全体' });
+        } else if (mode === 'multi_a4') {
+          allBlocks.forEach(b => pageJobs.push({ blocks: [b], label: b.name }));
+        } else {
+          const matcherMap = {
+            jhs_a4: b => b.name.includes('中学'),
+            h1_a4: b => b.name.includes('高1'),
+            h2_a4: b => b.name.includes('高2'),
+            h3_a4: b => b.name.includes('高3'),
+            special_a4: b => b.isSpecial || b.name.includes('別室')
+          };
+          const matched = allBlocks.filter(matcherMap[mode] || (() => false));
+          if (matched.length === 0) {
+            alert(`選択されたブロック（${modeText}）のデータが見つかりませんでした。`);
+            return;
+          }
+          pageJobs.push({ blocks: matched, label: matched[0].name });
+        }
+
         const origBtnText = downloadExamPdfBtn.textContent;
         downloadExamPdfBtn.disabled = true;
         downloadExamPdfBtn.textContent = '⏳ PDF生成中...';
 
-        // 画面内キャプチャを確実に行うためのローディング幕と印刷用コンテナ
         const overlay = document.createElement('div');
         overlay.style.position = 'fixed';
         overlay.style.inset = '0';
@@ -3018,211 +3243,37 @@
         overlay.style.fontSize = '1.1rem';
         overlay.style.fontWeight = 'bold';
         overlay.style.zIndex = '9999';
-        overlay.textContent = `📄 ${sizeLabel}サイズのPDFを作成しています...`;
-
-        const pdfWrapper = document.createElement('div');
-        pdfWrapper.style.position = 'fixed';
-        pdfWrapper.style.left = '0';
-        pdfWrapper.style.top = '0';
-        pdfWrapper.style.zIndex = '9998';
-        pdfWrapper.style.backgroundColor = '#ffffff';
-        pdfWrapper.style.color = '#1e293b';
-        pdfWrapper.style.padding = '16px';
-        pdfWrapper.style.fontFamily = '"Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
-
-        const teacherLabel = sessionAuth.teacherName.endsWith('先生')
-          ? sessionAuth.teacherName
-          : sessionAuth.teacherName + '先生';
-
-        const headerDiv = document.createElement('div');
-        headerDiv.style.display = 'flex';
-        headerDiv.style.justifyContent = 'space-between';
-        headerDiv.style.alignItems = 'center';
-        headerDiv.style.marginBottom = '10px';
-        headerDiv.style.paddingBottom = '8px';
-        headerDiv.style.borderBottom = '2px solid #0284c7';
-        headerDiv.innerHTML = `
-          <div>
-            <div style="font-size: 18px; font-weight: bold; color: #0f172a;">📅 ${escapeHtml(title)}</div>
-            <div style="font-size: 12px; color: #475569; margin-top: 2px;">対象教員：<strong>${escapeHtml(teacherLabel)}</strong>（オレンジ枠：作成者 ／ ブルー枠：監督・別室・控え）</div>
-          </div>
-          <div style="display: flex; gap: 12px; font-size: 13px; font-weight: bold;">
-            <span style="background: #ffedd5; color: #9a3412; border: 1px solid #f97316; padding: 5px 12px; border-radius: 6px;">${escapeHtml(examCreatorCountText.textContent)}</span>
-            <span style="background: #dbeafe; color: #1e40af; border: 1px solid #2563eb; padding: 5px 12px; border-radius: 6px;">${escapeHtml(examSupCountText.textContent)} ${escapeHtml(examSupSubText.textContent)}</span>
-          </div>
-        `;
-        pdfWrapper.appendChild(headerDiv);
-
-        const pdfTable = document.createElement('table');
-        pdfTable.style.borderCollapse = 'collapse';
-        pdfTable.style.fontSize = '11px';
-        pdfTable.style.width = 'max-content';
-
-        const allBlocks = detectExamBlocks(grid);
-        let inNoteSection = false;
-
-        for (let r = 0; r < grid.length; r++) {
-          const row = grid[r];
-          const col0 = String(row[0] || '').trim();
-          const tr = document.createElement('tr');
-
-          const isHeaderRow = col0.replace(/\s+/g, '').includes('クラス') && col0.replace(/\s+/g, '').includes('時間割');
-          if (col0 === '補足情報') inNoteSection = true;
-
-          allBlocks.forEach((b, bIdx) => {
-            if (bIdx > 0) {
-              const sepTd = document.createElement('td');
-              sepTd.style.backgroundColor = '#e2e8f0';
-              sepTd.style.width = '8px';
-              sepTd.style.minWidth = '8px';
-              sepTd.style.border = '1px solid #94a3b8';
-              tr.appendChild(sepTd);
-            }
-
-            if (inNoteSection && b.endCol >= b.startCol + 2) {
-              for (let c = b.startCol; c <= b.startCol + 1; c++) {
-                const labelTd = document.createElement('td');
-                labelTd.style.border = '1px solid #94a3b8';
-                labelTd.style.padding = '4px 6px';
-                labelTd.style.backgroundColor = '#f1f5f9';
-                labelTd.style.fontWeight = 'bold';
-                labelTd.style.color = '#334155';
-                labelTd.style.textAlign = 'center';
-                labelTd.innerHTML = escapeHtml(String(row[c] || '').trim()).replace(/\n/g, '<br>');
-                tr.appendChild(labelTd);
-              }
-
-              const classSpan = b.endCol - (b.startCol + 2) + 1;
-              const noteTexts = [];
-              for (let c = b.startCol + 2; c <= b.endCol; c++) {
-                const v = String(row[c] || '').trim();
-                if (v) noteTexts.push(v);
-              }
-
-              const mergedTd = document.createElement('td');
-              mergedTd.colSpan = classSpan;
-              mergedTd.style.border = '1px solid #94a3b8';
-              mergedTd.style.padding = '4px 6px';
-              mergedTd.style.backgroundColor = '#fefce8';
-              mergedTd.style.color = '#713f12';
-              mergedTd.style.textAlign = 'left';
-              mergedTd.style.whiteSpace = 'normal';
-              mergedTd.innerHTML = escapeHtml(noteTexts.join(' ／ ')).replace(/\n/g, '<br>');
-              tr.appendChild(mergedTd);
-              return;
-            }
-
-            for (let c = b.startCol; c <= b.endCol; c++) {
-              const td = document.createElement('td');
-              const rawVal = String(row[c] || '').trim();
-              const isLabelCol = (c === b.startCol || c === b.startCol + 1);
-
-              td.style.border = '1px solid #94a3b8';
-              td.style.padding = '4px 6px';
-              td.style.textAlign = 'center';
-              td.style.whiteSpace = 'nowrap';
-              td.style.verticalAlign = 'middle';
-
-              if (isHeaderRow) {
-                td.style.backgroundColor = '#e2e8f0';
-                td.style.fontWeight = 'bold';
-                td.style.color = '#0f172a';
-                td.style.borderTop = '2px solid #475569';
-                td.style.borderBottom = '2px solid #475569';
-              } else if (isLabelCol) {
-                td.style.backgroundColor = '#f1f5f9';
-                td.style.fontWeight = 'bold';
-                td.style.color = '#334155';
-              } else if (col0 === '作成者') {
-                td.style.backgroundColor = '#ffffff';
-                td.style.color = '#475569';
-              } else if (col0 === '監督') {
-                td.style.backgroundColor = '#ffffff';
-                td.style.color = '#0f172a';
-                td.style.borderBottom = '2px solid #64748b';
-              } else {
-                td.style.backgroundColor = '#f8fafc';
-                td.style.fontWeight = 'bold';
-                td.style.color = '#1e293b';
-                td.style.borderTop = '2px solid #64748b';
-              }
-
-              if (!isHeaderRow && !inNoteSection && !isLabelCol) {
-                if (col0 === '作成者' && isMyTeacherCell(rawVal)) {
-                  td.style.backgroundColor = '#ffedd5';
-                  td.style.color = '#9a3412';
-                  td.style.fontWeight = 'bold';
-                  td.style.border = '2px solid #f97316';
-                } else if (col0 === '監督' && isMyTeacherCell(rawVal)) {
-                  td.style.backgroundColor = '#dbeafe';
-                  td.style.color = '#1e40af';
-                  td.style.fontWeight = 'bold';
-                  td.style.border = '2px solid #2563eb';
-                }
-              }
-
-              td.innerHTML = escapeHtml(rawVal).replace(/\n/g, '<br>');
-              tr.appendChild(td);
-            }
-          });
-
-          pdfTable.appendChild(tr);
-        }
-
-        pdfWrapper.appendChild(pdfTable);
-        document.body.appendChild(pdfWrapper);
+        overlay.textContent = `📄 ${modeText} のPDFを作成しています...`;
         document.body.appendChild(overlay);
 
         try {
-          // ブラウザにレンダリングを完了させるため1フレーム待機
-          await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 60)));
+          const isA3 = (mode === 'all_a3');
+          const orientation = isA3 ? 'landscape' : 'portrait';
+          const format = isA3 ? 'a3' : 'a4';
 
-          const fullWidth = pdfWrapper.scrollWidth;
-          const fullHeight = pdfWrapper.scrollHeight;
-          pdfWrapper.style.width = fullWidth + 'px';
-
-          const canvas = await html2canvas(pdfWrapper, {
-            scale: 2,
-            backgroundColor: '#ffffff',
-            width: fullWidth,
-            height: fullHeight,
-            windowWidth: fullWidth + 40,
-            windowHeight: fullHeight + 40,
-            scrollX: 0,
-            scrollY: 0
-          });
-
-          const imgData = canvas.toDataURL('image/jpeg', 0.96);
           const { jsPDF } = window.jspdf;
           const pdf = new jsPDF({
-            orientation: 'landscape',
+            orientation: orientation,
             unit: 'mm',
-            format: paperSize
+            format: format
           });
 
-          const pageWidth = pdf.internal.pageSize.getWidth();
-          const pageHeight = pdf.internal.pageSize.getHeight();
-          const margin = 6;
-          const availW = pageWidth - margin * 2;
-          const availH = pageHeight - margin * 2;
-
-          // 用紙1ページ内に縦横比を維持して最大サイズでフィット
-          const ratio = Math.min(availW / canvas.width, availH / canvas.height);
-          const renderW = canvas.width * ratio;
-          const renderH = canvas.height * ratio;
-          const offsetX = margin + (availW - renderW) / 2;
-          const offsetY = margin;
-
-          pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH);
+          for (let i = 0; i < pageJobs.length; i++) {
+            if (pageJobs.length > 1) {
+              overlay.textContent = `📄 ${modeText} を作成中（${i + 1} / ${pageJobs.length} ページ目：${pageJobs[i].label}）...`;
+            }
+            const wrapper = buildExamPdfPageElement(title, grid, pageJobs[i].blocks, pageJobs[i].label);
+            await renderElementToPdfPage(pdf, wrapper, i === 0, orientation, format);
+          }
 
           const safeTitle = title.replace(/[\\/:*?"<>|]/g, '_');
           const safeName = sessionAuth.teacherName.replace(/[\s \\/:"*?<>|]/g, '');
-          pdf.save(`${safeTitle}_${safeName}_${sizeLabel}.pdf`);
+          const safeMode = modeText.replace(/[\\/:*?"<>|（）()・]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+          pdf.save(`${safeTitle}_${safeName}_${safeMode}.pdf`);
         } catch (err) {
           alert('PDF生成中にエラーが発生しました: ' + err.message);
         } finally {
           if (overlay.parentNode) document.body.removeChild(overlay);
-          if (pdfWrapper.parentNode) document.body.removeChild(pdfWrapper);
           downloadExamPdfBtn.disabled = false;
           downloadExamPdfBtn.textContent = origBtnText;
         }
