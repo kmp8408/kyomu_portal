@@ -6,8 +6,9 @@
   <title>教務部ポータルくん</title>
   <!-- Excel読み込み用ライブラリ (SheetJS) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <!-- PDF出力用ライブラリ (html2pdf.js) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- PDF出力用ライブラリ (html2canvas + jsPDF) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg-main: #f1f5f9;
@@ -948,7 +949,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v4.5.0</span>
+      <span class="version-tag">v4.5.1</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
