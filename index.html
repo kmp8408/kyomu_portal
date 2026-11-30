@@ -942,7 +942,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v4.1.0</span>
+      <span class="version-tag">v4.1.1</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1615,21 +1615,15 @@
         tileExamBadge.className = 'tile-badge coming';
       }
 
-      if (p.usersView) {
+      if (p.usersEdit) {
         tileUsers.classList.remove('hidden');
-        if (p.usersEdit) {
-          tileUsersDesc.textContent = '教員マスターの登録・編集、および各機能の権限スイッチ設定を行います。';
-          tileUsersBadge.textContent = '管理者（登録・編集可）';
-          tileUsersBadge.className = 'tile-badge edit';
-        } else {
-          tileUsersDesc.textContent = '登録されている教員一覧と権限設定を確認します（パスワードは非表示）。';
-          tileUsersBadge.textContent = '管理職（閲覧のみ）';
-          tileUsersBadge.className = 'tile-badge';
-        }
+        tileUsersDesc.textContent = '教員マスターの登録・編集、および各機能の権限スイッチ設定を行います。';
+        tileUsersBadge.textContent = '管理者専用（登録・編集可）';
+        tileUsersBadge.className = 'tile-badge edit';
       } else {
         tileUsers.classList.add('hidden');
       }
-
+      
       showScreen('portal');
     }
 
@@ -3012,7 +3006,7 @@
         correctionEdit: true, correctionAll: true, correctionSelf: true
       },
       exec: {
-        admin: false, exec: true,
+        admin: false, exec: false,
         surveyEdit: false, surveyAll: true, surveySelf: false,
         examEdit: false, examView: true,
         correctionEdit: false, correctionAll: true, correctionSelf: false
@@ -3136,8 +3130,7 @@
               </div>
               <div class="perm-group-row">
                 <span class="perm-group-title">⚙️ システム管理</span>
-                ${renderSwitchHtml(idx, 'admin', 'admin（全権限・ユーザー編集）', f.admin, 'on-admin')}
-                ${renderSwitchHtml(idx, 'exec', '管理職（ユーザー一覧閲覧）', f.exec, 'on-exec')}
+                ${renderSwitchHtml(idx, 'admin', 'admin（全権限・ユーザー管理）', f.admin, 'on-admin')}
               </div>
             </div>
           </td>
