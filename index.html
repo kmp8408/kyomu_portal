@@ -483,7 +483,6 @@
       font-size: 1.9rem;
     }
 
-    /* 学年別平均カードグリッド */
     .grade-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -525,7 +524,7 @@
     }
 
     table.std-table th, table.std-table td {
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border-light);
       text-align: left;
       vertical-align: middle;
@@ -745,7 +744,6 @@
       padding: 0 !important;
     }
 
-    /* 本人ハイライト装飾 */
     td.highlight-creator {
       background-color: var(--creator-bg) !important;
       color: var(--creator-text) !important;
@@ -763,22 +761,32 @@
     }
 
     /* ==========================================
-       ユーザー一覧管理（プリセット＆スイッチUI）
+       ユーザー一覧管理（機能別スイッチ＆プリセットUI）
        ========================================== */
     .user-edit-table input[type="text"], .user-edit-table select {
       padding: 6px 8px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
-    .preset-group {
+    .preset-bar {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 4px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border-light);
+    }
+
+    .preset-label {
+      font-size: 0.72rem;
+      font-weight: bold;
+      color: var(--text-muted);
+      margin-right: 2px;
     }
 
     .preset-btn {
-      padding: 2px 7px;
+      padding: 2px 8px;
       font-size: 0.72rem;
       border-radius: 4px;
       background-color: var(--bg-sub);
@@ -792,64 +800,114 @@
       color: var(--accent);
     }
 
-    .switch-grid {
+    .perm-groups-wrap {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      flex-direction: column;
+      gap: 5px;
     }
 
-    .perm-switch {
-      display: inline-flex;
+    .perm-group-row {
+      display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 999px;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .perm-group-title {
       font-size: 0.75rem;
       font-weight: bold;
+      color: var(--text-main);
+      min-width: 96px;
+    }
+
+    /* トグルスイッチ風ピル */
+    .sw-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px 2px 6px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: bold;
       border: 1px solid var(--border);
-      background-color: #ffffff;
+      background-color: #f8fafc;
       color: var(--text-muted);
       cursor: pointer;
       user-select: none;
+      transition: all 0.15s;
     }
 
-    .perm-switch input {
+    .sw-toggle input {
       display: none;
     }
 
-    .perm-switch.checked-admin {
-      background-color: var(--purple-bg);
-      border-color: var(--purple);
-      color: var(--purple);
+    .sw-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #cbd5e1;
+      transition: background-color 0.15s;
     }
 
-    .perm-switch.checked-exec {
-      background-color: var(--teal-bg);
-      border-color: var(--teal);
-      color: var(--teal);
+    /* 編集スイッチ ON */
+    .sw-toggle.on-edit {
+      background-color: var(--star-bg);
+      border-color: var(--star);
+      color: var(--star);
+    }
+    .sw-toggle.on-edit .sw-dot {
+      background-color: var(--star);
     }
 
-    .perm-switch.checked-chief {
+    /* 全閲覧・閲覧スイッチ ON */
+    .sw-toggle.on-all {
       background-color: var(--accent-light);
       border-color: var(--accent);
       color: var(--accent);
     }
+    .sw-toggle.on-all .sw-dot {
+      background-color: var(--accent);
+    }
 
-    .perm-switch.checked-edit {
-      background-color: var(--star-bg);
-      border-color: var(--star);
-      color: var(--star);
+    /* 個閲覧スイッチ ON */
+    .sw-toggle.on-self {
+      background-color: var(--success-light);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .sw-toggle.on-self .sw-dot {
+      background-color: var(--success);
+    }
+
+    /* adminスイッチ ON */
+    .sw-toggle.on-admin {
+      background-color: var(--purple-bg);
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+    .sw-toggle.on-admin .sw-dot {
+      background-color: var(--purple);
+    }
+
+    /* 管理職スイッチ ON */
+    .sw-toggle.on-exec {
+      background-color: var(--teal-bg);
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+    .sw-toggle.on-exec .sw-dot {
+      background-color: var(--teal);
     }
 
     .perm-tag-pill {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: bold;
       background-color: var(--bg-sub);
       border: 1px solid var(--border);
-      margin-right: 4px;
+      margin: 2px 4px 2px 0;
     }
 
     /* モーダル */
@@ -884,7 +942,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v4.0.0</span>
+      <span class="version-tag">v4.1.0</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -985,7 +1043,7 @@
        ======================================================== -->
   <div id="surveyAppView" class="container hidden">
     <div id="surveySubTabs" class="sub-tabs hidden">
-      <button type="button" class="sub-tab-btn active" data-stab="individual">📋 個票閲覧（クラス・科目別）</button>
+      <button type="button" id="stabIndividualBtn" class="sub-tab-btn active" data-stab="individual">📋 個票閲覧（クラス・科目別）</button>
       <button type="button" id="stabOverviewBtn" class="sub-tab-btn" data-stab="overview">📈 全アンケート一覧（平均点）</button>
     </div>
 
@@ -1238,7 +1296,7 @@
   <!-- ========================================================
        5. ユーザー一覧管理画面（admin / 管理職）
        ======================================================== -->
-  <div id="usersAppView" class="container hidden">
+  <div id="usersAppView" class="container-wide hidden">
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <h2 id="usersViewTitle">👥 ユーザー一覧管理</h2>
@@ -1248,7 +1306,7 @@
         </div>
       </div>
       <p id="usersViewDesc" style="font-size: 0.88rem; color: var(--text-muted); margin-top: 6px;">
-        各先生の権限プリセットや個別機能スイッチを設定できます。設定後は必ず「変更を保存する」を押してください。
+        プリセットボタンで役割を一括反映できるほか、機能ごとのスイッチで個別にON/OFFを切り替えられます。編集後は必ず「変更を保存する」を押してください。
       </p>
 
       <div id="usersLoadStatus" class="status-msg" style="margin-top: 10px;"></div>
@@ -1259,12 +1317,12 @@
         <table class="std-table user-edit-table">
           <thead>
             <tr>
-              <th style="min-width: 95px;">ユーザーID</th>
-              <th style="min-width: 95px;">パスワード</th>
-              <th style="min-width: 125px;">教員名</th>
-              <th style="min-width: 280px;">権限・役割スイッチ</th>
-              <th style="min-width: 115px;">アンケート表記</th>
-              <th style="min-width: 115px;">アンケート表記2</th>
+              <th style="min-width: 90px;">ユーザーID</th>
+              <th style="min-width: 90px;">パスワード</th>
+              <th style="min-width: 120px;">教員名</th>
+              <th style="min-width: 390px;">権限プリセット ＆ 機能別スイッチ</th>
+              <th style="min-width: 110px;">アンケート表記</th>
+              <th style="min-width: 110px;">アンケート表記2</th>
               <th id="usersDeleteColHeader" style="width: 65px;">削除</th>
             </tr>
           </thead>
@@ -1315,7 +1373,6 @@
     // ==========================================
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxpm3hnXuxGyvyH32bWQ3OMIEt9H1udrA3xa_zz8xkiDMfmdqwZfAT8zFpKv8YzmRbE/exec';
 
-    // セッション状態
     let sessionAuth = {
       userId: '',
       password: '',
@@ -1326,25 +1383,21 @@
       permissions: {}
     };
 
-    // 授業アンケートデータ
     let stagedRecords = [];
     let mySurveys = {};
     let allSurveys = null;
     let currentViewSource = 'mine';
     let surveyLoaded = false;
 
-    // 考査時間割データ
     let stagedExamGrid = null;
     let savedExams = {};
     let savedExamMeta = {};
     let examsLoaded = false;
     let selectedExamBlockFilter = 'ALL';
 
-    // ユーザー一覧データ
     let userListCache = [];
     let usersCanEdit = false;
 
-    // DOM要素：共通・ヘッダー・ログイン・ポータル
     const headerBrandTitle = document.getElementById('headerBrandTitle');
     const headerUserArea = document.getElementById('headerUserArea');
     const backToPortalBtn = document.getElementById('backToPortalBtn');
@@ -1368,13 +1421,12 @@
     const tileUsersDesc = document.getElementById('tileUsersDesc');
     const tileUsersBadge = document.getElementById('tileUsersBadge');
 
-    // サブアプリビュー
     const surveyAppView = document.getElementById('surveyAppView');
     const examAppView = document.getElementById('examAppView');
     const usersAppView = document.getElementById('usersAppView');
 
     // ==========================================
-    // 共通ユーティリティ（名前正規化・一致判定）
+    // 共通ユーティリティ
     // ==========================================
     function cleanBaseName(name) {
       return String(name || '')
@@ -1385,12 +1437,10 @@
         .trim();
     }
 
-    // セル内の教員文字列がログイン本人に一致するか判定
     function isMyTeacherCell(cellText) {
       const rawCell = String(cellText || '').trim();
       if (!rawCell) return false;
 
-      // セパレータ（全角/半角スペース、読点、中黒、カンマ、スラッシュ）で分割
       const cellTokens = rawCell
         .split(/[\s 、,・/／]+/)
         .map(s => cleanBaseName(s).replace(/[\s ]+/g, ''))
@@ -1398,10 +1448,7 @@
 
       if (cellTokens.length === 0) return false;
 
-      // 本人の照合ターゲット集合を作成
       const myTargets = new Set();
-
-      // E列・F列の表記（カンマ区切り対応）
       [sessionAuth.aliasRaw, sessionAuth.aliasRaw2].forEach(aliasStr => {
         if (aliasStr) {
           String(aliasStr)
@@ -1412,7 +1459,6 @@
         }
       });
 
-      // C列の教員名（空白ありなら苗字＋フルネーム、空白なしならそのまま）
       const rawFull = cleanBaseName(sessionAuth.teacherName);
       const fullNoSpace = rawFull.replace(/[\s ]+/g, '');
       if (fullNoSpace) myTargets.add(fullNoSpace);
@@ -1512,10 +1558,11 @@
       if (p.isAdmin) return '管理者 (admin)';
       const labels = [];
       if (p.isExec) labels.push('管理職');
-      if (p.isChief) labels.push('主任');
-      if (p.surveyEdit) labels.push('アンケート担当');
-      if (p.examEdit) labels.push('考査担当');
-      if (p.correctionEdit) labels.push('訂正担当');
+      if (p.surveyEdit) labels.push('アンケート編集');
+      else if (p.surveyViewAll) labels.push('アンケート全閲覧');
+      if (p.examEdit) labels.push('考査編集');
+      if (p.correctionEdit) labels.push('訂正編集');
+      else if (p.correctionViewAll) labels.push('訂正全閲覧');
       return labels.join('・');
     }
 
@@ -1538,24 +1585,34 @@
         roleBadge.classList.add('hidden');
       }
 
-      // ポータルタイルのバッジ＆表示設定
+      // ポータルタイル表示制御
+      const hasSurveyAny = p.surveyEdit || p.surveyViewAll || p.surveySelf;
+      tileSurvey.classList.toggle('disabled-tile', !hasSurveyAny);
       if (p.surveyEdit) {
-        tileSurveyBadge.textContent = '編集・アップロード可 ＋ 全閲覧';
+        tileSurveyBadge.textContent = '編集可 ＋ 閲覧';
         tileSurveyBadge.className = 'tile-badge edit';
       } else if (p.surveyViewAll) {
-        tileSurveyBadge.textContent = '全学年・全教員 閲覧可';
+        tileSurveyBadge.textContent = '全閲覧可';
+        tileSurveyBadge.className = 'tile-badge';
+      } else if (p.surveySelf) {
+        tileSurveyBadge.textContent = '個閲覧（担当分）';
         tileSurveyBadge.className = 'tile-badge';
       } else {
-        tileSurveyBadge.textContent = '担当授業の個票閲覧';
-        tileSurveyBadge.className = 'tile-badge';
+        tileSurveyBadge.textContent = '閲覧権限なし';
+        tileSurveyBadge.className = 'tile-badge coming';
       }
 
+      const hasExamAny = p.examEdit || p.examView;
+      tileExam.classList.toggle('disabled-tile', !hasExamAny);
       if (p.examEdit) {
-        tileExamBadge.textContent = '編集・CSV登録可 ＋ コマ集計';
+        tileExamBadge.textContent = '編集・CSV登録可 ＋ 閲覧';
         tileExamBadge.className = 'tile-badge edit';
-      } else {
+      } else if (p.examView) {
         tileExamBadge.textContent = '全体閲覧・本人コマ集計';
         tileExamBadge.className = 'tile-badge';
+      } else {
+        tileExamBadge.textContent = '閲覧権限なし';
+        tileExamBadge.className = 'tile-badge coming';
       }
 
       if (p.usersView) {
@@ -1581,7 +1638,6 @@
       surveyAppView.classList.toggle('hidden', screenName !== 'survey');
       examAppView.classList.toggle('hidden', screenName !== 'exam');
       usersAppView.classList.toggle('hidden', screenName !== 'users');
-
       backToPortalBtn.classList.toggle('hidden', screenName === 'portal');
     }
 
@@ -1591,16 +1647,14 @@
     });
 
     tileSurvey.addEventListener('click', () => {
-      openSurveyApp();
+      if (!tileSurvey.classList.contains('disabled-tile')) openSurveyApp();
     });
 
     tileExam.addEventListener('click', () => {
-      openExamApp();
+      if (!tileExam.classList.contains('disabled-tile')) openExamApp();
     });
 
-    tileUsers.addEventListener('click', () => {
-      openUsersApp();
-    });
+    tileUsers.addEventListener('click', () => openUsersApp());
 
     logoutBtn.addEventListener('click', () => {
       sessionAuth = { userId: '', password: '', teacherName: '', roleRaw: '', aliasRaw: '', aliasRaw2: '', permissions: {} };
@@ -1748,19 +1802,23 @@
     const gradeGrid = document.getElementById('gradeGrid');
     const overviewTableBody = document.getElementById('overviewTableBody');
 
-    function openSurveyApp() {
+    async function openSurveyApp() {
       const p = sessionAuth.permissions;
       adminUploadCard.classList.toggle('hidden', !p.surveyEdit);
       surveySubTabs.classList.toggle('hidden', !p.surveyViewAll);
 
-      switchSurveySubTab('individual');
+      // 「個閲覧」がOFFで「全閲覧」のみON（例：管理職）の場合は最初から全アンケート一覧を開く
+      const defaultTab = (!p.surveySelf && p.surveyViewAll) ? 'overview' : 'individual';
+      switchSurveySubTab(defaultTab);
+
       currentViewSource = 'mine';
       adminDrilldownBanner.classList.add('hidden');
       individualSubDesc.classList.remove('hidden');
 
       showScreen('survey');
       if (!surveyLoaded) {
-        fetchMySurveyData();
+        await fetchMySurveyData();
+        if (defaultTab === 'overview') buildOverviewUI();
       }
     }
 
@@ -2048,9 +2106,13 @@
       if (availableSurveys.length === 0) {
         selectorControls.classList.add('hidden');
         resultArea.classList.add('hidden');
-        noDataMsg.textContent = currentViewSource === 'mine'
-          ? '現在閲覧できる担当授業のアンケートデータがありません。（全体閲覧権限をお持ちの場合は上部タブから全授業を閲覧できます）'
-          : '登録されているアンケートデータがありません。';
+        if (currentViewSource === 'mine') {
+          noDataMsg.textContent = sessionAuth.permissions.surveySelf
+            ? '現在閲覧できる担当授業のアンケートデータがありません。'
+            : '「個閲覧」スイッチがOFFのため担当授業は表示されません。（上部の「全アンケート一覧」タブから全授業をご覧いただけます）';
+        } else {
+          noDataMsg.textContent = '登録されているアンケートデータがありません。';
+        }
         noDataMsg.classList.remove('hidden');
         return;
       }
@@ -2286,8 +2348,9 @@
         tr.addEventListener('click', () => {
           currentViewSource = 'all';
           adminDrilldownBanner.classList.remove('hidden');
-          adminDrilldownText.textContent = `👁️ 管理者閲覧モード：【${row.cls} / ${row.subj}（${row.teachers}）】の個票を表示中`;
+          adminDrilldownText.textContent = `👁️ 全体一覧閲覧モード：【${row.cls} / ${row.subj}（${row.teachers}）】の個票を表示中`;
           individualSubDesc.classList.add('hidden');
+          backToMyDataBtn.classList.toggle('hidden', !sessionAuth.permissions.surveySelf);
           switchSurveySubTab('individual');
           populateIndividualSelectors(row.surveyTitle, row.cls, row.subj);
         });
@@ -2338,14 +2401,11 @@
       }
     }
 
-    // RFC-4180準拠 CSVパーサ（セル内改行・ダブルクォート対応）
     function parseCsvText(text) {
       const rows = [];
       let row = [];
       let field = '';
       let inQuotes = false;
-
-      // BOM除去
       const cleanText = text.replace(/^\uFEFF/, '');
 
       for (let i = 0; i < cleanText.length; i++) {
@@ -2388,7 +2448,6 @@
         rows.push(row);
       }
 
-      // 全列数揃え
       const maxCols = rows.reduce((m, r) => Math.max(m, r.length), 0);
       return rows.map(r => {
         const padded = r.slice();
@@ -2425,7 +2484,6 @@
         try {
           const buf = new Uint8Array(e.target.result);
           let text = new TextDecoder('utf-8').decode(buf);
-          // 文字化け（\uFFFD）が含まれる場合は Shift-JIS で再デコード
           if (text.includes('\uFFFD')) {
             text = new TextDecoder('shift_jis').decode(buf);
           }
@@ -2589,7 +2647,6 @@
       }
     }
 
-    // グリッドデータから横並びブロック構造を自動検出
     function detectExamBlocks(grid) {
       const headerRow = grid[0] || [];
       const blockStarts = [];
@@ -2605,7 +2662,6 @@
 
       return blockStarts.map((startCol, idx) => {
         const endCol = (idx + 1 < blockStarts.length) ? blockStarts[idx + 1] - 1 : headerRow.length - 1;
-        // ブロック内の見出しからブロック名を推測
         const sampleHeaders = [];
         for (let c = startCol + 2; c <= endCol; c++) {
           const h = String(headerRow[c] || '').trim();
@@ -2636,7 +2692,6 @@
 
       const blocks = detectExamBlocks(grid);
 
-      // ブロック絞り込みチップ描画
       examBlockFilterBar.innerHTML = '<span style="font-size:0.85rem; font-weight:bold; color:var(--text-muted);">表示ブロック:</span>';
       const allChip = document.createElement('button');
       allChip.type = 'button';
@@ -2660,17 +2715,14 @@
         examBlockFilterBar.appendChild(chip);
       });
 
-      // 表示対象ブロックの決定
       const visibleBlocks = selectedExamBlockFilter === 'ALL'
         ? blocks
         : blocks.filter(b => String(b.index) === selectedExamBlockFilter);
 
-      // ==========================================
-      // 実働コマ数カウント（常に全ブロック対象で集計）
-      // ==========================================
-      const creatorSlotSet = new Set();     // "date|period|blockIdx"
-      const supervisorSlotSet = new Set();  // "date|period|blockIdx"
-      const specialSlotSet = new Set();     // "date|period|colIdx"（別室・控え）
+      // 実働コマ数カウント
+      const creatorSlotSet = new Set();
+      const supervisorSlotSet = new Set();
+      const specialSlotSet = new Set();
 
       let currentDate = '';
       let currentPeriod = '';
@@ -2693,13 +2745,9 @@
           blocks.forEach(b => {
             let matchedInBlock = false;
             for (let c = b.startCol + 2; c <= b.endCol; c++) {
-              if (isMyTeacherCell(row[c])) {
-                matchedInBlock = true;
-              }
+              if (isMyTeacherCell(row[c])) matchedInBlock = true;
             }
-            if (matchedInBlock) {
-              creatorSlotSet.add(`${currentDate}|${currentPeriod}|${b.index}`);
-            }
+            if (matchedInBlock) creatorSlotSet.add(`${currentDate}|${currentPeriod}|${b.index}`);
           });
         } else if (col0 === '監督') {
           blocks.forEach(b => {
@@ -2713,12 +2761,9 @@
                 }
               }
             }
-            if (matchedInBlock) {
-              supervisorSlotSet.add(`${currentDate}|${currentPeriod}|${b.index}`);
-            }
+            if (matchedInBlock) supervisorSlotSet.add(`${currentDate}|${currentPeriod}|${b.index}`);
           });
         } else {
-          // 科目行（1行目）
           if (col0) currentDate = col0;
           if (col1) currentPeriod = col1;
         }
@@ -2728,9 +2773,7 @@
       examSupCountText.textContent = `監督者欄：${supervisorSlotSet.size} コマ`;
       examSupSubText.textContent = `（うち別室・控え：${specialSlotSet.size} コマ）`;
 
-      // ==========================================
       // 時間割テーブル描画
-      // ==========================================
       examGridTable.innerHTML = '';
       inNoteSection = false;
 
@@ -2742,20 +2785,13 @@
         const isHeaderRow = col0.replace(/\s+/g, '').includes('クラス') && col0.replace(/\s+/g, '').includes('時間割');
         if (col0 === '補足情報') inNoteSection = true;
 
-        if (isHeaderRow) {
-          tr.className = 'exam-header-row';
-        } else if (inNoteSection) {
-          tr.className = 'exam-note-row';
-        } else if (col0 === '作成者') {
-          tr.className = 'exam-creator-row';
-        } else if (col0 === '監督') {
-          tr.className = 'exam-sup-row';
-        } else {
-          tr.className = 'exam-subj-row';
-        }
+        if (isHeaderRow) tr.className = 'exam-header-row';
+        else if (inNoteSection) tr.className = 'exam-note-row';
+        else if (col0 === '作成者') tr.className = 'exam-creator-row';
+        else if (col0 === '監督') tr.className = 'exam-sup-row';
+        else tr.className = 'exam-subj-row';
 
         visibleBlocks.forEach((b, bIdx) => {
-          // ブロック間の区切り列
           if (bIdx > 0) {
             const sepTd = document.createElement('td');
             sepTd.className = 'exam-block-sep';
@@ -2771,7 +2807,6 @@
               td.classList.add('exam-row-label');
             }
 
-            // 本人セルの強調装飾
             if (!isHeaderRow && !inNoteSection && !isLabelCol) {
               if (col0 === '作成者' && isMyTeacherCell(rawVal)) {
                 td.classList.add('highlight-creator');
@@ -2780,7 +2815,6 @@
               }
             }
 
-            // 改行を <br> に変換して表示
             td.innerHTML = escapeHtml(rawVal).replace(/\n/g, '<br>');
             tr.appendChild(td);
           }
@@ -2791,7 +2825,7 @@
     }
 
     // ==========================================
-    // 5. ユーザー一覧管理 モジュール（admin / 管理職）
+    // 5. ユーザー一覧管理 モジュール（新スイッチ＆プリセット設計）
     // ==========================================
     const usersViewTitle = document.getElementById('usersViewTitle');
     const usersViewDesc = document.getElementById('usersViewDesc');
@@ -2830,7 +2864,7 @@
 
           if (usersCanEdit) {
             usersViewTitle.textContent = '👥 ユーザー一覧管理（管理者編集モード）';
-            usersViewDesc.textContent = '各先生の役割プリセットや個別スイッチを設定できます。編集後は必ず「ユーザー一覧の変更を保存する」を押してください。';
+            usersViewDesc.textContent = 'プリセットボタンで一括設定できるほか、機能ごとのスイッチで個別にON/OFFを切り替えられます。編集後は必ず「変更を保存する」を押してください。';
             addUserRowBtn.classList.remove('hidden');
             usersDeleteColHeader.classList.remove('hidden');
             usersSaveFooter.classList.remove('hidden');
@@ -2852,45 +2886,199 @@
       }
     }
 
-    // D列文字列をスイッチ状態オブジェクトへ分解
+    // D列文字列 -> 10個のスイッチ状態へ分解
     function roleStrToFlags(roleStr) {
-      const tokens = String(roleStr || '')
+      const raw = String(roleStr || '').trim();
+
+      // 空欄（無印）はデフォルト（個閲覧すべてON＋考査閲覧ON）
+      if (raw === '') {
+        return {
+          admin: false,
+          exec: false,
+          surveyEdit: false,
+          surveyAll: false,
+          surveySelf: true,
+          examEdit: false,
+          examView: true,
+          correctionEdit: false,
+          correctionAll: false,
+          correctionSelf: true
+        };
+      }
+
+      const tokens = raw
         .split(/[,、，\s ]+/)
         .map(t => t.trim().toLowerCase())
         .filter(t => t.length > 0);
 
+      if (tokens.includes('admin') || tokens.includes('admin0')) {
+        return {
+          admin: true,
+          exec: false,
+          surveyEdit: true,
+          surveyAll: true,
+          surveySelf: true,
+          examEdit: true,
+          examView: true,
+          correctionEdit: true,
+          correctionAll: true,
+          correctionSelf: true
+        };
+      }
+
+      if (tokens.length === 1 && (tokens.includes('exec') || tokens.includes('管理職'))) {
+        return {
+          admin: false,
+          exec: true,
+          surveyEdit: false,
+          surveyAll: true,
+          surveySelf: false,
+          examEdit: false,
+          examView: true,
+          correctionEdit: false,
+          correctionAll: true,
+          correctionSelf: false
+        };
+      }
+
+      if (tokens.length === 1 && (tokens.includes('chief') || tokens.includes('主任'))) {
+        return {
+          admin: false,
+          exec: false,
+          surveyEdit: false,
+          surveyAll: true,
+          surveySelf: false,
+          examEdit: false,
+          examView: true,
+          correctionEdit: false,
+          correctionAll: false,
+          correctionSelf: true
+        };
+      }
+
       return {
-        admin: tokens.includes('admin') || tokens.includes('admin0'),
+        admin: false,
         exec: tokens.includes('exec') || tokens.includes('管理職'),
-        chief: tokens.includes('chief') || tokens.includes('主任'),
         surveyEdit: tokens.includes('survey:edit') || tokens.includes('admin1'),
+        surveyAll: tokens.includes('survey:all') || tokens.includes('survey:view') || tokens.includes('admin2'),
+        surveySelf: tokens.includes('survey:self'),
         examEdit: tokens.includes('exam:edit'),
-        correctionEdit: tokens.includes('correction:edit')
+        examView: tokens.includes('exam:view'),
+        correctionEdit: tokens.includes('correction:edit'),
+        correctionAll: tokens.includes('correction:all') || tokens.includes('correction:view'),
+        correctionSelf: tokens.includes('correction:self')
       };
     }
 
-    // スイッチ状態オブジェクトをD列保存文字列へ変換
+    // スイッチ状態 -> D列保存文字列へ変換
     function flagsToRoleStr(f) {
       if (f.admin) return 'admin';
+
+      // デフォルト（無印）と完全一致する場合は空欄 "" で保存
+      const isDefault =
+        !f.exec &&
+        !f.surveyEdit && !f.surveyAll && f.surveySelf &&
+        !f.examEdit && f.examView &&
+        !f.correctionEdit && !f.correctionAll && f.correctionSelf;
+
+      if (isDefault) return '';
+
       const tags = [];
       if (f.exec) tags.push('exec');
-      if (f.chief) tags.push('chief');
       if (f.surveyEdit) tags.push('survey:edit');
+      if (f.surveyAll) tags.push('survey:all');
+      if (f.surveySelf) tags.push('survey:self');
       if (f.examEdit) tags.push('exam:edit');
+      if (f.examView) tags.push('exam:view');
       if (f.correctionEdit) tags.push('correction:edit');
-      return tags.join(',');
+      if (f.correctionAll) tags.push('correction:all');
+      if (f.correctionSelf) tags.push('correction:self');
+
+      return tags.length > 0 ? tags.join(',') : 'none';
     }
+
+    // プリセット定義
+    const PRESET_MAP = {
+      default: {
+        admin: false, exec: false,
+        surveyEdit: false, surveyAll: false, surveySelf: true,
+        examEdit: false, examView: true,
+        correctionEdit: false, correctionAll: false, correctionSelf: true
+      },
+      admin: {
+        admin: true, exec: false,
+        surveyEdit: true, surveyAll: true, surveySelf: true,
+        examEdit: true, examView: true,
+        correctionEdit: true, correctionAll: true, correctionSelf: true
+      },
+      exec: {
+        admin: false, exec: true,
+        surveyEdit: false, surveyAll: true, surveySelf: false,
+        examEdit: false, examView: true,
+        correctionEdit: false, correctionAll: true, correctionSelf: false
+      },
+      chief: {
+        admin: false, exec: false,
+        surveyEdit: false, surveyAll: true, surveySelf: false,
+        examEdit: false, examView: true,
+        correctionEdit: false, correctionAll: false, correctionSelf: true
+      },
+      survey: {
+        admin: false, exec: false,
+        surveyEdit: true, surveyAll: true, surveySelf: true,
+        examEdit: false, examView: true,
+        correctionEdit: false, correctionAll: false, correctionSelf: true
+      },
+      exam: {
+        admin: false, exec: false,
+        surveyEdit: false, surveyAll: false, surveySelf: true,
+        examEdit: true, examView: true,
+        correctionEdit: false, correctionAll: false, correctionSelf: true
+      },
+      correction: {
+        admin: false, exec: false,
+        surveyEdit: false, surveyAll: false, surveySelf: true,
+        examEdit: false, examView: true,
+        correctionEdit: true, correctionAll: true, correctionSelf: true
+      }
+    };
 
     function formatRolePillsReadOnly(roleStr) {
       const f = roleStrToFlags(roleStr);
-      const pills = [];
-      if (f.admin) pills.push('<span class="perm-tag-pill" style="background:var(--purple-bg);color:var(--purple);">admin</span>');
-      if (f.exec) pills.push('<span class="perm-tag-pill" style="background:var(--teal-bg);color:var(--teal);">管理職</span>');
-      if (f.chief) pills.push('<span class="perm-tag-pill" style="background:var(--accent-light);color:var(--accent);">主任</span>');
-      if (f.surveyEdit) pills.push('<span class="perm-tag-pill" style="background:var(--star-bg);color:var(--star);">アンケート担当</span>');
-      if (f.examEdit) pills.push('<span class="perm-tag-pill" style="background:var(--star-bg);color:var(--star);">考査担当</span>');
-      if (f.correctionEdit) pills.push('<span class="perm-tag-pill" style="background:var(--star-bg);color:var(--star);">訂正担当</span>');
-      return pills.length > 0 ? pills.join('') : '<span style="color:var(--text-muted); font-size:0.84rem;">一般（無印）</span>';
+      if (f.admin) {
+        return '<span class="perm-tag-pill" style="background:var(--purple-bg);color:var(--purple);">admin（全権限）</span>';
+      }
+      const lines = [];
+      if (f.exec) {
+        lines.push('<span class="perm-tag-pill" style="background:var(--teal-bg);color:var(--teal);">管理職（ユーザー一覧閲覧）</span>');
+      }
+      const sArr = [];
+      if (f.surveyEdit) sArr.push('編集');
+      if (f.surveyAll) sArr.push('全閲覧');
+      if (f.surveySelf) sArr.push('個閲覧');
+      lines.push(`<span class="perm-tag-pill">アンケート: ${sArr.length ? sArr.join('・') : 'なし'}</span>`);
+
+      const eArr = [];
+      if (f.examEdit) eArr.push('編集');
+      if (f.examView) eArr.push('閲覧');
+      lines.push(`<span class="perm-tag-pill">考査: ${eArr.length ? eArr.join('・') : 'なし'}</span>`);
+
+      const cArr = [];
+      if (f.correctionEdit) cArr.push('編集');
+      if (f.correctionAll) cArr.push('全閲覧');
+      if (f.correctionSelf) cArr.push('個閲覧');
+      lines.push(`<span class="perm-tag-pill">訂正願: ${cArr.length ? cArr.join('・') : 'なし'}</span>`);
+
+      return lines.join(' ');
+    }
+
+    function renderSwitchHtml(idx, flag, label, isChecked, onClass) {
+      return `
+        <label class="sw-toggle ${isChecked ? onClass : ''}">
+          <input type="checkbox" data-idx="${idx}" data-flag="${flag}" ${isChecked ? 'checked' : ''} />
+          <span class="sw-dot"></span>${label}
+        </label>
+      `;
     }
 
     function renderUsersTable() {
@@ -2900,7 +3088,6 @@
         const tr = document.createElement('tr');
 
         if (!usersCanEdit) {
-          // 管理職用：閲覧専用行
           tr.innerHTML = `
             <td><strong>${escapeHtml(u.userId)}</strong></td>
             <td style="color: var(--text-muted); letter-spacing: 2px;">********</td>
@@ -2913,41 +3100,45 @@
           return;
         }
 
-        // admin用：編集可能行（プリセット＋スイッチUI）
         const f = roleStrToFlags(u.role);
         tr.innerHTML = `
           <td><input type="text" data-idx="${idx}" data-field="userId" value="${escapeHtml(u.userId)}" /></td>
           <td><input type="text" data-idx="${idx}" data-field="password" value="${escapeHtml(u.password)}" /></td>
           <td><input type="text" data-idx="${idx}" data-field="teacherName" value="${escapeHtml(u.teacherName)}" /></td>
           <td>
-            <div class="preset-group">
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="default">無印</button>
+            <div class="preset-bar">
+              <span class="preset-label">プリセット:</span>
+              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="default">デフォルト</button>
               <button type="button" class="preset-btn" data-idx="${idx}" data-preset="admin">admin</button>
               <button type="button" class="preset-btn" data-idx="${idx}" data-preset="exec">管理職</button>
               <button type="button" class="preset-btn" data-idx="${idx}" data-preset="chief">主任</button>
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="survey">アンケート</button>
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="exam">考査</button>
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="correction">訂正</button>
+              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="survey">アンケート担当</button>
+              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="exam">考査担当</button>
+              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="correction">訂正担当</button>
             </div>
-            <div class="switch-grid">
-              <label class="perm-switch ${f.admin ? 'checked-admin' : ''}">
-                <input type="checkbox" data-idx="${idx}" data-flag="admin" ${f.admin ? 'checked' : ''} />admin
-              </label>
-              <label class="perm-switch ${f.exec ? 'checked-exec' : ''}">
-                <input type="checkbox" data-idx="${idx}" data-flag="exec" ${f.exec ? 'checked' : ''} />管理職
-              </label>
-              <label class="perm-switch ${f.chief ? 'checked-chief' : ''}">
-                <input type="checkbox" data-idx="${idx}" data-flag="chief" ${f.chief ? 'checked' : ''} />主任
-              </label>
-              <label class="perm-switch ${f.surveyEdit ? 'checked-edit' : ''}">
-                <input type="checkbox" data-idx="${idx}" data-flag="surveyEdit" ${f.surveyEdit ? 'checked' : ''} />アンケート編集
-              </label>
-              <label class="perm-switch ${f.examEdit ? 'checked-edit' : ''}">
-                <input type="checkbox" data-idx="${idx}" data-flag="examEdit" ${f.examEdit ? 'checked' : ''} />考査編集
-              </label>
-              <label class="perm-switch ${f.correctionEdit ? 'checked-edit' : ''}">
-                <input type="checkbox" data-idx="${idx}" data-flag="correctionEdit" ${f.correctionEdit ? 'checked' : ''} />訂正編集
-              </label>
+            <div class="perm-groups-wrap">
+              <div class="perm-group-row">
+                <span class="perm-group-title">📊 授業アンケート</span>
+                ${renderSwitchHtml(idx, 'surveyEdit', '編集', f.surveyEdit, 'on-edit')}
+                ${renderSwitchHtml(idx, 'surveyAll', '全閲覧', f.surveyAll, 'on-all')}
+                ${renderSwitchHtml(idx, 'surveySelf', '個閲覧', f.surveySelf, 'on-self')}
+              </div>
+              <div class="perm-group-row">
+                <span class="perm-group-title">📅 考査時間割</span>
+                ${renderSwitchHtml(idx, 'examEdit', '編集', f.examEdit, 'on-edit')}
+                ${renderSwitchHtml(idx, 'examView', '閲覧', f.examView, 'on-all')}
+              </div>
+              <div class="perm-group-row">
+                <span class="perm-group-title">📝 訂正願い</span>
+                ${renderSwitchHtml(idx, 'correctionEdit', '編集', f.correctionEdit, 'on-edit')}
+                ${renderSwitchHtml(idx, 'correctionAll', '全閲覧', f.correctionAll, 'on-all')}
+                ${renderSwitchHtml(idx, 'correctionSelf', '個閲覧', f.correctionSelf, 'on-self')}
+              </div>
+              <div class="perm-group-row">
+                <span class="perm-group-title">⚙️ システム管理</span>
+                ${renderSwitchHtml(idx, 'admin', 'admin（全権限・ユーザー編集）', f.admin, 'on-admin')}
+                ${renderSwitchHtml(idx, 'exec', '管理職（ユーザー一覧閲覧）', f.exec, 'on-exec')}
+              </div>
             </div>
           </td>
           <td><input type="text" data-idx="${idx}" data-field="aliasRaw" value="${escapeHtml(u.aliasRaw)}" placeholder="表記1" /></td>
@@ -2972,18 +3163,12 @@
       usersTableBody.querySelectorAll('.preset-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const i = Number(e.target.dataset.idx);
-          const preset = e.target.dataset.preset;
-          const map = {
-            default: '',
-            admin: 'admin',
-            exec: 'exec',
-            chief: 'chief',
-            survey: 'survey:edit',
-            exam: 'exam:edit',
-            correction: 'correction:edit'
-          };
-          userListCache[i].role = map[preset] ?? '';
-          renderUsersTable();
+          const presetKey = e.target.dataset.preset;
+          const presetFlags = PRESET_MAP[presetKey];
+          if (presetFlags) {
+            userListCache[i].role = flagsToRoleStr({ ...presetFlags });
+            renderUsersTable();
+          }
         });
       });
 
@@ -2992,11 +3177,22 @@
         chk.addEventListener('change', (e) => {
           const i = Number(e.target.dataset.idx);
           const flag = e.target.dataset.flag;
+          const checked = e.target.checked;
           const flags = roleStrToFlags(userListCache[i].role);
-          flags[flag] = e.target.checked;
-          if (flag !== 'admin' && e.target.checked) {
-            flags.admin = false;
+
+          if (flag === 'admin') {
+            if (checked) {
+              Object.assign(flags, PRESET_MAP.admin);
+            } else {
+              flags.admin = false;
+            }
+          } else {
+            flags[flag] = checked;
+            if (!checked) {
+              flags.admin = false;
+            }
           }
+
           userListCache[i].role = flagsToRoleStr(flags);
           renderUsersTable();
         });
