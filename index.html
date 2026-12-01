@@ -950,7 +950,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v5.1.1</span>
+      <span class="version-tag">v5.2.0</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1042,6 +1042,53 @@
           </div>
           <span id="tileUsersBadge" class="tile-badge edit">管理者メニュー</span>
         </div>
+      </div>
+
+      <!-- 外部システム・関連リンクセクション（メニュー画面下部） -->
+      <div id="portalLinksSection" class="hidden" style="margin-top: 28px; padding-top: 22px; border-top: 2px dashed var(--border-light);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+          <div>
+            <h3 style="font-size: 1.08rem; color: var(--text-main); display: flex; align-items: center; gap: 6px;">🔗 外部システム・関連リンク</h3>
+            <p style="font-size: 0.84rem; color: var(--text-muted);">クリックすると別タブで対象ページが開きます。</p>
+          </div>
+          <button type="button" id="toggleLinkEditorBtn" class="btn-outline hidden" style="font-size: 0.84rem; padding: 6px 12px; border-color: var(--star); color: var(--star);">⚙️ リンクを追加・編集する</button>
+        </div>
+
+        <!-- admin専用：リンク作成・編集・削除パネル -->
+        <div id="portalLinkEditorCard" class="hidden" style="background-color: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <strong style="color: #92400e; font-size: 0.94rem;">🛠️ ポータル下部リンク管理（admin専用）</strong>
+            <button type="button" id="addPortalLinkRowBtn" class="btn-primary" style="padding: 5px 12px; font-size: 0.82rem;">＋ 新規リンクを追加</button>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="std-table" style="margin-top: 0; background: #ffffff; font-size: 0.85rem;">
+              <thead>
+                <tr>
+                  <th style="width: 70px;">アイコン</th>
+                  <th style="min-width: 160px;">リンク名（タイトル）</th>
+                  <th style="min-width: 240px;">URL（https://...）</th>
+                  <th style="min-width: 180px;">説明文（任意）</th>
+                  <th style="width: 115px; text-align: center;">並替・削除</th>
+                </tr>
+              </thead>
+              <tbody id="portalLinkEditorBody"></tbody>
+            </table>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px;">
+            <div>
+              <span id="portalLinkSaveStatus" class="status-msg" style="margin-top: 0;"></span>
+              <span id="portalLinkSaveSuccess" class="success-msg" style="margin-top: 0;"></span>
+              <span id="portalLinkSaveError" class="error-msg" style="margin-top: 0;"></span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" id="closeLinkEditorBtn" class="btn-outline" style="padding: 6px 14px; font-size: 0.85rem;">閉じる</button>
+              <button type="button" id="savePortalLinksBtn" class="btn-success" style="padding: 6px 16px; font-size: 0.85rem;">💾 リンク一覧を保存する</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- リンクカード一覧表示エリア -->
+        <div id="portalLinksGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px;"></div>
       </div>
     </div>
   </div>
@@ -1726,10 +1773,10 @@
             userId: userId,
             password: password,
             teacherName: res.teacherName,
-            roleRaw: res.roleRaw || '',
             aliasRaw: res.aliasRaw || '',
             aliasRaw2: res.aliasRaw2 || '',
-            permissions: res.permissions || {}
+            permissions: res.permissions || {},
+            portalLinks: res.portalLinks || []
           };
           loginStatus.textContent = '';
           setupPortalAfterLogin();
@@ -1845,8 +1892,220 @@
       } else {
         tileUsers.classList.add('hidden');
       }
-      
+
+      renderPortalLinksSection();
       showScreen('portal');
+    }
+
+    // ==========================================
+    // ポータル下部：外部リンク表示 ＆ admin編集モジュール
+    // ==========================================
+    const portalLinksSection = document.getElementById('portalLinksSection');
+    const toggleLinkEditorBtn = document.getElementById('toggleLinkEditorBtn');
+    const portalLinkEditorCard = document.getElementById('portalLinkEditorCard');
+    const addPortalLinkRowBtn = document.getElementById('addPortalLinkRowBtn');
+    const portalLinkEditorBody = document.getElementById('portalLinkEditorBody');
+    const portalLinkSaveStatus = document.getElementById('portalLinkSaveStatus');
+    const portalLinkSaveSuccess = document.getElementById('portalLinkSaveSuccess');
+    const portalLinkSaveError = document.getElementById('portalLinkSaveError');
+    const closeLinkEditorBtn = document.getElementById('closeLinkEditorBtn');
+    const savePortalLinksBtn = document.getElementById('savePortalLinksBtn');
+    const portalLinksGrid = document.getElementById('portalLinksGrid');
+
+    let editingPortalLinks = [];
+
+    function renderPortalLinksSection() {
+      const isAdmin = Boolean(sessionAuth.permissions && sessionAuth.permissions.isAdmin);
+      const links = Array.isArray(sessionAuth.portalLinks) ? sessionAuth.portalLinks : [];
+
+      // リンクが1件以上あるか、またはadminの場合はセクションを表示
+      if (links.length === 0 && !isAdmin) {
+        portalLinksSection.classList.add('hidden');
+        return;
+      }
+
+      portalLinksSection.classList.remove('hidden');
+      toggleLinkEditorBtn.classList.toggle('hidden', !isAdmin);
+
+      portalLinksGrid.innerHTML = '';
+      if (links.length === 0) {
+        portalLinksGrid.innerHTML = '<div style="font-size:0.86rem; color:var(--text-muted); padding:8px 0;">現在登録されているリンクはありません。右上の「⚙️ リンクを追加・編集する」から追加できます。</div>';
+        return;
+      }
+
+      links.forEach(item => {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.style.textDecoration = 'none';
+        a.style.color = 'inherit';
+        a.style.backgroundColor = 'var(--bg-sub)';
+        a.style.border = '1px solid var(--border)';
+        a.style.borderRadius = '10px';
+        a.style.padding = '14px 16px';
+        a.style.display = 'flex';
+        a.style.alignItems = 'center';
+        a.style.gap = '12px';
+        a.style.transition = 'transform 0.12s, border-color 0.12s, box-shadow 0.12s';
+        a.onmouseenter = () => {
+          a.style.borderColor = 'var(--accent)';
+          a.style.backgroundColor = '#ffffff';
+          a.style.transform = 'translateY(-2px)';
+          a.style.boxShadow = '0 6px 14px rgba(2, 132, 199, 0.1)';
+        };
+        a.onmouseleave = () => {
+          a.style.borderColor = 'var(--border)';
+          a.style.backgroundColor = 'var(--bg-sub)';
+          a.style.transform = 'none';
+          a.style.boxShadow = 'none';
+        };
+
+        a.innerHTML = `
+          <div style="font-size: 1.75rem; line-height: 1;">${escapeHtml(item.icon || '🔗')}</div>
+          <div style="min-width: 0; flex: 1;">
+            <div style="font-weight: bold; font-size: 0.98rem; color: var(--accent); display: flex; align-items: center; gap: 4px;">
+              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(item.title)}</span>
+              <span style="font-size: 0.78rem;">↗</span>
+            </div>
+            ${item.desc ? `<div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; line-height: 1.35;">${escapeHtml(item.desc)}</div>` : ''}
+          </div>
+        `;
+        portalLinksGrid.appendChild(a);
+      });
+    }
+
+    function renderPortalLinkEditorRows() {
+      portalLinkEditorBody.innerHTML = '';
+      if (editingPortalLinks.length === 0) {
+        portalLinkEditorBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">「＋ 新規リンクを追加」を押してリンクを作成してください</td></tr>';
+        return;
+      }
+
+      editingPortalLinks.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input type="text" data-lidx="${idx}" data-lfield="icon" value="${escapeHtml(item.icon || '🔗')}" style="width:100%; padding:5px; text-align:center; border:1px solid var(--border); border-radius:4px;" /></td>
+          <td><input type="text" data-lidx="${idx}" data-lfield="title" value="${escapeHtml(item.title)}" placeholder="例：でじたる採点くん" style="width:100%; padding:5px 8px; border:1px solid var(--border); border-radius:4px;" /></td>
+          <td><input type="text" data-lidx="${idx}" data-lfield="url" value="${escapeHtml(item.url)}" placeholder="https://..." style="width:100%; padding:5px 8px; border:1px solid var(--border); border-radius:4px;" /></td>
+          <td><input type="text" data-lidx="${idx}" data-lfield="desc" value="${escapeHtml(item.desc)}" placeholder="例：定期考査のデジタル採点" style="width:100%; padding:5px 8px; border:1px solid var(--border); border-radius:4px;" /></td>
+          <td style="text-align:center; white-space:nowrap;">
+            <button type="button" class="btn-outline" data-lmove="-1" data-lidx="${idx}" style="padding:2px 6px; font-size:0.75rem;" title="上へ">↑</button>
+            <button type="button" class="btn-outline" data-lmove="1" data-lidx="${idx}" style="padding:2px 6px; font-size:0.75rem;" title="下へ">↓</button>
+            <button type="button" class="btn-danger" data-ldel="${idx}" style="padding:2px 7px; font-size:0.75rem;">削除</button>
+          </td>
+        `;
+        portalLinkEditorBody.appendChild(tr);
+      });
+
+      portalLinkEditorBody.querySelectorAll('input[type="text"]').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const i = Number(e.target.dataset.lidx);
+          const f = e.target.dataset.lfield;
+          editingPortalLinks[i][f] = e.target.value;
+        });
+      });
+
+      portalLinkEditorBody.querySelectorAll('button[data-lmove]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const i = Number(e.target.dataset.lidx);
+          const dir = Number(e.target.dataset.lmove);
+          const target = i + dir;
+          if (target < 0 || target >= editingPortalLinks.length) return;
+          const tmp = editingPortalLinks[i];
+          editingPortalLinks[i] = editingPortalLinks[target];
+          editingPortalLinks[target] = tmp;
+          renderPortalLinkEditorRows();
+        });
+      });
+
+      portalLinkEditorBody.querySelectorAll('button[data-ldel]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const i = Number(e.target.dataset.ldel);
+          editingPortalLinks.splice(i, 1);
+          renderPortalLinkEditorRows();
+        });
+      });
+    }
+
+    if (toggleLinkEditorBtn) {
+      toggleLinkEditorBtn.addEventListener('click', () => {
+        const willOpen = portalLinkEditorCard.classList.contains('hidden');
+        if (willOpen) {
+          portalLinkSaveStatus.textContent = '';
+          portalLinkSaveSuccess.textContent = '';
+          portalLinkSaveError.textContent = '';
+          editingPortalLinks = (sessionAuth.portalLinks || []).map(x => ({ ...x }));
+          renderPortalLinkEditorRows();
+          portalLinkEditorCard.classList.remove('hidden');
+        } else {
+          portalLinkEditorCard.classList.add('hidden');
+        }
+      });
+    }
+
+    if (closeLinkEditorBtn) {
+      closeLinkEditorBtn.addEventListener('click', () => portalLinkEditorCard.classList.add('hidden'));
+    }
+
+    if (addPortalLinkRowBtn) {
+      addPortalLinkRowBtn.addEventListener('click', () => {
+        editingPortalLinks.push({ icon: '🖊️', title: '', url: '', desc: '' });
+        renderPortalLinkEditorRows();
+      });
+    }
+
+    if (savePortalLinksBtn) {
+      savePortalLinksBtn.addEventListener('click', async () => {
+        portalLinkSaveStatus.textContent = '';
+        portalLinkSaveSuccess.textContent = '';
+        portalLinkSaveError.textContent = '';
+
+        const validLinks = editingPortalLinks
+          .map(x => ({
+            icon: String(x.icon || '🔗').trim() || '🔗',
+            title: String(x.title || '').trim(),
+            url: String(x.url || '').trim(),
+            desc: String(x.desc || '').trim()
+          }))
+          .filter(x => x.title !== '' || x.url !== '');
+
+        for (const item of validLinks) {
+          if (!item.title || !item.url) {
+            portalLinkSaveError.textContent = 'リンク名とURLの両方を入力してください。';
+            return;
+          }
+          if (!/^https?:\/\//i.test(item.url)) {
+            portalLinkSaveError.textContent = `URLは http:// または https:// から始めてください（${item.title}）`;
+            return;
+          }
+        }
+
+        savePortalLinksBtn.disabled = true;
+        portalLinkSaveStatus.textContent = 'リンク一覧を保存しています...';
+
+        try {
+          const res = await callGas({
+            action: 'savePortalLinks',
+            userId: sessionAuth.userId,
+            password: sessionAuth.password,
+            links: validLinks
+          });
+          portalLinkSaveStatus.textContent = '';
+          if (res.status === 'success') {
+            sessionAuth.portalLinks = validLinks;
+            portalLinkSaveSuccess.textContent = '✅ ' + res.message;
+            renderPortalLinksSection();
+          } else {
+            portalLinkSaveError.textContent = res.message || '保存に失敗しました。';
+          }
+        } catch (err) {
+          portalLinkSaveStatus.textContent = '';
+          portalLinkSaveError.textContent = '通信エラー: ' + err.message;
+        } finally {
+          savePortalLinksBtn.disabled = false;
+        }
+      });
     }
 
     function showScreen(screenName) {
