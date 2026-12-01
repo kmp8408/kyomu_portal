@@ -950,7 +950,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v5.0.3</span>
+      <span class="version-tag">v5.1.1</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1638,6 +1638,7 @@
         .normalize('NFKC')
         .replace(/髙/g, '高')
         .replace(/﨑/g, '崎')
+        .replace(/[藪薮]/g, '籔')
         .replace(/先生$/g, '')
         .trim();
     }
