@@ -1915,8 +1915,14 @@
     let editingPortalLinks = [];
 
     function renderPortalLinksSection() {
-      const isAdmin = Boolean(sessionAuth.permissions && sessionAuth.permissions.isAdmin);
+      const isAdmin = Boolean(sessionAuth.permissions && sessionAuth.permissions.isAdmin === true);
       const links = Array.isArray(sessionAuth.portalLinks) ? sessionAuth.portalLinks : [];
+
+      if (!isAdmin) {
+        toggleLinkEditorBtn.classList.add('hidden');
+        portalLinkEditorCard.classList.add('hidden');
+        editingPortalLinks = [];
+      }
 
       // リンクが1件以上あるか、またはadminの場合はセクションを表示
       if (links.length === 0 && !isAdmin) {
@@ -2147,6 +2153,8 @@
       savedCorrections = {};
       savedCorrMeta = {};
       correctionsLoaded = false;
+      editingPortalLinks = [];
+      portalLinkEditorCard.classList.add('hidden');
       passwordInput.value = '';
       loginError.textContent = '';
       loginStatus.textContent = '';
