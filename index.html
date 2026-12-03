@@ -980,23 +980,30 @@
     }
 
     .abc-table-wrap {
-      overflow-x: auto;
-      max-height: 70vh;
+      --abc-scale: 1;
+      overflow: auto;
+      max-height: 72vh;
       border: 1px solid var(--border);
       border-radius: 8px;
       background-color: #ffffff;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .abc-table-wrap.dragover {
+      border: 2px dashed var(--accent);
+      background-color: var(--accent-light);
     }
 
     table.abc-grid-table {
       border-collapse: collapse;
       width: max-content;
       min-width: 100%;
-      font-size: 0.83rem;
+      font-size: calc(0.83rem * var(--abc-scale));
     }
 
     table.abc-grid-table th, table.abc-grid-table td {
       border: 1px solid #cbd5e1;
-      padding: 4px 6px;
+      padding: calc(4px * var(--abc-scale)) calc(5px * var(--abc-scale));
       text-align: center;
       white-space: nowrap;
       vertical-align: middle;
@@ -1014,22 +1021,25 @@
     table.abc-grid-table thead tr.abc-group-row th {
       top: 0;
       z-index: 12;
+      height: calc(28px * var(--abc-scale));
       border-bottom: 1px solid #94a3b8;
     }
 
     table.abc-grid-table thead tr.abc-avg-row th {
-      top: 28px;
+      top: calc(28px * var(--abc-scale));
       z-index: 11;
+      height: calc(27px * var(--abc-scale));
       background-color: #fef9c3;
       color: #854d0e;
-      font-size: 0.82rem;
+      font-size: calc(0.82rem * var(--abc-scale));
     }
 
     table.abc-grid-table thead tr.abc-col-row th {
-      top: 56px;
+      top: calc(55px * var(--abc-scale));
       z-index: 10;
       background-color: #f1f5f9;
       border-bottom: 2px solid #64748b;
+      min-width: 0 !important;
     }
 
     .abc-grp-zenki { background-color: #dbeafe !important; color: #1e40af !important; }
@@ -1038,16 +1048,16 @@
 
     td.abc-input-cell {
       background-color: #ffffff;
-      padding: 2px 3px !important;
+      padding: calc(2px * var(--abc-scale)) calc(2px * var(--abc-scale)) !important;
     }
 
     td.abc-input-cell input, td.abc-input-cell select {
       width: 100%;
-      min-width: 48px;
-      padding: 4px 5px;
+      min-width: calc(42px * var(--abc-scale));
+      padding: calc(3px * var(--abc-scale)) calc(3px * var(--abc-scale));
       border: 1px solid #e2e8f0;
       border-radius: 4px;
-      font-size: 0.84rem;
+      font-size: calc(0.84rem * var(--abc-scale));
       text-align: center;
       background-color: #ffffff;
       color: var(--text-main);
@@ -1055,7 +1065,7 @@
 
     td.abc-input-cell input.abc-text-inp {
       text-align: left;
-      min-width: 90px;
+      min-width: calc(76px * var(--abc-scale));
     }
 
     td.abc-input-cell input:focus, td.abc-input-cell select:focus {
@@ -1118,7 +1128,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v5.3.0</span>
+      <span class="version-tag">v5.4.0</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1203,7 +1213,7 @@
         <div id="tileAbc" class="portal-tile">
           <div>
             <div class="tile-icon">🧮</div>
-            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.3.2</span></div>
+            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.3.3</span></div>
             <div class="tile-desc">
               前期・後期の知識点・思考点・主体性から、3観点評価・仮評定・年度評定および見込み点をブラウザ上で自動計算します（Excel入出力・コピペ対応）。
             </div>
@@ -1730,7 +1740,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <h2>🧮 ABC計算くんR</h2>
-          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.3.2</span>
+          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.3.3</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">評定基準：</span>
@@ -1775,15 +1785,23 @@
         <div id="abcMikomiError" class="error-msg" style="margin-top: 6px; min-height: 0;"></div>
       </div>
 
-      <!-- 操作ツールバー（Excel入出力・コピペ・行操作） -->
+      <!-- 操作ツールバー（Excel入出力・コピペ・表示倍率・行操作） -->
       <div class="abc-toolbar">
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           <button type="button" id="abcUploadExcelBtn" class="btn-primary" style="padding: 6px 13px; font-size: 0.85rem;">📂 Excelアップロード</button>
-          <input type="file" id="abcExcelFileInput" accept=".xlsx, .xls" class="hidden" />
+          <input type="file" id="abcExcelFileInput" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="position:fixed; left:-9999px; top:-9999px; opacity:0;" />
           <button type="button" id="abcDownloadExcelBtn" class="btn-success" style="padding: 6px 13px; font-size: 0.85rem;">📥 Excelダウンロード</button>
           <button type="button" id="abcCopyTableBtn" class="btn-outline" style="padding: 6px 13px; font-size: 0.85rem;">📋 表全体をコピー（Excel貼付用）</button>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <div style="display: inline-flex; align-items: center; gap: 4px; background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px;">
+            <span style="font-size: 0.8rem; font-weight: bold; color: var(--text-muted);">表示倍率:</span>
+            <button type="button" id="abcZoomOutBtn" class="btn-outline" style="padding: 2px 8px; font-size: 0.85rem;" title="縮小">－</button>
+            <span id="abcZoomLabel" style="font-size: 0.84rem; font-weight: bold; min-width: 44px; text-align: center;">100%</span>
+            <button type="button" id="abcZoomInBtn" class="btn-outline" style="padding: 2px 8px; font-size: 0.85rem;" title="拡大">＋</button>
+            <button type="button" id="abcZoomResetBtn" class="btn-outline" style="padding: 2px 6px; font-size: 0.76rem;">標準</button>
+            <button type="button" id="abcZoomFitBtn" class="btn-primary" style="padding: 2px 8px; font-size: 0.76rem;" title="表全体が横スクロールなしで収まる倍率に自動調整">全体表示</button>
+          </div>
           <button type="button" id="abcAddRowsBtn" class="btn-outline" style="padding: 6px 12px; font-size: 0.84rem;">＋ 10行追加</button>
           <button type="button" id="abcLoadSampleBtn" class="btn-outline" style="padding: 6px 12px; font-size: 0.84rem;">📝 サンプル読込</button>
           <button type="button" id="abcClearAllBtn" class="btn-danger" style="padding: 6px 12px; font-size: 0.84rem;">🗑️ 全データクリア</button>
@@ -5182,7 +5200,7 @@
     // ==========================================
     // 4-3. ABC計算くんR モジュール（ver1.32完全準拠・ブラウザ完結）
     // ==========================================
-    const ABC_VERSION = 'v1.3.2';
+    const ABC_VERSION = 'v1.3.3';
 
     // cluc!AA2:AJ30 平均点別判定基準表
     // [平均点下限, C上限(col2), _, _, _, B上限(col6), _, _, B上限2(col9), 100]
@@ -5302,10 +5320,16 @@
       return samples;
     }
 
+    function createEmptyAbcRowsList(count = 45) {
+      const list = [];
+      for (let i = 0; i < count; i++) list.push(createEmptyAbcRow());
+      return list;
+    }
+
     function openAbcApp() {
       showScreen('abc');
       if (!abcInitialized) {
-        abcRowsData = getSampleAbcRows();
+        abcRowsData = createEmptyAbcRowsList(45);
         abcInitialized = true;
         renderAbcTableRows();
         recalcAllAbc();
@@ -5832,21 +5856,61 @@
       }
     });
 
-    // Excelアップロード（ABC計算くんR形式 / 一般成績表の双方に対応）
-    abcUploadExcelBtn.addEventListener('click', () => {
-      abcExcelFileInput.value = '';
-      abcExcelFileInput.click();
-    });
+    // ==========================================
+    // 表示倍率（ズーム）制御：全体表示・拡大・縮小
+    // ==========================================
+    const abcTableWrap = document.querySelector('.abc-table-wrap');
+    const abcMainTable = document.getElementById('abcMainTable');
+    const abcZoomOutBtn = document.getElementById('abcZoomOutBtn');
+    const abcZoomInBtn = document.getElementById('abcZoomInBtn');
+    const abcZoomResetBtn = document.getElementById('abcZoomResetBtn');
+    const abcZoomFitBtn = document.getElementById('abcZoomFitBtn');
+    const abcZoomLabel = document.getElementById('abcZoomLabel');
+    let currentAbcScale = 1.0;
 
-    abcExcelFileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
+    function applyAbcZoom(newScale) {
+      currentAbcScale = Math.min(1.5, Math.max(0.4, Math.round(newScale * 100) / 100));
+      if (abcTableWrap) {
+        abcTableWrap.style.setProperty('--abc-scale', currentAbcScale);
+      }
+      if (abcZoomLabel) {
+        abcZoomLabel.textContent = Math.round(currentAbcScale * 100) + '%';
+      }
+    }
+
+    if (abcZoomOutBtn) abcZoomOutBtn.addEventListener('click', () => applyAbcZoom(currentAbcScale - 0.1));
+    if (abcZoomInBtn) abcZoomInBtn.addEventListener('click', () => applyAbcZoom(currentAbcScale + 0.1));
+    if (abcZoomResetBtn) abcZoomResetBtn.addEventListener('click', () => applyAbcZoom(1.0));
+    if (abcZoomFitBtn) {
+      abcZoomFitBtn.addEventListener('click', () => {
+        if (!abcTableWrap || !abcMainTable) return;
+        // 一旦 1.0 に戻して自然幅を計測し、ラッパー幅に収まる倍率を計算
+        abcTableWrap.style.setProperty('--abc-scale', 1);
+        const wrapW = abcTableWrap.clientWidth - 4;
+        const tableW = abcMainTable.scrollWidth;
+        if (tableW > 0 && wrapW > 0) {
+          const fitScale = Math.min(1.0, Math.max(0.4, Math.floor((wrapW / tableW) * 100) / 100));
+          applyAbcZoom(fitScale);
+        } else {
+          applyAbcZoom(1.0);
+        }
+      });
+    }
+
+    // ==========================================
+    // Excelアップロード（ABC計算くんR形式 / 一般成績表 / CSV に対応）
+    // ==========================================
+    function processUploadedAbcFile(file) {
       if (!file) return;
       if (typeof XLSX === 'undefined') {
-        alert('Excel解析ライブラリ(SheetJS)が読み込まれていません。');
+        showAbcBanner('error', '⚠️ Excel解析ライブラリ(SheetJS)が読み込まれていません。ページを再読み込みしてお試しください。');
         return;
       }
 
       const reader = new FileReader();
+      reader.onerror = () => {
+        showAbcBanner('error', '⚠️ ファイルの読み込み中にエラーが発生しました。');
+      };
       reader.onload = (ev) => {
         try {
           const data = new Uint8Array(ev.target.result);
@@ -5855,8 +5919,23 @@
           const sheet = wb.Sheets[sheetName];
           const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
 
-          // 見込み点計算機の値があれば復元（ABC計算くんR形式の場合）
-          if (rows[0] && String(rows[0][0] || '').includes('ABC計算くん')) {
+          if (!rows || rows.length === 0) {
+            showAbcBanner('error', `⚠️ 「${file.name}」のシート（${sheetName}）にデータが見つかりませんでした。`);
+            return;
+          }
+
+          // ABC計算くんR形式の場合：高校/中学モードや見込み点計算機の値を復元
+          const titleCell = rows[0] ? String(rows[0][0] || '') : '';
+          if (titleCell.includes('ABC計算くん')) {
+            if (titleCell.includes('中学')) {
+              abcSchoolMode = 'jhs';
+              abcModeJhsBtn.classList.add('active');
+              abcModeHsBtn.classList.remove('active');
+            } else if (titleCell.includes('高校')) {
+              abcSchoolMode = 'hs';
+              abcModeHsBtn.classList.add('active');
+              abcModeJhsBtn.classList.remove('active');
+            }
             if (rows[0][5] !== '') abcMikomiScore.value = rows[0][5];
             if (rows[1] && rows[1][5] !== '') abcMikomiBaseAvg.value = rows[1][5];
             if (rows[2] && rows[2][5] !== '') {
@@ -5867,14 +5946,37 @@
             updateAbcMikomi();
           }
 
-          // ヘッダー行（「クラス」「知識点」を含む行）を探索
+          // ヘッダー行（「クラス」「知識点」「名前」等を含む行）を探索
           let headerRowIdx = -1;
-          for (let r = 0; r < Math.min(rows.length, 20); r++) {
-            const rStr = rows[r].map(c => String(c || '').trim()).join('|');
-            if (rStr.includes('知識点') || (rStr.includes('クラス') && rStr.includes('名前'))) {
+          for (let r = 0; r < Math.min(rows.length, 25); r++) {
+            const rStr = (rows[r] || []).map(c => String(c || '').trim()).join('|');
+            if (rStr.includes('知識点') || rStr.includes('思考点') || (rStr.includes('クラス') && rStr.includes('名前'))) {
               headerRowIdx = r;
               break;
             }
+          }
+
+          // 列インデックスの動的マッピング（標準ABC計算くんRレイアウトをデフォルトとし、一般表にも対応）
+          let colMap = { cls: 0, num: 1, name: 2, zK: 3, zS: 4, zH: 7, kK: 10, kS: 11, kH: 14 };
+          if (headerRowIdx >= 0) {
+            const hdr = rows[headerRowIdx].map(c => String(c || '').trim());
+            const kScoreCols = [];
+            const sScoreCols = [];
+            const hCols = [];
+            hdr.forEach((h, idx) => {
+              if (h === 'クラス') colMap.cls = idx;
+              else if (h === '番号' || h === '出席番号') colMap.num = idx;
+              else if (h === '名前' || h === '氏名' || h === '生徒名') colMap.name = idx;
+              else if (h === '知識点') kScoreCols.push(idx);
+              else if (h === '思考点') sScoreCols.push(idx);
+              else if (h === '主体性') hCols.push(idx);
+            });
+            if (kScoreCols.length >= 1) colMap.zK = kScoreCols[0];
+            if (kScoreCols.length >= 2) colMap.kK = kScoreCols[1];
+            if (sScoreCols.length >= 1) colMap.zS = sScoreCols[0];
+            if (sScoreCols.length >= 2) colMap.kS = sScoreCols[1];
+            if (hCols.length >= 1) colMap.zH = hCols[0];
+            if (hCols.length >= 2) colMap.kH = hCols[1];
           }
 
           const startDataRow = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
@@ -5889,15 +5991,15 @@
             // フッター行（「↓」「この行以降は計算されません〜」）をスキップ
             if (col0 === '↓' || col5.includes('この行以降は計算されません')) break;
 
-            const cls = String(row[0] ?? '').trim();
-            const num = String(row[1] ?? '').trim();
-            const name = String(row[2] ?? '').trim();
-            const zK = String(row[3] ?? '').normalize('NFKC').trim();
-            const zS = String(row[4] ?? '').normalize('NFKC').trim();
-            const zHCheck = normalizeShutaiVal(row[7]);
-            const kK = String(row[10] ?? '').normalize('NFKC').trim();
-            const kS = String(row[11] ?? '').normalize('NFKC').trim();
-            const kHCheck = normalizeShutaiVal(row[14]);
+            const cls = String(row[colMap.cls] ?? '').trim();
+            const num = String(row[colMap.num] ?? '').trim();
+            const name = String(row[colMap.name] ?? '').trim();
+            const zK = String(row[colMap.zK] ?? '').normalize('NFKC').trim();
+            const zS = String(row[colMap.zS] ?? '').normalize('NFKC').trim();
+            const zHCheck = normalizeShutaiVal(row[colMap.zH]);
+            const kK = String(row[colMap.kK] ?? '').normalize('NFKC').trim();
+            const kS = String(row[colMap.kS] ?? '').normalize('NFKC').trim();
+            const kHCheck = normalizeShutaiVal(row[colMap.kH]);
 
             if (!zHCheck.valid || !kHCheck.valid) invalidItems++;
             if (!parseStrictNonNegInt(zK).valid || !parseStrictNonNegInt(zS).valid || !parseStrictNonNegInt(kK).valid || !parseStrictNonNegInt(kS).valid) {
@@ -5920,22 +6022,59 @@
             }
           }
 
+          const loadedStudentCount = imported.length;
+          if (loadedStudentCount === 0) {
+            showAbcBanner('error', `⚠️ 「${file.name}」（シート：${sheetName}）を読み込みましたが、取り込める生徒データ行が見つかりませんでした。`);
+            return;
+          }
+
           while (imported.length < 45) imported.push(createEmptyAbcRow());
           abcRowsData = imported;
           renderAbcTableRows();
           recalcAllAbc();
 
           if (invalidItems > 0) {
-            showAbcBanner('error', `⚠️ Excelを読み込みましたが、整数値以外または不正な値が ${invalidItems} 箇所含まれています（赤枠を確認してください）。`);
+            showAbcBanner('error', `⚠️ 「${file.name}」から ${loadedStudentCount} 名分を読み込みましたが、整数値以外または不正な値が ${invalidItems} 箇所あります（赤枠を確認してください）。`);
           } else {
-            showAbcBanner('info', `✅ Excelファイル「${file.name}」を読み込みました。`);
+            abcInfoBanner.textContent = `✅ Excelファイル「${file.name}」（シート：${sheetName}）から ${loadedStudentCount} 名分のデータを読み込みました。`;
+            abcInfoBanner.classList.remove('hidden');
+            abcErrorBanner.classList.add('hidden');
           }
         } catch (err) {
-          alert('Excelファイルの読み込みに失敗しました: ' + err.message);
+          showAbcBanner('error', '⚠️ Excelファイルの解析に失敗しました: ' + err.message);
         }
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    abcUploadExcelBtn.addEventListener('click', () => {
+      abcExcelFileInput.value = '';
+      abcExcelFileInput.click();
     });
+
+    abcExcelFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        processUploadedAbcFile(e.target.files[0]);
+      }
+    });
+
+    // テーブル領域へのExcelファイル直接ドラッグ＆ドロップにも対応
+    if (abcTableWrap) {
+      abcTableWrap.addEventListener('dragover', (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+          e.preventDefault();
+          abcTableWrap.classList.add('dragover');
+        }
+      });
+      abcTableWrap.addEventListener('dragleave', () => abcTableWrap.classList.remove('dragover'));
+      abcTableWrap.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          e.preventDefault();
+          abcTableWrap.classList.remove('dragover');
+          processUploadedAbcFile(e.dataTransfer.files[0]);
+        }
+      });
+    }
 
     // Excelダウンロード（ABC計算くんRレイアウト互換の.xlsxファイルを生成）
     abcDownloadExcelBtn.addEventListener('click', () => {
