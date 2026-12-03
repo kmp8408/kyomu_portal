@@ -1147,7 +1147,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v5.4.1</span>
+      <span class="version-tag">v5.4.2</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1232,7 +1232,7 @@
         <div id="tileAbc" class="portal-tile">
           <div>
             <div class="tile-icon">🧮</div>
-            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.3.4</span></div>
+            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.3.5</span></div>
             <div class="tile-desc">
               前期・後期の知識点・思考点・主体性から、3観点評価・仮評定・年度評定および見込み点をブラウザ上で自動計算します（Excel入出力・コピペ対応）。
             </div>
@@ -1759,7 +1759,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <h2>🧮 ABC計算くんR</h2>
-          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.3.4</span>
+          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.3.5</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">評定基準：</span>
@@ -5219,7 +5219,7 @@
     // ==========================================
     // 4-3. ABC計算くんR モジュール（ver1.32完全準拠・ブラウザ完結）
     // ==========================================
-    const ABC_VERSION = 'v1.3.4';
+    const ABC_VERSION = 'v1.3.5';
 
     // cluc!AA2:AJ30 平均点別判定基準表
     // [平均点下限, C上限(col2), _, _, _, B上限(col6), _, _, B上限2(col9), 100]
@@ -5965,11 +5965,11 @@
             updateAbcMikomi();
           }
 
-          // ヘッダー行（「クラス」「知識点」「名前」等を含む行）を探索
+          // ヘッダー行（セル単位で「知識点」「思考点」または「クラス」＆「名前」が一致する行）を探索
           let headerRowIdx = -1;
           for (let r = 0; r < Math.min(rows.length, 25); r++) {
-            const rStr = (rows[r] || []).map(c => String(c || '').trim()).join('|');
-            if (rStr.includes('知識点') || rStr.includes('思考点') || (rStr.includes('クラス') && rStr.includes('名前'))) {
+            const cells = (rows[r] || []).map(c => String(c || '').trim());
+            if (cells.includes('知識点') || cells.includes('思考点') || (cells.includes('クラス') && cells.includes('名前'))) {
               headerRowIdx = r;
               break;
             }
@@ -6007,8 +6007,8 @@
             if (!row) continue;
             const col0 = String(row[0] ?? '').trim();
             const col5 = String(row[5] ?? '').trim();
-            // フッター行（「↓」「この行以降は計算されません〜」）をスキップ
-            if (col0 === '↓' || col5.includes('この行以降は計算されません')) break;
+            // フッター行（「↓」「この行以降は計算されません〜」）で終了
+            if ((r > startDataRow && col0 === '↓') || col5.includes('この行以降は計算されません')) break;
 
             const cls = String(row[colMap.cls] ?? '').trim();
             const num = String(row[colMap.num] ?? '').trim();
