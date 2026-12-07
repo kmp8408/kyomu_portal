@@ -6485,6 +6485,13 @@
         aliasRaw2: ''
       });
       renderUsersTable();
+      // ★ 追加した行（一覧の一番下）までスクロールし、ID欄にフォーカスする
+      const newIdx = userListCache.length - 1;
+      const idInput = usersTableBody.querySelector('input[data-idx="' + newIdx + '"][data-field="userId"]');
+      if (idInput) {
+        idInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => { idInput.focus(); idInput.select(); }, 350);
+      }
     });
 
     saveUsersBtn.addEventListener('click', async () => {
