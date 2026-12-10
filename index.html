@@ -1232,7 +1232,7 @@
         <div id="tileAbc" class="portal-tile">
           <div>
             <div class="tile-icon">🧮</div>
-            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.3.6</span></div>
+            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.3.7</span></div>
             <div class="tile-desc">
               前期・後期の知識点・思考点・主体性から、観点別評価・仮評定・年度評定および見込み点をブラウザ上で自動計算します（Excel入出力・コピペ対応）。
             </div>
@@ -1759,7 +1759,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <h2>🧮 ABC計算くんR</h2>
-          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.3.6</span>
+          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.3.7</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">評定基準：</span>
@@ -1770,7 +1770,9 @@
         </div>
       </div>
 
-      <!-- 見込み点計算機 -->
+      <!-- 見込み点計算機（モーダル） -->
+      <div id="abcMikomiModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 680px;">
       <div class="abc-calc-box">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
           <strong style="color: #0369a1; font-size: 0.95rem;">📐 見込み点計算機</strong>
@@ -1803,6 +1805,11 @@
         </div>
         <div id="abcMikomiError" class="error-msg" style="margin-top: 6px; min-height: 0;"></div>
       </div>
+          <div style="text-align: right; margin-top: 12px;">
+            <button type="button" id="closeAbcMikomiModalBtn" class="btn-outline">閉じる</button>
+          </div>
+        </div>
+      </div>
 
       <!-- 操作ツールバー（Excel入出力・コピペ・表示倍率・行操作） -->
       <div class="abc-toolbar">
@@ -1811,6 +1818,7 @@
           <input type="file" id="abcExcelFileInput" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="position:fixed; left:-9999px; top:-9999px; opacity:0;" />
           <button type="button" id="abcDownloadExcelBtn" class="btn-success" style="padding: 6px 13px; font-size: 0.85rem;">📥 Excelダウンロード</button>
           <button type="button" id="abcCopyTableBtn" class="btn-outline" style="padding: 6px 13px; font-size: 0.85rem;">📋 表全体をコピー（Excel貼付用）</button>
+          <button type="button" id="abcMikomiOpenBtn" class="btn-outline" style="padding: 6px 13px; font-size: 0.85rem;">📐 見込み点計算機</button>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           <div style="display: inline-flex; align-items: center; gap: 4px; background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px;">
@@ -5216,7 +5224,7 @@
     // ==========================================
     // 4-3. ABC計算くんR モジュール（ver1.32完全準拠・ブラウザ完結）
     // ==========================================
-    const ABC_VERSION = 'v1.3.6';
+    const ABC_VERSION = 'v1.3.7';
 
     // cluc!AA2:AJ30 平均点別判定基準表
     // [平均点下限, C上限(col2), _, _, _, B上限(col6), _, _, B上限2(col9), 100]
@@ -5309,6 +5317,10 @@
     const abcMikomiTargetAvg = document.getElementById('abcMikomiTargetAvg');
     const abcMikomiResult = document.getElementById('abcMikomiResult');
     const abcMikomiError = document.getElementById('abcMikomiError');
+    const abcMikomiModal = document.getElementById('abcMikomiModal');
+    document.getElementById('abcMikomiOpenBtn').addEventListener('click', () => abcMikomiModal.classList.remove('hidden'));
+    document.getElementById('closeAbcMikomiModalBtn').addEventListener('click', () => abcMikomiModal.classList.add('hidden'));
+    abcMikomiModal.addEventListener('click', (e) => { if (e.target === abcMikomiModal) abcMikomiModal.classList.add('hidden'); });
 
     const abcUploadExcelBtn = document.getElementById('abcUploadExcelBtn');
     const abcExcelFileInput = document.getElementById('abcExcelFileInput');
