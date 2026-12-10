@@ -1234,7 +1234,7 @@
             <div class="tile-icon">🧮</div>
             <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.3.5</span></div>
             <div class="tile-desc">
-              前期・後期の知識点・思考点・主体性から、3観点評価・仮評定・年度評定および見込み点をブラウザ上で自動計算します（Excel入出力・コピペ対応）。
+              前期・後期の知識点・思考点・主体性から、観点別評価・仮評定・年度評定および見込み点をブラウザ上で自動計算します（Excel入出力・コピペ対応）。
             </div>
           </div>
           <span class="tile-badge">全教員利用可（ブラウザ計算）</span>
@@ -1848,13 +1848,13 @@
               <th colspan="3" style="background-color: #f8fafc; color: var(--text-muted);">平均点 →</th>
               <th id="abcAvgZenkiK">-</th>
               <th id="abcAvgZenkiS">-</th>
-              <th colspan="5" style="background-color: #f8fafc;"></th>
+              <th colspan="4" style="background-color: #f8fafc;"></th>
               <th id="abcAvgKoukiK">-</th>
               <th id="abcAvgKoukiS">-</th>
-              <th colspan="5" style="background-color: #f8fafc;"></th>
+              <th colspan="4" style="background-color: #f8fafc;"></th>
               <th id="abcAvgYearK">-</th>
               <th id="abcAvgYearS">-</th>
-              <th colspan="5" style="background-color: #f8fafc;"></th>
+              <th colspan="4" style="background-color: #f8fafc;"></th>
             </tr>
             <tr class="abc-col-row">
               <th style="min-width: 56px;">クラス</th>
@@ -1865,21 +1865,18 @@
               <th style="min-width: 46px;">知識</th>
               <th style="min-width: 46px;">思考</th>
               <th style="min-width: 62px; background:#eff6ff;">主体性</th>
-              <th style="min-width: 56px;">3観点</th>
               <th style="min-width: 56px;">仮評定</th>
               <th style="min-width: 64px; background:#f0fdf4;">知識点</th>
               <th style="min-width: 64px; background:#f0fdf4;">思考点</th>
               <th style="min-width: 46px;">知識</th>
               <th style="min-width: 46px;">思考</th>
               <th style="min-width: 62px; background:#f0fdf4;">主体性</th>
-              <th style="min-width: 56px;">3観点</th>
               <th style="min-width: 56px;">仮評定</th>
               <th style="min-width: 62px;">知識点</th>
               <th style="min-width: 62px;">思考点</th>
               <th style="min-width: 46px;">知識</th>
               <th style="min-width: 46px;">思考</th>
               <th style="min-width: 54px;">主体性</th>
-              <th style="min-width: 56px;">3観点</th>
               <th style="min-width: 52px;">評定</th>
             </tr>
           </thead>
@@ -5219,7 +5216,7 @@
     // ==========================================
     // 4-3. ABC計算くんR モジュール（ver1.32完全準拠・ブラウザ完結）
     // ==========================================
-    const ABC_VERSION = 'v1.3.5';
+    const ABC_VERSION = 'v1.3.6';
 
     // cluc!AA2:AJ30 平均点別判定基準表
     // [平均点下限, C上限(col2), _, _, _, B上限(col6), _, _, B上限2(col9), 100]
@@ -5296,9 +5293,9 @@
 
     // 入力可能列（Excelメインシートの列インデックス 0..23 に対応）
     // 0:クラス, 1:番号, 2:名前, 3:前期知識点, 4:前期思考点, 7:前期主体性, 10:後期知識点, 11:後期思考点, 14:後期主体性
-    const ABC_INPUT_COLS = [0, 1, 2, 3, 4, 7, 10, 11, 14];
-    const ABC_SCORE_COLS = [3, 4, 10, 11];
-    const ABC_SHUTAI_COLS = [7, 14];
+    const ABC_INPUT_COLS = [0, 1, 2, 3, 4, 7, 9, 10, 13];
+    const ABC_SCORE_COLS = [3, 4, 9, 10];
+    const ABC_SHUTAI_COLS = [7, 13];
 
     let abcSchoolMode = 'hs'; // 'hs' (デフォルト高校) or 'jhs' (中学)
     let abcInitialized = false;
@@ -5516,28 +5513,25 @@
               <option value="C" ${row.zH === 'C' ? 'selected' : ''}>C</option>
             </select>
           </td>
-          <td class="abc-auto-cell" data-out="z3"></td>
           <td class="abc-auto-cell" data-out="zHyotei"></td>
-          <td class="abc-input-cell"><input type="text" size="4" inputmode="numeric" class="abc-score-inp" data-r="${rIdx}" data-c="10" data-key="kK" value="${escapeHtml(row.kK)}" /></td>
-          <td class="abc-input-cell"><input type="text" size="4" inputmode="numeric" class="abc-score-inp" data-r="${rIdx}" data-c="11" data-key="kS" value="${escapeHtml(row.kS)}" /></td>
+          <td class="abc-input-cell"><input type="text" size="4" inputmode="numeric" class="abc-score-inp" data-r="${rIdx}" data-c="9" data-key="kK" value="${escapeHtml(row.kK)}" /></td>
+          <td class="abc-input-cell"><input type="text" size="4" inputmode="numeric" class="abc-score-inp" data-r="${rIdx}" data-c="10" data-key="kS" value="${escapeHtml(row.kS)}" /></td>
           <td class="abc-auto-cell" data-out="kKGrade"></td>
           <td class="abc-auto-cell" data-out="kSGrade"></td>
           <td class="abc-input-cell">
-            <select data-r="${rIdx}" data-c="14" data-key="kH">
+            <select data-r="${rIdx}" data-c="13" data-key="kH">
               <option value="" ${row.kH === '' ? 'selected' : ''}></option>
               <option value="A" ${row.kH === 'A' ? 'selected' : ''}>A</option>
               <option value="B" ${row.kH === 'B' ? 'selected' : ''}>B</option>
               <option value="C" ${row.kH === 'C' ? 'selected' : ''}>C</option>
             </select>
           </td>
-          <td class="abc-auto-cell" data-out="k3"></td>
           <td class="abc-auto-cell" data-out="kHyotei"></td>
           <td class="abc-auto-cell" data-out="yKScore"></td>
           <td class="abc-auto-cell" data-out="ySScore"></td>
           <td class="abc-auto-cell" data-out="yKGrade"></td>
           <td class="abc-auto-cell" data-out="ySGrade"></td>
           <td class="abc-auto-cell" data-out="yHGrade"></td>
-          <td class="abc-auto-cell" data-out="y3"></td>
           <td class="abc-auto-cell" data-out="yHyotei"></td>
         `;
         abcTableBody.appendChild(tr);
@@ -5611,7 +5605,7 @@
 
       const width = grid[0].length;
       const isFullTablePaste = (startC === 0 && width >= 15);
-      const isBlockPaste = (!isFullTablePaste && (startC + width - 1) > 14);
+      const isBlockPaste = (!isFullTablePaste && (startC + width - 1) > 13);
 
       // 貼り付け行数分足りなければ自動で行追加
       while (abcRowsData.length < startR + grid.length) {
@@ -5621,7 +5615,7 @@
       const colKeyMap = {
         0: 'cls', 1: 'num', 2: 'name',
         3: 'zK', 4: 'zS', 7: 'zH',
-        10: 'kK', 11: 'kS', 14: 'kH'
+        9: 'kK', 10: 'kS', 13: 'kH'
       };
 
       const startInputIdx = ABC_INPUT_COLS.indexOf(startC);
@@ -5750,7 +5744,7 @@
       document.getElementById('abcAvgYearK').textContent  = avgYK !== null ? avgYK.toFixed(1) : '-';
       document.getElementById('abcAvgYearS').textContent  = avgYS !== null ? avgYS.toFixed(1) : '-';
 
-      // 2パス目：観点ABC・3観点・仮評定・年度評定の描画
+      // 2パス目：観点ABC・仮評定・年度評定の描画（3観点の組み合わせは内部計算のみ）
       abcRowsData.forEach((row, rIdx) => {
         const tr = abcTableBody.children[rIdx];
         if (!tr) return;
@@ -5765,7 +5759,6 @@
 
         tr.querySelector('[data-out="zKGrade"]').innerHTML = gradeSpanHtml(zKG);
         tr.querySelector('[data-out="zSGrade"]').innerHTML = gradeSpanHtml(zSG);
-        tr.querySelector('[data-out="z3"]').textContent = z3;
         applyHyoteiCellStyle(tr.querySelector('[data-out="zHyotei"]'), zHyotei);
 
         // 後期
@@ -5777,7 +5770,6 @@
 
         tr.querySelector('[data-out="kKGrade"]').innerHTML = gradeSpanHtml(kKG);
         tr.querySelector('[data-out="kSGrade"]').innerHTML = gradeSpanHtml(kSG);
-        tr.querySelector('[data-out="k3"]').textContent = k3;
         applyHyoteiCellStyle(tr.querySelector('[data-out="kHyotei"]'), kHyotei);
 
         // 年度
@@ -5793,7 +5785,6 @@
         tr.querySelector('[data-out="yKGrade"]').innerHTML = gradeSpanHtml(yKG);
         tr.querySelector('[data-out="ySGrade"]').innerHTML = gradeSpanHtml(ySG);
         tr.querySelector('[data-out="yHGrade"]').innerHTML = gradeSpanHtml(yHG);
-        tr.querySelector('[data-out="y3"]').textContent = y3;
         applyHyoteiCellStyle(tr.querySelector('[data-out="yHyotei"]'), yHyotei);
       });
     }
@@ -5829,9 +5820,9 @@
       const lines = [];
       lines.push([
         'クラス', '番号', '名前',
-        '前期知識点', '前期思考点', '前期知識', '前期思考', '前期主体性', '前期3観点', '前期仮評定',
-        '後期知識点', '後期思考点', '後期知識', '後期思考', '後期主体性', '後期3観点', '後期仮評定',
-        '年度知識点', '年度思考点', '年度知識', '年度思考', '年度主体性', '年度3観点', '年度評定'
+        '前期知識点', '前期思考点', '前期知識', '前期思考', '前期主体性', '前期仮評定',
+        '後期知識点', '後期思考点', '後期知識', '後期思考', '後期主体性', '後期仮評定',
+        '年度知識点', '年度思考点', '年度知識', '年度思考', '年度主体性', '年度評定'
       ].join('\t'));
 
       abcRowsData.forEach((row, rIdx) => {
@@ -5848,21 +5839,18 @@
           tr.querySelector('[data-out="zKGrade"]').textContent,
           tr.querySelector('[data-out="zSGrade"]').textContent,
           row.zH,
-          tr.querySelector('[data-out="z3"]').textContent,
           tr.querySelector('[data-out="zHyotei"]').textContent,
           row.kK,
           row.kS,
           tr.querySelector('[data-out="kKGrade"]').textContent,
           tr.querySelector('[data-out="kSGrade"]').textContent,
           row.kH,
-          tr.querySelector('[data-out="k3"]').textContent,
           tr.querySelector('[data-out="kHyotei"]').textContent,
           tr.querySelector('[data-out="yKScore"]').textContent,
           tr.querySelector('[data-out="ySScore"]').textContent,
           tr.querySelector('[data-out="yKGrade"]').textContent,
           tr.querySelector('[data-out="ySGrade"]').textContent,
           tr.querySelector('[data-out="yHGrade"]').textContent,
-          tr.querySelector('[data-out="y3"]').textContent,
           tr.querySelector('[data-out="yHyotei"]').textContent
         ].join('\t'));
       });
@@ -5976,7 +5964,7 @@
           }
 
           // 列インデックスの動的マッピング（標準ABC計算くんRレイアウトをデフォルトとし、一般表にも対応）
-          let colMap = { cls: 0, num: 1, name: 2, zK: 3, zS: 4, zH: 7, kK: 10, kS: 11, kH: 14 };
+          let colMap = { cls: 0, num: 1, name: 2, zK: 3, zS: 4, zH: 7, kK: 9, kS: 10, kH: 13 };
           if (headerRowIdx >= 0) {
             const hdr = rows[headerRowIdx].map(c => String(c || '').trim());
             const kScoreCols = [];
@@ -6113,24 +6101,24 @@
       const mikomiText = abcMikomiResult.textContent.replace(' 点', '');
       aoa.push(['', '', '', '', '', /^\d+$/.test(mikomiText) ? Number(mikomiText) : '', '←見込み点']);
       aoa.push(['クラス番号名前入力省略可能']);
-      aoa.push(['↓', '', '', '平均', '平均', '', '', '', '', '', '平均', '平均', '', '', '', '', '', '平均', '平均']);
+      aoa.push(['↓', '', '', '平均', '平均', '', '', '', '', '平均', '平均', '', '', '', '', '平均', '平均']);
       aoa.push([
         '↓', '', '',
         document.getElementById('abcAvgZenkiK').textContent !== '-' ? Number(document.getElementById('abcAvgZenkiK').textContent) : '',
         document.getElementById('abcAvgZenkiS').textContent !== '-' ? Number(document.getElementById('abcAvgZenkiS').textContent) : '',
-        '', '', '', '', '',
+        '', '', '', '',
         document.getElementById('abcAvgKoukiK').textContent !== '-' ? Number(document.getElementById('abcAvgKoukiK').textContent) : '',
         document.getElementById('abcAvgKoukiS').textContent !== '-' ? Number(document.getElementById('abcAvgKoukiS').textContent) : '',
-        '', '', '', '', '',
+        '', '', '', '',
         document.getElementById('abcAvgYearK').textContent !== '-' ? Number(document.getElementById('abcAvgYearK').textContent) : '',
         document.getElementById('abcAvgYearS').textContent !== '-' ? Number(document.getElementById('abcAvgYearS').textContent) : ''
       ]);
-      aoa.push(['↓', '', '', '前期（それぞれ100点満点換算整数値で入力）', '', '', '', '', '', '', '後期（それぞれ100点満点換算整数値で入力）', '', '', '', '', '', '', '年度（自動算出）']);
+      aoa.push(['↓', '', '', '前期（それぞれ100点満点換算整数値で入力）', '', '', '', '', '', '後期（それぞれ100点満点換算整数値で入力）', '', '', '', '', '', '年度（自動算出）']);
       aoa.push([
         'クラス', '番号', '名前',
-        '知識点', '思考点', '知識', '思考', '主体性', '3観点', '仮評定',
-        '知識点', '思考点', '知識', '思考', '主体性', '3観点', '仮評定',
-        '知識点', '思考点', '知識', '思考', '主体性', '3観点', '評定'
+        '知識点', '思考点', '知識', '思考', '主体性', '仮評定',
+        '知識点', '思考点', '知識', '思考', '主体性', '仮評定',
+        '知識点', '思考点', '知識', '思考', '主体性', '評定'
       ]);
 
       // 最後の入力済み行まで出力（最低10行）
@@ -6164,21 +6152,18 @@
           tr ? tr.querySelector('[data-out="zKGrade"]').textContent : '',
           tr ? tr.querySelector('[data-out="zSGrade"]').textContent : '',
           row.zH,
-          tr ? tr.querySelector('[data-out="z3"]').textContent : '',
           zHyoStr !== '' ? Number(zHyoStr) : '',
           (pKK.valid && !pKK.isEmpty) ? pKK.num : row.kK,
           (pKS.valid && !pKS.isEmpty) ? pKS.num : row.kS,
           tr ? tr.querySelector('[data-out="kKGrade"]').textContent : '',
           tr ? tr.querySelector('[data-out="kSGrade"]').textContent : '',
           row.kH,
-          tr ? tr.querySelector('[data-out="k3"]').textContent : '',
           kHyoStr !== '' ? Number(kHyoStr) : '',
           yKStr !== '' ? Number(yKStr) : '',
           ySStr !== '' ? Number(ySStr) : '',
           tr ? tr.querySelector('[data-out="yKGrade"]').textContent : '',
           tr ? tr.querySelector('[data-out="ySGrade"]').textContent : '',
           tr ? tr.querySelector('[data-out="yHGrade"]').textContent : '',
-          tr ? tr.querySelector('[data-out="y3"]').textContent : '',
           yHyoStr !== '' ? Number(yHyoStr) : ''
         ]);
       }
@@ -6186,9 +6171,9 @@
       const ws = XLSX.utils.aoa_to_sheet(aoa);
       ws['!cols'] = [
         { wch: 8 }, { wch: 7 }, { wch: 14 },
-        { wch: 8 }, { wch: 8 }, { wch: 6 }, { wch: 6 }, { wch: 8 }, { wch: 8 }, { wch: 8 },
-        { wch: 8 }, { wch: 8 }, { wch: 6 }, { wch: 6 }, { wch: 8 }, { wch: 8 }, { wch: 8 },
-        { wch: 8 }, { wch: 8 }, { wch: 6 }, { wch: 6 }, { wch: 8 }, { wch: 8 }, { wch: 8 }
+        { wch: 8 }, { wch: 8 }, { wch: 6 }, { wch: 6 }, { wch: 8 }, { wch: 8 },
+        { wch: 8 }, { wch: 8 }, { wch: 6 }, { wch: 6 }, { wch: 8 }, { wch: 8 },
+        { wch: 8 }, { wch: 8 }, { wch: 6 }, { wch: 6 }, { wch: 8 }, { wch: 8 }
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'メイン');
