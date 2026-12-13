@@ -1309,7 +1309,7 @@
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.0.0</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.1.0</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
@@ -1980,7 +1980,7 @@
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.0.0</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.1.0</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -7005,7 +7005,7 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN v2.0.0
+    // 時間割変更ソフトONBIN v2.1.0
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
     const JW_UNDER_CONSTRUCTION = false;
@@ -7140,13 +7140,13 @@
       jwEl('jwManFromTeacher').value = jwMyDisplayName || '';
       jwEl('jwRecDate').value = jwFmtDateInput(new Date());
       // 管理者エリア
-      jwEl('jwAdminArea').classList.toggle('hidden', !jwIsAdmin);
-      jwEl('jwSetActiveBtn').classList.toggle('hidden', !jwIsAdmin);
+      jwEl('jwAdminArea').classList.toggle('hidden', !(jwIsAdmin || jwCanEditRecords));
+      jwEl('jwSetActiveBtn').classList.toggle('hidden', !(jwIsAdmin || jwCanEditRecords));
       jwRenderMyGrid();
       jwSetupTriangle();
       jwSetupVersionSelect();
       jwRenderAllTable();
-      if (jwIsAdmin) { jwRenderShozokuTable(); jwRenderMappingTable(); }
+      if (jwIsAdmin || jwCanEditRecords) { jwRenderShozokuTable(); jwRenderMappingTable(); }
     }
 
     // --- タブ切替 ---
@@ -7854,9 +7854,7 @@
         const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
         const parsed = jwParseTimetableRows(rows);
         jwImportTeachers = parsed.teachers;
-        if (!jwEl('jwImportName').value && parsed.title) {
-          jwEl('jwImportName').value = parsed.title;
-        }
+        jwEl('jwImportName').value = jwVersionNameFromTitle(parsed.title);
         jwEl('jwImportPreview').innerHTML = jwImportPreviewHtml(parsed);
         jwEl('jwImportBtn').disabled = false;
       } catch (err) {
@@ -7864,6 +7862,14 @@
       }
     });
 
+    function jwVersionNameFromTitle(title) {
+      const t = String(title || '');
+      const m = t.match(/(\d{4}年度)[^（(]*[（(]([^）)]*改訂[^）)]*)[）)]/);
+      if (m) return m[1] + '（' + m[2].replace(/_.*$/, '') + '）';
+      const y = t.match(/(\d{4}年度)/);
+      if (y) return y[1];
+      return '';
+    }
     // 曜日行・時限行の見出しから列→曜日時限を判定して時間割を読み取る
     function jwParseTimetableRows(rows) {
       const norm = v => String(v == null ? '' : v).replace(/[\s　]/g, '');
