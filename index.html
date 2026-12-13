@@ -1289,7 +1289,7 @@
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.1</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
@@ -1960,7 +1960,7 @@
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.1</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -1993,7 +1993,7 @@
               <div style="font-weight:700; font-size:0.9rem;">自習監督できる先生 <span id="jwJishuCount" style="color:var(--text-muted); font-weight:400;"></span></div>
               <div class="jw-list-box">
                 <table class="jw-list" id="jwJishuList">
-                  <thead><tr><th></th><th>先生</th><th>所属</th><th>当日コマ数</th></tr></thead>
+                  <thead><tr><th>先生</th><th>所属</th><th>当日コマ数</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
@@ -2002,7 +2002,7 @@
               <div style="font-weight:700; font-size:0.9rem;">授業交換できる先生 <span id="jwKoukanCount" style="color:var(--text-muted); font-weight:400;"></span></div>
               <div class="jw-list-box">
                 <table class="jw-list" id="jwKoukanList">
-                  <thead><tr><th></th><th>先生</th><th>科目</th><th>曜日・時限</th><th>その日のコマ数</th></tr></thead>
+                  <thead><tr><th>先生</th><th>科目</th><th>曜日・時限</th><th>その日のコマ数</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
@@ -2130,7 +2130,7 @@
             <thead>
               <tr>
                 <th>変更日</th><th>時限</th><th>クラス</th><th>変更教員</th><th>科目</th>
-                <th>振替教員</th><th>振替科目</th><th>振替日</th><th>理由</th><th>種別</th><th id="jwRecActionHead" class="hidden">操作</th>
+                <th>振替教員</th><th>振替科目</th><th>振替日</th><th>理由</th><th>種別</th><th id="jwRecActionHead">操作</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -6883,7 +6883,7 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN（仮名） v1.0.0
+    // 時間割変更ソフトONBIN（仮名） v1.0.1
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
     const JW_UNDER_CONSTRUCTION = true;
@@ -6999,7 +6999,6 @@
       // 管理者エリア
       jwEl('jwAdminArea').classList.toggle('hidden', !jwIsAdmin);
       jwEl('jwSetActiveBtn').classList.toggle('hidden', !jwIsAdmin);
-      jwEl('jwRecActionHead').classList.toggle('hidden', !jwCanEditRecords);
       jwRenderMyGrid();
       jwSetupTriangle();
       jwSetupVersionSelect();
@@ -7022,6 +7021,7 @@
 
     // --- 1. コマ変更検索 ---
     jwEl('jwTeacherSelect').addEventListener('change', () => {
+      jwEl('jwPrintBtn').classList.add('hidden');
       jwSelectedSlot = null;
       jwSelectedCandidate = null;
       jwEl('jwCandidateArea').classList.add('hidden');
@@ -7095,7 +7095,7 @@
       free.forEach(t => {
         const tr = document.createElement('tr');
         tr.className = 'jw-pick';
-        tr.innerHTML = '<td>○</td><td>' + escapeHtml(t.name) + '</td><td>' + escapeHtml(t.shozoku || '') + '</td>'
+        tr.innerHTML = '<td>' + escapeHtml(t.name) + '</td><td>' + escapeHtml(t.shozoku || '') + '</td>'
           + '<td class="jw-cnt">' + jwDayCount(t, day) + '</td>';
         tr.addEventListener('click', () => {
           jwPickCandidate(tr, { kind: 'jishu', name: t.name, subject: '自習監督', day: '', period: '' });
@@ -7124,7 +7124,7 @@
       koukan.forEach(c => {
         const tr = document.createElement('tr');
         tr.className = 'jw-pick';
-        tr.innerHTML = '<td>○</td><td>' + escapeHtml(c.name) + '</td><td>' + escapeHtml(c.subject) + '</td>'
+        tr.innerHTML = '<td>' + escapeHtml(c.name) + '</td><td>' + escapeHtml(c.subject) + '</td>'
           + '<td>' + c.day + '曜' + c.period + '限</td><td class="jw-cnt">' + c.count + '</td>';
         tr.addEventListener('click', () => {
           jwPickCandidate(tr, { kind: 'koukan', name: c.name, subject: c.subject, day: c.day, period: c.period });
@@ -7135,6 +7135,7 @@
     }
 
     function jwPickCandidate(tr, cand) {
+      jwEl('jwPrintBtn').classList.add('hidden');
       document.querySelectorAll('#jwPanelSearch tr.jw-picked').forEach(x => x.classList.remove('jw-picked'));
       tr.classList.add('jw-picked');
       jwSelectedCandidate = cand;
@@ -7224,8 +7225,12 @@
           + '<div style="font-size:15pt; font-weight:700; margin-bottom:8px;">' + escapeHtml(headName) + '</div>'
           + '<table>'
           + '<tr><td class="jw-slip-label">クラス</td><td>' + escapeHtml(record.className || '') + '</td></tr>'
-          + '<tr><td class="jw-slip-label">変更日</td><td>' + escapeHtml(changeLine) + '　' + escapeHtml(isJishu ? '自習監督' : record.fromSubject) + '</td></tr>'
-          + '<tr><td class="jw-slip-label">振替日</td><td>' + escapeHtml(toLine) + (isJishu ? '' : '　' + escapeHtml(record.toSubject)) + '</td></tr>'
+          + '<tr><td class="jw-slip-label">変更日</td><td>' + escapeHtml(changeLine) + '　'
+          + escapeHtml(record.fromSubject + '（' + record.fromTeacher + '先生）') + ' → '
+          + escapeHtml((isJishu ? '自習監督' : record.fromSubject) + '（' + record.toTeacher + '先生）') + '</td></tr>'
+          + '<tr><td class="jw-slip-label">振替日</td><td>' + escapeHtml(toLine)
+          + (isJishu ? '' : '　' + escapeHtml(record.toSubject + '（' + record.toTeacher + '先生）')
+            + ' → ' + escapeHtml(record.toSubject + '（' + record.fromTeacher + '先生）')) + '</td></tr>'
           + '<tr><td class="jw-slip-label">担当</td><td>' + escapeHtml(record.toTeacher) + '先生</td></tr>'
           + '<tr><td class="jw-slip-label">責任者</td><td>' + escapeHtml(record.fromTeacher) + '先生</td></tr>'
           + '</table></div>';
@@ -7343,9 +7348,9 @@
         html += '<div class="jw-chain"><b>' + (idx + 1) + '.</b> ' + legs.map(leg => {
           const t = jwTeacherByName(leg.from);
           const cnt = t ? '（その日' + jwDayCount(t, leg.day) + 'コマ）' : '';
-          return escapeHtml(leg.from) + ' ' + leg.day + '曜' + leg.period + '限「' + escapeHtml(leg.subject) + '」'
+          return leg.day + '曜' + leg.period + '限 ' + escapeHtml(leg.subject + '（' + leg.from + '先生）')
             + '<span style="color:var(--text-muted); font-size:0.78rem;">' + cnt + '</span>'
-            + '<span class="jw-arrow"> → </span><b>' + escapeHtml(leg.to) + '先生</b>が担当';
+            + '<span class="jw-arrow"> → </span><b>' + escapeHtml(leg.subject + '（' + leg.to + '先生）') + '</b>';
         }).join('<br>') + '</div>';
       });
       resultEl.innerHTML = html;
@@ -7408,6 +7413,8 @@
         jwEl('jwManError'), jwEl('jwManRegisterBtn'), jwEl('jwManPrintBtn'));
     });
     jwEl('jwManPrintBtn').addEventListener('click', () => jwPrintSlips(jwLastRecord));
+    ['jwManFromTeacher','jwManFromSubject','jwManClassName','jwManFromDate','jwManFromDay','jwManFromPeriod','jwManReason','jwManToTeacher','jwManToSubject','jwManToDate','jwManToDay','jwManToPeriod','jwManJishu']
+      .forEach(id => jwEl(id).addEventListener('change', () => jwEl('jwManPrintBtn').classList.add('hidden')));
 
     // --- 4. 蓄積データ ---
     jwEl('jwRecTodayBtn').addEventListener('click', () => {
@@ -7452,14 +7459,22 @@
           + '<td>' + escapeHtml(rec.toSubject || '') + '</td>'
           + '<td>' + escapeHtml(rec.toDate ? jwDateLabel(rec.toDate, rec.toDay, rec.toPeriod) : '未定') + '</td>'
           + '<td>' + escapeHtml(rec.reason || '') + '</td>'
-          + '<td>' + escapeHtml(rec.type || '') + (rec.period === '過去ログ' ? '（過去）' : '') + '</td>';
+          + '<td>' + escapeHtml(rec.type || '') + (rec.kubun === '過去ログ' ? '（過去）' : '') + '</td>';
+        html += '<td style="white-space:nowrap;">'
+          + '<button type="button" class="btn-outline" data-jwprint="' + escapeHtml(String(rec.id)) + '" style="padding:3px 10px; font-size:0.8rem;">🖨 印刷</button>';
         if (jwCanEditRecords) {
-          html += '<td style="white-space:nowrap;">'
-            + '<button type="button" class="btn-outline" data-jwedit="' + escapeHtml(String(rec.id)) + '" style="padding:3px 10px; font-size:0.8rem;">編集</button> '
-            + '<button type="button" class="btn-danger" data-jwdel="' + escapeHtml(String(rec.id)) + '" style="padding:3px 10px; font-size:0.8rem;">削除</button></td>';
+          html += ' <button type="button" class="btn-outline" data-jwedit="' + escapeHtml(String(rec.id)) + '" style="padding:3px 10px; font-size:0.8rem;">編集</button> '
+            + '<button type="button" class="btn-danger" data-jwdel="' + escapeHtml(String(rec.id)) + '" style="padding:3px 10px; font-size:0.8rem;">削除</button>';
         }
+        html += '</td>';
         tr.innerHTML = html;
         tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll('[data-jwprint]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = jwRecordsCache.find(r => String(r.id) === String(btn.dataset.jwprint));
+          if (rec) jwPrintSlips(rec);
+        });
       });
       tbody.querySelectorAll('[data-jwedit]').forEach(btn => {
         btn.addEventListener('click', () => jwStartEditRecord(btn.dataset.jwedit));
