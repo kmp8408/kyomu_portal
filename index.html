@@ -771,6 +771,7 @@
     /* ==========================================
        ユーザー一覧管理（機能別スイッチ＆プリセットUI）
        ========================================== */
+    .user-edit-table thead th { position: sticky; top: 0; background: var(--bg-card, #fff); z-index: 2; }
     .user-edit-table input[type="text"], .user-edit-table select {
       padding: 6px 8px;
       font-size: 0.85rem;
@@ -2315,23 +2316,27 @@
         </div>
       </div>
       <p id="usersViewDesc" style="font-size: 0.88rem; color: var(--text-muted); margin-top: 6px;">
-        プリセットボタンで役割を一括反映できるほか、機能ごとのスイッチで個別にON/OFFを切り替えられます。編集後は必ず「変更を保存する」を押してください。
+        プリセットで一括設定できるほか、権限チェックで個別にON/OFFを切り替えられます。編集後は必ず「変更を保存する」を押してください。
       </p>
 
       <div id="usersLoadStatus" class="status-msg" style="margin-top: 10px;"></div>
       <div id="usersSaveSuccess" class="success-msg"></div>
       <div id="usersSaveError" class="error-msg"></div>
 
-      <div style="overflow-x: auto; margin-top: 12px;">
+      <div style="margin-top: 12px;">
+        <input type="text" id="usersSearch" placeholder="🔍 氏名・IDで絞り込み" style="width: 260px; max-width: 100%;">
+      </div>
+      <div style="overflow-x: auto; margin-top: 12px; max-height: 70vh; overflow-y: auto;">
         <table class="std-table user-edit-table">
           <thead>
             <tr>
-              <th style="min-width: 90px;">ユーザーID</th>
-              <th style="min-width: 90px;">パスワード</th>
-              <th style="min-width: 120px;">教員名</th>
-              <th style="min-width: 390px;">権限プリセット ＆ 機能別スイッチ</th>
-              <th style="min-width: 110px;">アンケート表記</th>
-              <th style="min-width: 110px;">アンケート表記2</th>
+              <th>ユーザーID</th><th>パスワード</th><th>教員名</th><th>プリセット</th>
+              <th title="授業アンケート 編集">📊編集</th><th title="授業アンケート 全閲覧">📊全閲覧</th>
+              <th title="考査時間割 編集">📅編集</th>
+              <th title="訂正願い 編集">📝編集</th><th title="訂正願い 全閲覧">📝全閲覧</th>
+              <th title="時間割変更ONBIN・SONTAKU 教務権限">🕐教務</th>
+              <th title="admin・全権限">⚙️admin</th>
+              <th>アンケート表記</th><th>表記2</th>
               <th id="usersDeleteColHeader" style="width: 65px;">削除</th>
             </tr>
           </thead>
@@ -6730,7 +6735,7 @@
 
           if (usersCanEdit) {
             usersViewTitle.textContent = '👥 ユーザー一覧管理（管理者編集モード）';
-            usersViewDesc.textContent = 'プリセットボタンで一括設定できるほか、機能ごとのスイッチで個別にON/OFFを切り替えられます。編集後は必ず「変更を保存する」を押してください。';
+            usersViewDesc.textContent = 'プリセットで一括設定できるほか、権限チェックで個別にON/OFFを切り替えられます。編集後は必ず「変更を保存する」を押してください。';
             addUserRowBtn.classList.remove('hidden');
             usersDeleteColHeader.classList.remove('hidden');
             usersSaveFooter.classList.remove('hidden');
@@ -6752,219 +6757,126 @@
       }
     }
 
-    // D列文字列 -> 6個のスイッチ状態へ分解（v4.2.0）
+    // D列文字列 -> 権限フラグへ分解（kyoumu含む。未知トークンは保持する）
+    const KNOWN_ROLE_TOKENS = ['admin','admin0','admin1','admin2','survey:edit','survey:all','survey:view','exam:edit','correction:edit','correction:all','correction:view','kyoumu'];
+    function roleTokens(roleStr) {
+      return String(roleStr || '').split(/[,、，\s ]+/).map(t => t.trim()).filter(t => t.length > 0);
+    }
     function roleStrToFlags(roleStr) {
-      const tokens = String(roleStr || '')
-        .split(/[,、，\s ]+/)
-        .map(t => t.trim().toLowerCase())
-        .filter(t => t.length > 0);
-
+      const tokens = roleTokens(roleStr).map(t => t.toLowerCase());
       const admin = tokens.includes('admin') || tokens.includes('admin0');
       const exec = tokens.includes('exec') || tokens.includes('管理職');
       const chief = tokens.includes('chief') || tokens.includes('主任');
-
       const surveyEdit = admin || tokens.includes('survey:edit') || tokens.includes('admin1');
       const surveyAll = admin || surveyEdit || exec || chief || tokens.includes('survey:all') || tokens.includes('survey:view') || tokens.includes('admin2');
       const examEdit = admin || tokens.includes('exam:edit');
       const correctionEdit = admin || tokens.includes('correction:edit');
       const correctionAll = admin || correctionEdit || exec || tokens.includes('correction:all') || tokens.includes('correction:view');
-
-      return {
-        admin: admin,
-        surveyEdit: surveyEdit,
-        surveyAll: surveyAll,
-        examEdit: examEdit,
-        correctionEdit: correctionEdit,
-        correctionAll: correctionAll
-      };
+      const kyoumu = admin || tokens.includes('kyoumu');
+      return { admin, surveyEdit, surveyAll, examEdit, correctionEdit, correctionAll, kyoumu };
     }
-
-    // スイッチ状態 -> D列保存文字列へ変換
-    function flagsToRoleStr(f) {
-      if (f.admin) return 'admin';
-
+    // フラグ -> D列保存文字列（未知トークン exec/chief等 は元のまま残す）
+    function flagsToRoleStr(f, originalRole) {
+      const keep = roleTokens(originalRole).filter(t => !KNOWN_ROLE_TOKENS.includes(t.toLowerCase()));
+      if (f.admin) return ['admin'].concat(keep.filter(t => t.toLowerCase() !== 'admin')).join(',');
       const tags = [];
       if (f.surveyEdit) tags.push('survey:edit');
       if (f.surveyAll) tags.push('survey:all');
       if (f.examEdit) tags.push('exam:edit');
       if (f.correctionEdit) tags.push('correction:edit');
       if (f.correctionAll) tags.push('correction:all');
-
-      // すべてOFFの場合は空欄（デフォルト無印）で保存
-      return tags.join(',');
+      if (f.kyoumu) tags.push('kyoumu');
+      return tags.concat(keep).join(',');
     }
-
-    // プリセット定義（上位権限ON時は下位も自動ON）
     const PRESET_MAP = {
-      default: {
-        admin: false,
-        surveyEdit: false, surveyAll: false,
-        examEdit: false,
-        correctionEdit: false, correctionAll: false
-      },
-      admin: {
-        admin: true,
-        surveyEdit: true, surveyAll: true,
-        examEdit: true,
-        correctionEdit: true, correctionAll: true
-      },
-      exec: {
-        admin: false,
-        surveyEdit: false, surveyAll: true,
-        examEdit: false,
-        correctionEdit: false, correctionAll: true
-      },
-      chief: {
-        admin: false,
-        surveyEdit: false, surveyAll: true,
-        examEdit: false,
-        correctionEdit: false, correctionAll: false
-      },
-      survey: {
-        admin: false,
-        surveyEdit: true, surveyAll: true,
-        examEdit: false,
-        correctionEdit: false, correctionAll: false
-      },
-      exam: {
-        admin: false,
-        surveyEdit: false, surveyAll: false,
-        examEdit: true,
-        correctionEdit: false, correctionAll: false
-      },
-      correction: {
-        admin: false,
-        surveyEdit: false, surveyAll: false,
-        examEdit: false,
-        correctionEdit: true, correctionAll: true
-      }
+      default: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false },
+      admin: { admin:true, surveyEdit:true, surveyAll:true, examEdit:true, correctionEdit:true, correctionAll:true, kyoumu:true },
+      exec: { admin:false, surveyEdit:false, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:true, kyoumu:false },
+      chief: { admin:false, surveyEdit:false, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false },
+      survey: { admin:false, surveyEdit:true, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false },
+      exam: { admin:false, surveyEdit:false, surveyAll:false, examEdit:true, correctionEdit:false, correctionAll:false, kyoumu:false },
+      correction: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:true, correctionAll:true, kyoumu:false },
+      kyoumu: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:true }
     };
-
-    function renderSwitchHtml(idx, flag, label, isChecked, onClass) {
-      return `
-        <label class="sw-toggle ${isChecked ? onClass : ''}">
-          <input type="checkbox" data-idx="${idx}" data-flag="${flag}" ${isChecked ? 'checked' : ''} />
-          <span class="sw-dot"></span>${label}
-        </label>
-      `;
-    }
-
+    const PERM_COLS = [
+      ['surveyEdit','📊編集'],['surveyAll','📊全閲覧'],['examEdit','📅編集'],
+      ['correctionEdit','📝編集'],['correctionAll','📝全閲覧'],['kyoumu','🕐教務'],['admin','⚙️admin']
+    ];
     function renderUsersTable() {
+      const q = (document.getElementById('usersSearch').value || '').trim();
       usersTableBody.innerHTML = '';
-
       userListCache.forEach((u, idx) => {
+        if (q && !(u.teacherName.includes(q) || u.userId.includes(q))) return;
         const tr = document.createElement('tr');
         const f = roleStrToFlags(u.role);
-
-        tr.innerHTML = `
-          <td><input type="text" data-idx="${idx}" data-field="userId" value="${escapeHtml(u.userId)}" /></td>
-          <td><input type="text" data-idx="${idx}" data-field="password" value="${escapeHtml(u.password)}" /></td>
-          <td><input type="text" data-idx="${idx}" data-field="teacherName" value="${escapeHtml(u.teacherName)}" /></td>
-          <td>
-            <div class="preset-bar">
-              <span class="preset-label">プリセット:</span>
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="default">デフォルト</button>
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="admin">admin</button>
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="exec">管理職</button>
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="chief">主任</button>
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="survey">アンケート担当</button>
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="exam">考査担当</button>
-              <button type="button" class="preset-btn" data-idx="${idx}" data-preset="correction">訂正担当</button>
-            </div>
-            <div class="perm-groups-wrap">
-              <div class="perm-group-row">
-                <span class="perm-group-title">📊 授業アンケート</span>
-                ${renderSwitchHtml(idx, 'surveyEdit', '編集', f.surveyEdit, 'on-edit')}
-                ${renderSwitchHtml(idx, 'surveyAll', '全閲覧', f.surveyAll, 'on-all')}
-              </div>
-              <div class="perm-group-row">
-                <span class="perm-group-title">📅 考査時間割</span>
-                ${renderSwitchHtml(idx, 'examEdit', '編集', f.examEdit, 'on-edit')}
-              </div>
-              <div class="perm-group-row">
-                <span class="perm-group-title">📝 訂正願い</span>
-                ${renderSwitchHtml(idx, 'correctionEdit', '編集', f.correctionEdit, 'on-edit')}
-                ${renderSwitchHtml(idx, 'correctionAll', '全閲覧', f.correctionAll, 'on-all')}
-              </div>
-              <div class="perm-group-row">
-                <span class="perm-group-title">⚙️ ユーザー管理</span>
-                ${renderSwitchHtml(idx, 'admin', 'ON（admin・全権限）', f.admin, 'on-admin')}
-              </div>
-            </div>
-          </td>
-          <td><input type="text" data-idx="${idx}" data-field="aliasRaw" value="${escapeHtml(u.aliasRaw)}" placeholder="表記1" /></td>
-          <td><input type="text" data-idx="${idx}" data-field="aliasRaw2" value="${escapeHtml(u.aliasRaw2 || '')}" placeholder="表記2" /></td>
-          <td><button type="button" class="btn-danger" data-del="${idx}">削除</button></td>
-        `;
+        const dis = usersCanEdit ? '' : 'disabled';
+        let html = '<td><input type="text" style="width:90px;" data-idx="'+idx+'" data-field="userId" value="'+escapeHtml(u.userId)+'" '+dis+' /></td>'
+          + '<td><input type="text" style="width:80px;" data-idx="'+idx+'" data-field="password" value="'+escapeHtml(u.password)+'" '+dis+' /></td>'
+          + '<td><input type="text" style="width:110px;" data-idx="'+idx+'" data-field="teacherName" value="'+escapeHtml(u.teacherName)+'" '+dis+' /></td>'
+          + '<td><select data-preset-idx="'+idx+'" '+dis+' style="font-size:0.8rem;">'
+          + '<option value="">プリセット</option>'
+          + '<option value="default">デフォルト</option><option value="admin">admin</option>'
+          + '<option value="exec">管理職</option><option value="chief">主任</option>'
+          + '<option value="survey">アンケート担当</option><option value="exam">考査担当</option>'
+          + '<option value="correction">訂正担当</option><option value="kyoumu">教務担当</option>'
+          + '</select></td>';
+        PERM_COLS.forEach(([flag]) => {
+          html += '<td style="text-align:center;"><input type="checkbox" data-idx="'+idx+'" data-flag="'+flag+'" '+(f[flag]?'checked':'')+' '+dis+' /></td>';
+        });
+        html += '<td><input type="text" style="width:100px;" data-idx="'+idx+'" data-field="aliasRaw" value="'+escapeHtml(u.aliasRaw)+'" placeholder="表記1" '+dis+' /></td>'
+          + '<td><input type="text" style="width:100px;" data-idx="'+idx+'" data-field="aliasRaw2" value="'+escapeHtml(u.aliasRaw2 || '')+'" placeholder="表記2" '+dis+' /></td>'
+          + (usersCanEdit ? '<td><button type="button" class="btn-danger" data-del="'+idx+'">削除</button></td>' : '');
+        tr.innerHTML = html;
         usersTableBody.appendChild(tr);
       });
-
-      // テキスト入力変更
       usersTableBody.querySelectorAll('input[type="text"]').forEach(el => {
         el.addEventListener('change', (e) => {
-          const i = Number(e.target.dataset.idx);
-          const f = e.target.dataset.field;
-          userListCache[i][f] = e.target.value;
+          userListCache[Number(e.target.dataset.idx)][e.target.dataset.field] = e.target.value;
         });
       });
-
-      // プリセットボタン押下
-      usersTableBody.querySelectorAll('.preset-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const i = Number(e.target.dataset.idx);
-          const presetKey = e.target.dataset.preset;
-          const presetFlags = PRESET_MAP[presetKey];
-          if (presetFlags) {
-            userListCache[i].role = flagsToRoleStr({ ...presetFlags });
-            renderUsersTable();
-          }
+      usersTableBody.querySelectorAll('select[data-preset-idx]').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const i = Number(e.target.dataset.presetIdx);
+          const preset = PRESET_MAP[e.target.value];
+          if (!preset) return;
+          // 管理職/主任プリセットはトークンも付ける
+          let role = flagsToRoleStr({ ...preset }, userListCache[i].role);
+          const toks = roleTokens(role).filter(t => !['exec','chief','管理職','主任'].includes(t.toLowerCase()));
+          if (e.target.value === 'exec') toks.push('exec');
+          if (e.target.value === 'chief') toks.push('chief');
+          userListCache[i].role = toks.join(',');
+          renderUsersTable();
         });
       });
-
-      // 個別スイッチ切り替え（上位権限の包含連動付き）
       usersTableBody.querySelectorAll('input[type="checkbox"]').forEach(chk => {
         chk.addEventListener('change', (e) => {
           const i = Number(e.target.dataset.idx);
           const flag = e.target.dataset.flag;
           const checked = e.target.checked;
           const flags = roleStrToFlags(userListCache[i].role);
-
           if (flag === 'admin') {
-            if (checked) {
-              Object.assign(flags, PRESET_MAP.admin);
-            } else {
-              flags.admin = false;
-            }
+            if (checked) Object.assign(flags, PRESET_MAP.admin); else flags.admin = false;
           } else {
             flags[flag] = checked;
             if (!checked) flags.admin = false;
-
-            // 上位権限と下位権限の連動
             if (flag === 'surveyEdit' && checked) flags.surveyAll = true;
             if (flag === 'surveyAll' && !checked) flags.surveyEdit = false;
-
             if (flag === 'correctionEdit' && checked) flags.correctionAll = true;
             if (flag === 'correctionAll' && !checked) flags.correctionEdit = false;
           }
-
-          userListCache[i].role = flagsToRoleStr(flags);
+          userListCache[i].role = flagsToRoleStr(flags, userListCache[i].role);
           renderUsersTable();
         });
       });
-
-      // 削除ボタン
       usersTableBody.querySelectorAll('button[data-del]').forEach(btn => {
         btn.addEventListener('click', (e) => {
-          const i = Number(e.target.dataset.del);
-          if (userListCache.length <= 1) {
-            alert('最低1名のユーザーが必要です。');
-            return;
-          }
-          userListCache.splice(i, 1);
+          if (userListCache.length <= 1) { alert('最低1名のユーザーが必要です。'); return; }
+          userListCache.splice(Number(e.target.dataset.del), 1);
           renderUsersTable();
         });
       });
     }
+    document.getElementById('usersSearch').addEventListener('input', renderUsersTable);
 
     addUserRowBtn.addEventListener('click', () => {
       userListCache.push({
