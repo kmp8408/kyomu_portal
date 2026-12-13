@@ -1137,6 +1137,51 @@
       box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
     }
 
+
+    /* ==========================================
+       時間割変更ソフトONBIN（仮名）専用スタイル
+       ========================================== */
+    .jw-grid { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    .jw-grid th, .jw-grid td { border: 1px solid var(--border-light, #e5e7eb); padding: 5px 3px; text-align: center; font-size: 0.8rem; vertical-align: middle; }
+    .jw-grid th { background: #f3f4f6; font-weight: 700; }
+    .jw-grid td { height: 46px; background: #fff; }
+    .jw-grid td.jw-lesson { cursor: pointer; }
+    .jw-grid td.jw-lesson:hover { outline: 2px solid var(--accent, #2563eb); outline-offset: -2px; }
+    .jw-grid td.jw-sel { outline: 3px solid var(--accent, #2563eb); outline-offset: -3px; font-weight: 700; background: #eff6ff; }
+    .jw-subj { display: block; line-height: 1.25; }
+    .jw-cls { display: block; font-size: 0.72rem; color: var(--text-muted, #6b7280); }
+    .jw-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+    .jw-list-box { max-height: 300px; overflow: auto; border: 1px solid var(--border-light, #e5e7eb); border-radius: 8px; }
+    .jw-list { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
+    .jw-list th, .jw-list td { border: 1px solid var(--border-light, #e5e7eb); padding: 4px 6px; text-align: left; }
+    .jw-list th { background: #f3f4f6; position: sticky; top: 0; }
+    .jw-list tr.jw-pick { cursor: pointer; }
+    .jw-list tr.jw-pick:hover { background: #f9fafb; }
+    .jw-list tr.jw-picked { outline: 2px solid var(--accent, #2563eb); outline-offset: -2px; font-weight: 700; background: #eff6ff; }
+    .jw-cnt { text-align: center !important; font-weight: 700; }
+    .jw-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .jw-form label { display: block; font-size: 0.75rem; color: var(--text-muted, #6b7280); margin-bottom: 2px; }
+    .jw-form input, .jw-form select { width: 100%; box-sizing: border-box; padding: 7px; border: 1px solid var(--border-light, #d1d5db); border-radius: 6px; font-size: 0.9rem; }
+    .jw-form input[readonly] { background: #f3f4f6; }
+    .jw-chain { border: 1px solid var(--border-light, #e5e7eb); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.88rem; line-height: 1.9; background: #fff; }
+    .jw-arrow { color: var(--accent, #2563eb); font-weight: 700; }
+    .jw-all-table { border-collapse: collapse; font-size: 0.72rem; white-space: nowrap; }
+    .jw-all-table th, .jw-all-table td { border: 1px solid var(--border-light, #e5e7eb); padding: 3px 4px; text-align: center; min-width: 52px; }
+    .jw-all-table th { background: #f3f4f6; position: sticky; top: 0; }
+    .jw-all-table td.jw-name, .jw-all-table th.jw-name { position: sticky; left: 0; background: #f9fafb; font-weight: 700; min-width: 76px; text-align: left; }
+    .jw-all-table tr.jw-mine td { background: #fef9c3; }
+    .jw-print-area { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      .jw-print-area, .jw-print-area * { visibility: visible; }
+      .jw-print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; }
+      .jw-slip { border: 1px solid #333; padding: 14px 18px; margin-bottom: 18px; page-break-inside: avoid; font-size: 13pt; }
+      .jw-slip h3 { margin: 0 0 10px; font-size: 15pt; border-bottom: 2px solid #333; padding-bottom: 4px; }
+      .jw-slip table { border-collapse: collapse; width: 100%; }
+      .jw-slip td { padding: 4px 8px; }
+      .jw-slip td.jw-slip-label { width: 90px; font-weight: 700; }
+    }
+
     .hidden {
       display: none !important;
     }
@@ -1238,6 +1283,18 @@
             </div>
           </div>
           <span class="tile-badge">全教員利用可（ブラウザ計算）</span>
+        </div>
+
+        <!-- タイル：時間割変更ソフトONBIN（仮名） -->
+        <div id="tileJw" class="portal-tile">
+          <div>
+            <div class="tile-icon">🕐</div>
+            <div class="tile-title">時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span></div>
+            <div class="tile-desc">
+              変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
+            </div>
+          </div>
+          <span id="tileJwBadge" class="tile-badge">🚧 工事中</span>
         </div>
 
         <!-- タイル5：ユーザー一覧管理（admin・管理職のみ表示） -->
@@ -1897,6 +1954,301 @@
   <!-- ========================================================
        5. ユーザー一覧管理画面（admin / 管理職）
        ======================================================== -->
+  <!-- ========================================================
+       時間割変更ソフトONBIN（仮名）画面
+       ======================================================== -->
+  <div id="jwAppView" class="container-wide hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span></h2>
+        <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
+      </div>
+      <div id="jwLoadStatus" class="status-msg"></div>
+      <div id="jwLoadError" class="error-msg"></div>
+
+      <div class="sub-tabs" style="margin-top:10px;">
+        <button type="button" class="sub-tab-btn active" data-jwtab="search">コマ変更検索</button>
+        <button type="button" class="sub-tab-btn" data-jwtab="triangle">三角替え検索</button>
+        <button type="button" class="sub-tab-btn" data-jwtab="manual">手入力登録</button>
+        <button type="button" class="sub-tab-btn" data-jwtab="records">蓄積データ</button>
+        <button type="button" class="sub-tab-btn" data-jwtab="timetable">時間割</button>
+      </div>
+
+      <!-- 1. コマ変更検索 -->
+      <div id="jwPanelSearch">
+        <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:12px 0;">
+          <div class="form-group" style="margin:0; min-width:200px;">
+            <label for="jwTeacherSelect">先生</label>
+            <select id="jwTeacherSelect"></select>
+          </div>
+          <span style="font-size:0.85rem; color:var(--text-muted);">変更したいコマをクリックしてください</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="jw-grid" id="jwMyGrid"></table>
+        </div>
+        <div id="jwCandidateArea" class="hidden">
+          <h3 id="jwCandidateTitle" style="margin:16px 0 4px;"></h3>
+          <div class="jw-lists">
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">自習監督できる先生 <span id="jwJishuCount" style="color:var(--text-muted); font-weight:400;"></span></div>
+              <div class="jw-list-box">
+                <table class="jw-list" id="jwJishuList">
+                  <thead><tr><th></th><th>先生</th><th>所属</th><th>当日コマ数</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">授業交換できる先生 <span id="jwKoukanCount" style="color:var(--text-muted); font-weight:400;"></span></div>
+              <div class="jw-list-box">
+                <table class="jw-list" id="jwKoukanList">
+                  <thead><tr><th></th><th>先生</th><th>科目</th><th>曜日・時限</th><th>その日のコマ数</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div style="border:1px solid var(--border-light); border-radius:8px; padding:14px; margin-top:16px;">
+            <div style="font-weight:700; margin-bottom:10px;">登録内容</div>
+            <div class="jw-form">
+              <div><label>変更者</label><input id="jwFromTeacher" readonly></div>
+              <div><label>科目</label><input id="jwFromSubject" readonly></div>
+              <div><label>クラス</label><input id="jwClassName" readonly></div>
+              <div><label>変更日（元の授業の日）</label><input type="date" id="jwFromDate"></div>
+              <div><label>変更曜日・時限</label><input id="jwFromSlot" readonly></div>
+              <div><label>理由</label>
+                <select id="jwReason">
+                  <option>出張</option><option>有休</option><option>振休</option>
+                  <option>特休</option><option>時数調整</option><option>その他</option>
+                </select>
+              </div>
+              <div><label>振替先生</label><input id="jwToTeacher" value="（候補を選んでください）" readonly></div>
+              <div><label>振替科目</label><input id="jwToSubject" readonly></div>
+              <div><label>振替日（相手の授業の日）</label><input type="date" id="jwToDate" disabled></div>
+              <div><label>振替曜日・時限</label><input id="jwToSlot" readonly></div>
+            </div>
+            <div id="jwRegisterStatus" class="status-msg" style="margin-top:10px;"></div>
+            <div id="jwRegisterSuccess" class="success-msg"></div>
+            <div id="jwRegisterError" class="error-msg"></div>
+            <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+              <button type="button" id="jwRegisterBtn" class="btn-primary" style="padding:9px 20px;">登録する</button>
+              <button type="button" id="jwPrintBtn" class="btn-outline hidden" style="padding:9px 20px;">🖨 印刷用紙</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 三角替え検索 -->
+      <div id="jwPanelTriangle" class="hidden">
+        <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:12px 0;">
+          <div class="form-group" style="margin:0; min-width:180px;">
+            <label for="jwTriTeacher">先生</label>
+            <select id="jwTriTeacher"></select>
+          </div>
+          <div class="form-group" style="margin:0; min-width:240px;">
+            <label for="jwTriGive">あげたいコマ（自分の授業）</label>
+            <select id="jwTriGive"></select>
+          </div>
+          <div class="form-group" style="margin:0; min-width:180px;">
+            <label for="jwTriWant">欲しいコマ（自分の空き）</label>
+            <select id="jwTriWant"></select>
+          </div>
+          <button type="button" id="jwTriSearchBtn" class="btn-primary" style="padding:9px 20px;">検索</button>
+        </div>
+        <div id="jwTriResult"></div>
+        <p style="font-size:0.85rem; color:var(--text-muted);">※当面は検索のみです。登録は手入力登録タブから行ってください。</p>
+      </div>
+
+      <!-- 3. 手入力登録 -->
+      <div id="jwPanelManual" class="hidden">
+        <p style="font-size:0.88rem; color:var(--text-muted); margin:12px 0;">ご自身で振り替える授業・先生を見つけた場合に、直接入力して登録します。</p>
+        <div class="jw-form">
+          <div><label>変更者</label><input id="jwManFromTeacher" list="jwTeacherNames"></div>
+          <div><label>科目</label><input id="jwManFromSubject"></div>
+          <div><label>クラス</label><input id="jwManClassName" list="jwClassNames"></div>
+          <div><label>変更日（元の授業の日）</label><input type="date" id="jwManFromDate"></div>
+          <div><label>変更曜日</label>
+            <select id="jwManFromDay"><option>月</option><option>火</option><option>水</option><option>木</option><option>金</option></select>
+          </div>
+          <div><label>変更時限</label>
+            <select id="jwManFromPeriod"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+          </div>
+          <div><label>理由</label>
+            <select id="jwManReason">
+              <option>出張</option><option>有休</option><option>振休</option>
+              <option>特休</option><option>時数調整</option><option>その他</option>
+            </select>
+          </div>
+          <div><label>振替先生</label><input id="jwManToTeacher" list="jwTeacherNames"></div>
+          <div><label>振替科目</label><input id="jwManToSubject"></div>
+          <div><label>振替日（相手の授業の日）</label><input type="date" id="jwManToDate"></div>
+          <div><label>振替曜日</label>
+            <select id="jwManToDay"><option>月</option><option>火</option><option>水</option><option>木</option><option>金</option></select>
+          </div>
+          <div><label>振替時限</label>
+            <select id="jwManToPeriod"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+          </div>
+          <div style="align-self:end; padding-bottom:8px;">
+            <label style="display:inline; font-size:0.9rem; color:inherit;">
+              <input type="checkbox" id="jwManJishu" style="width:auto;"> 自習監督（振替日は不要）
+            </label>
+          </div>
+        </div>
+        <datalist id="jwTeacherNames"></datalist>
+        <datalist id="jwClassNames"></datalist>
+        <div id="jwManStatus" class="status-msg" style="margin-top:10px;"></div>
+        <div id="jwManSuccess" class="success-msg"></div>
+        <div id="jwManError" class="error-msg"></div>
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button type="button" id="jwManRegisterBtn" class="btn-primary" style="padding:9px 20px;">登録する</button>
+          <button type="button" id="jwManPrintBtn" class="btn-outline hidden" style="padding:9px 20px;">🖨 印刷用紙</button>
+          <button type="button" id="jwManClearBtn" class="btn-outline" style="padding:9px 20px;">入力を消去</button>
+        </div>
+      </div>
+
+      <!-- 4. 蓄積データ -->
+      <div id="jwPanelRecords" class="hidden">
+        <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:12px 0;">
+          <div class="form-group" style="margin:0;">
+            <label for="jwRecDate">日付で検索</label>
+            <input type="date" id="jwRecDate">
+          </div>
+          <button type="button" id="jwRecTodayBtn" class="btn-outline" style="padding:9px 14px;">今日</button>
+          <div class="form-group" style="margin:0; min-width:180px;">
+            <label for="jwRecTeacher">先生名で検索</label>
+            <input id="jwRecTeacher" list="jwTeacherNames" placeholder="例：森">
+          </div>
+          <label style="font-size:0.9rem; padding-bottom:9px;">
+            <input type="checkbox" id="jwRecIncludePast"> 過去ログも含む
+          </label>
+          <button type="button" id="jwRecSearchBtn" class="btn-primary" style="padding:9px 20px;">検索</button>
+        </div>
+        <div id="jwRecStatus" class="status-msg"></div>
+        <div id="jwRecError" class="error-msg"></div>
+        <div style="overflow-x:auto; margin-top:8px;">
+          <table class="jw-list" id="jwRecTable">
+            <thead>
+              <tr>
+                <th>変更日</th><th>時限</th><th>クラス</th><th>変更教員</th><th>科目</th>
+                <th>振替教員</th><th>振替科目</th><th>振替日</th><th>理由</th><th>種別</th><th id="jwRecActionHead" class="hidden">操作</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="jwRecEditArea" class="hidden" style="border:1px solid var(--border-light); border-radius:8px; padding:14px; margin-top:16px;">
+          <div style="font-weight:700; margin-bottom:10px;">記録の編集</div>
+          <div class="jw-form">
+            <div><label>変更教員</label><input id="jwEditFromTeacher" list="jwTeacherNames"></div>
+            <div><label>科目</label><input id="jwEditFromSubject"></div>
+            <div><label>クラス</label><input id="jwEditClassName" list="jwClassNames"></div>
+            <div><label>変更日</label><input type="date" id="jwEditFromDate"></div>
+            <div><label>変更曜日</label>
+              <select id="jwEditFromDay"><option>月</option><option>火</option><option>水</option><option>木</option><option>金</option></select>
+            </div>
+            <div><label>変更時限</label>
+              <select id="jwEditFromPeriod"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+            </div>
+            <div><label>理由</label><input id="jwEditReason"></div>
+            <div><label>振替教員</label><input id="jwEditToTeacher" list="jwTeacherNames"></div>
+            <div><label>振替科目</label><input id="jwEditToSubject"></div>
+            <div><label>振替日（空欄可）</label><input type="date" id="jwEditToDate"></div>
+            <div><label>振替曜日</label>
+              <select id="jwEditToDay"><option value=""></option><option>月</option><option>火</option><option>水</option><option>木</option><option>金</option></select>
+            </div>
+            <div><label>振替時限</label>
+              <select id="jwEditToPeriod"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+            </div>
+          </div>
+          <div id="jwEditStatus" class="status-msg" style="margin-top:10px;"></div>
+          <div id="jwEditError" class="error-msg"></div>
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <button type="button" id="jwEditSaveBtn" class="btn-primary" style="padding:9px 20px;">保存する</button>
+            <button type="button" id="jwEditCancelBtn" class="btn-outline" style="padding:9px 20px;">キャンセル</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 時間割 -->
+      <div id="jwPanelTimetable" class="hidden">
+        <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:12px 0;">
+          <div class="form-group" style="margin:0; min-width:260px;">
+            <label for="jwVersionSelect">表示する時間割</label>
+            <select id="jwVersionSelect"></select>
+          </div>
+          <div class="form-group" style="margin:0; min-width:180px;">
+            <label for="jwAllSearch">先生名で絞り込み</label>
+            <input id="jwAllSearch" placeholder="例：森">
+          </div>
+          <button type="button" id="jwSetActiveBtn" class="btn-outline hidden" style="padding:9px 14px;">この版を使用中にする</button>
+        </div>
+        <div id="jwAllStatus" class="status-msg"></div>
+        <div style="overflow:auto; max-height:70vh; border:1px solid var(--border-light); border-radius:8px;">
+          <table class="jw-all-table" id="jwAllTable"></table>
+        </div>
+
+        <div id="jwAdminArea" class="hidden" style="margin-top:22px;">
+          <h3 style="margin-bottom:8px;">🛠️ 管理者メニュー</h3>
+
+          <div style="border:1px solid var(--border-light); border-radius:8px; padding:14px; margin-bottom:14px;">
+            <div style="font-weight:700; margin-bottom:8px;">時間割Excelの取り込み</div>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
+              時間割表のExcelファイルを選ぶと、曜日・時限の見出しから列を判定してプレビューを表示します。確認してから登録してください。
+            </p>
+            <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap;">
+              <div class="form-group" style="margin:0;">
+                <label for="jwImportFile">Excelファイル</label>
+                <input type="file" id="jwImportFile" accept=".xlsx,.xls,.xlsm">
+              </div>
+              <div class="form-group" style="margin:0; min-width:240px;">
+                <label for="jwImportName">版の名前</label>
+                <input id="jwImportName" placeholder="例：2026年度 10月26日改訂">
+              </div>
+              <label style="font-size:0.9rem; padding-bottom:9px;">
+                <input type="checkbox" id="jwImportSetActive" checked> 登録後すぐに使用中にする
+              </label>
+              <button type="button" id="jwImportBtn" class="btn-primary" style="padding:9px 20px;" disabled>この内容で登録</button>
+            </div>
+            <div id="jwImportPreview" style="font-size:0.88rem; margin-top:12px;"></div>
+            <div id="jwImportStatus" class="status-msg"></div>
+            <div id="jwImportSuccess" class="success-msg"></div>
+            <div id="jwImportError" class="error-msg"></div>
+          </div>
+
+          <div style="border:1px solid var(--border-light); border-radius:8px; padding:14px; margin-bottom:14px;">
+            <div style="font-weight:700; margin-bottom:8px;">所属・役職の編集</div>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">使用中の時間割の先生一覧です。所属・役職を書き換えて保存してください。</p>
+            <div style="max-height:320px; overflow:auto; border:1px solid var(--border-light); border-radius:8px;">
+              <table class="jw-list" id="jwShozokuTable">
+                <thead><tr><th>先生</th><th>所属・役職</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div id="jwShozokuStatus" class="status-msg" style="margin-top:8px;"></div>
+            <div id="jwShozokuSuccess" class="success-msg"></div>
+            <div id="jwShozokuError" class="error-msg"></div>
+            <button type="button" id="jwShozokuSaveBtn" class="btn-primary" style="padding:9px 20px; margin-top:10px;">所属・役職を保存する</button>
+          </div>
+
+          <div style="border:1px solid var(--border-light); border-radius:8px; padding:14px;">
+            <div style="font-weight:700; margin-bottom:8px;">教員対応（ユーザーID → 時間割の表示名）</div>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
+              ログインした先生の時間割を自動で開くための対応表です。1行に「ユーザーID, 表示名」の形式で入力してください。
+            </p>
+            <textarea id="jwMappingText" rows="6" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid var(--border-light); border-radius:6px; font-size:0.88rem;" placeholder="mori, 森"></textarea>
+            <div id="jwMappingStatus" class="status-msg" style="margin-top:8px;"></div>
+            <div id="jwMappingSuccess" class="success-msg"></div>
+            <div id="jwMappingError" class="error-msg"></div>
+            <button type="button" id="jwMappingSaveBtn" class="btn-primary" style="padding:9px 20px; margin-top:10px;">教員対応を保存する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 印刷用紙（印刷時のみ表示） -->
+  <div id="jwPrintArea" class="jw-print-area"></div>
+
   <div id="usersAppView" class="container-wide hidden">
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -2021,6 +2373,7 @@
     const tileCorrection = document.getElementById('tileCorrection');
     const tileCorrectionBadge = document.getElementById('tileCorrectionBadge');
     const tileAbc = document.getElementById('tileAbc');
+    const tileJw = document.getElementById('tileJw');
     const tileUsers = document.getElementById('tileUsers');
     const tileUsersDesc = document.getElementById('tileUsersDesc');
     const tileUsersBadge = document.getElementById('tileUsersBadge');
@@ -2029,6 +2382,7 @@
     const examAppView = document.getElementById('examAppView');
     const correctionAppView = document.getElementById('correctionAppView');
     const abcAppView = document.getElementById('abcAppView');
+    const jwAppView = document.getElementById('jwAppView');
     const usersAppView = document.getElementById('usersAppView');
     
     // ==========================================
@@ -2474,6 +2828,7 @@
       examAppView.classList.toggle('hidden', screenName !== 'exam');
       correctionAppView.classList.toggle('hidden', screenName !== 'correction');
       abcAppView.classList.toggle('hidden', screenName !== 'abc');
+      jwAppView.classList.toggle('hidden', screenName !== 'jw');
       usersAppView.classList.toggle('hidden', screenName !== 'users');
       backToPortalBtn.classList.toggle('hidden', screenName === 'portal');
     }
@@ -2496,6 +2851,7 @@
     });
 
     tileAbc.addEventListener('click', () => openAbcApp());
+    tileJw.addEventListener('click', () => openJwApp());
     tileUsers.addEventListener('click', () => openUsersApp());
 
     logoutBtn.addEventListener('click', () => {
@@ -2521,6 +2877,7 @@
       examAppView.classList.add('hidden');
       correctionAppView.classList.add('hidden');
       abcAppView.classList.add('hidden');
+      jwResetOnLogout();
       usersAppView.classList.add('hidden');
       loginView.classList.remove('hidden');
     });
@@ -6524,6 +6881,985 @@
         saveUsersBtn.disabled = false;
       }
     });
+
+    // ==========================================
+    // 時間割変更ソフトONBIN（仮名） v1.0.0
+    // ==========================================
+    // 公開時はこのフラグを false にすると全教員が利用できる
+    const JW_UNDER_CONSTRUCTION = true;
+    const JW_DAYS = ['月', '火', '水', '木', '金'];
+    const JW_PERIODS = [1, 2, 3, 4, 5, 6, 7];
+
+    let jwLoaded = false;
+    let jwVersions = [];
+    let jwActiveVersionId = '';
+    let jwTeachers = [];        // 使用中版の教員一覧
+    let jwViewTeachers = [];    // 時間割タブで表示中の版の教員一覧
+    let jwViewVersionId = '';
+    let jwMyDisplayName = '';
+    let jwCanEditRecords = false;
+    let jwIsAdmin = false;
+    let jwSelectedSlot = null;      // {day, period, subject, className}
+    let jwSelectedCandidate = null; // {kind:'jishu'|'koukan', name, subject, day, period}
+    let jwLastRecord = null;        // 印刷用に直近登録した記録
+    let jwRecordsCache = [];
+    let jwEditingRecordId = '';
+    let jwImportTeachers = null;    // インポートプレビュー中の教員データ
+
+
+    function jwAuth() {
+      return { userId: sessionAuth.userId, password: sessionAuth.password };
+    }
+    function jwEl(id) { return document.getElementById(id); }
+    function jwSlotKey(day, period) { return day + period; }
+    function jwTeacherByName(name, list) {
+      return (list || jwTeachers).find(t => t.name === name) || null;
+    }
+    function jwDayCount(teacher, day) {
+      let n = 0;
+      JW_PERIODS.forEach(p => {
+        const s = teacher.slots && teacher.slots[jwSlotKey(day, p)];
+        if (s && s.subject) n++;
+      });
+      return n;
+    }
+    function jwFmtDateInput(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + dd;
+    }
+    // 次のその曜日の日付（今日がその曜日なら今日）
+    function jwNextDateOfDay(day) {
+      const target = JW_DAYS.indexOf(day) + 1; // 月=1 ... 金=5（getDayと一致）
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      let diff = (target - d.getDay() + 7) % 7;
+      d.setDate(d.getDate() + diff);
+      return jwFmtDateInput(d);
+    }
+    function jwDateLabel(dateStr, day, period) {
+      if (!dateStr) return '未定';
+      const parts = String(dateStr).split('-');
+      if (parts.length === 3) {
+        return Number(parts[1]) + '月' + Number(parts[2]) + '日' + (day ? '(' + day + ')' : '') + (period ? ' ' + period + '限' : '');
+      }
+      return String(dateStr);
+    }
+
+    async function openJwApp() {
+      if (JW_UNDER_CONSTRUCTION && !(sessionAuth.permissions && sessionAuth.permissions.isAdmin)) {
+        alert('時間割変更ソフトONBIN（仮名）は現在工事中です。公開までもうしばらくお待ちください。');
+        return;
+      }
+      showScreen('jw');
+      if (jwLoaded) return;
+      jwEl('jwLoadStatus').textContent = '時間割データを読み込んでいます...';
+      jwEl('jwLoadError').textContent = '';
+      try {
+        const res = await callGas(Object.assign({ action: 'jwGetInit' }, jwAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '読み込みに失敗しました。');
+        jwVersions = res.versions || [];
+        jwActiveVersionId = res.activeVersionId || '';
+        jwTeachers = res.teachers || [];
+        jwViewTeachers = jwTeachers;
+        jwViewVersionId = jwActiveVersionId;
+        jwMyDisplayName = res.myDisplayName || '';
+        jwCanEditRecords = Boolean(res.canEditRecords);
+        jwIsAdmin = Boolean(res.isAdmin);
+        jwLoaded = true;
+        jwEl('jwLoadStatus').textContent = '';
+        jwSetupAfterInit();
+      } catch (err) {
+        jwEl('jwLoadStatus').textContent = '';
+        jwEl('jwLoadError').textContent = 'エラー: ' + err.message;
+      }
+    }
+
+    function jwSetupAfterInit() {
+      const active = jwVersions.find(v => v.id === jwActiveVersionId);
+      jwEl('jwVersionLabel').textContent = active ? '使用中の時間割：' + active.name : '';
+      // 先生選択肢
+      const opts = jwTeachers.map(t =>
+        '<option value="' + escapeHtml(t.name) + '">' + escapeHtml(t.name) + (t.shozoku ? '（' + escapeHtml(t.shozoku) + '）' : '') + '</option>'
+      ).join('');
+      jwEl('jwTeacherSelect').innerHTML = opts;
+      jwEl('jwTriTeacher').innerHTML = opts;
+      const initial = jwTeacherByName(jwMyDisplayName) ? jwMyDisplayName : (jwTeachers[0] ? jwTeachers[0].name : '');
+      jwEl('jwTeacherSelect').value = initial;
+      jwEl('jwTriTeacher').value = initial;
+      // datalist
+      jwEl('jwTeacherNames').innerHTML = jwTeachers.map(t => '<option value="' + escapeHtml(t.name) + '">').join('');
+      const classSet = new Set();
+      jwTeachers.forEach(t => Object.values(t.slots || {}).forEach(s => { if (s.className) classSet.add(s.className); }));
+      jwEl('jwClassNames').innerHTML = Array.from(classSet).sort().map(c => '<option value="' + escapeHtml(c) + '">').join('');
+      // 手入力の初期値
+      jwEl('jwManFromTeacher').value = jwMyDisplayName || '';
+      jwEl('jwRecDate').value = jwFmtDateInput(new Date());
+      // 管理者エリア
+      jwEl('jwAdminArea').classList.toggle('hidden', !jwIsAdmin);
+      jwEl('jwSetActiveBtn').classList.toggle('hidden', !jwIsAdmin);
+      jwEl('jwRecActionHead').classList.toggle('hidden', !jwCanEditRecords);
+      jwRenderMyGrid();
+      jwSetupTriangle();
+      jwSetupVersionSelect();
+      jwRenderAllTable();
+      if (jwIsAdmin) jwRenderShozokuTable();
+    }
+
+    // --- タブ切替 ---
+    document.querySelectorAll('[data-jwtab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-jwtab]').forEach(b => b.classList.toggle('active', b === btn));
+        const tab = btn.dataset.jwtab;
+        jwEl('jwPanelSearch').classList.toggle('hidden', tab !== 'search');
+        jwEl('jwPanelTriangle').classList.toggle('hidden', tab !== 'triangle');
+        jwEl('jwPanelManual').classList.toggle('hidden', tab !== 'manual');
+        jwEl('jwPanelRecords').classList.toggle('hidden', tab !== 'records');
+        jwEl('jwPanelTimetable').classList.toggle('hidden', tab !== 'timetable');
+      });
+    });
+
+    // --- 1. コマ変更検索 ---
+    jwEl('jwTeacherSelect').addEventListener('change', () => {
+      jwSelectedSlot = null;
+      jwSelectedCandidate = null;
+      jwEl('jwCandidateArea').classList.add('hidden');
+      jwRenderMyGrid();
+    });
+
+    function jwRenderMyGrid() {
+      const teacher = jwTeacherByName(jwEl('jwTeacherSelect').value);
+      const grid = jwEl('jwMyGrid');
+      if (!teacher) { grid.innerHTML = ''; return; }
+      let html = '<tr><th style="width:44px;"></th>' + JW_DAYS.map(d => '<th>' + d + '</th>').join('') + '</tr>';
+      JW_PERIODS.forEach(p => {
+        html += '<tr><th>' + p + '限</th>';
+        JW_DAYS.forEach(d => {
+          const s = teacher.slots && teacher.slots[jwSlotKey(d, p)];
+          if (s && s.subject) {
+            const sel = jwSelectedSlot && jwSelectedSlot.day === d && jwSelectedSlot.period === p ? ' jw-sel' : '';
+            html += '<td class="jw-lesson' + sel + '" data-jwday="' + d + '" data-jwperiod="' + p + '">'
+              + '<span class="jw-subj">' + escapeHtml(s.subject) + '</span>'
+              + '<span class="jw-cls">' + escapeHtml(s.className || '') + '</span></td>';
+          } else {
+            html += '<td></td>';
+          }
+        });
+        html += '</tr>';
+      });
+      grid.innerHTML = html;
+      grid.querySelectorAll('td.jw-lesson').forEach(td => {
+        td.addEventListener('click', () => jwSelectSlot(td.dataset.jwday, Number(td.dataset.jwperiod)));
+      });
+    }
+
+    function jwSelectSlot(day, period) {
+      const teacher = jwTeacherByName(jwEl('jwTeacherSelect').value);
+      if (!teacher) return;
+      const slot = teacher.slots[jwSlotKey(day, period)];
+      if (!slot || !slot.subject) return;
+      jwSelectedSlot = { day, period, subject: slot.subject, className: slot.className || '' };
+      jwSelectedCandidate = null;
+      jwRenderMyGrid();
+      jwEl('jwCandidateArea').classList.remove('hidden');
+      jwEl('jwCandidateTitle').textContent =
+        teacher.name + '先生 ' + day + '曜' + period + '限「' + slot.subject + '」' + (slot.className ? '（' + slot.className + '）' : '') + ' の変更候補';
+      // 登録フォーム初期化
+      jwEl('jwFromTeacher').value = teacher.name;
+      jwEl('jwFromSubject').value = slot.subject;
+      jwEl('jwClassName').value = slot.className || '';
+      jwEl('jwFromDate').value = jwNextDateOfDay(day);
+      jwEl('jwFromSlot').value = day + '曜' + period + '限';
+      jwEl('jwToTeacher').value = '（候補を選んでください）';
+      jwEl('jwToSubject').value = '';
+      jwEl('jwToSlot').value = '';
+      jwEl('jwToDate').value = '';
+      jwEl('jwToDate').disabled = true;
+      jwEl('jwRegisterStatus').textContent = '';
+      jwEl('jwRegisterSuccess').textContent = '';
+      jwEl('jwRegisterError').textContent = '';
+      jwEl('jwPrintBtn').classList.add('hidden');
+      jwRenderCandidates(teacher, day, period, slot.className || '');
+    }
+
+    function jwRenderCandidates(me, day, period, className) {
+      const key = jwSlotKey(day, period);
+      const free = jwTeachers.filter(t => {
+        const s = t.slots && t.slots[key];
+        return !(s && s.subject);
+      });
+      // 自習監督リスト: 時間割表の先生順のまま
+      const jishuBody = jwEl('jwJishuList').querySelector('tbody');
+      jishuBody.innerHTML = '';
+      free.forEach(t => {
+        const tr = document.createElement('tr');
+        tr.className = 'jw-pick';
+        tr.innerHTML = '<td>○</td><td>' + escapeHtml(t.name) + '</td><td>' + escapeHtml(t.shozoku || '') + '</td>'
+          + '<td class="jw-cnt">' + jwDayCount(t, day) + '</td>';
+        tr.addEventListener('click', () => {
+          jwPickCandidate(tr, { kind: 'jishu', name: t.name, subject: '自習監督', day: '', period: '' });
+        });
+        jishuBody.appendChild(tr);
+      });
+      jwEl('jwJishuCount').textContent = '（' + free.length + '名）';
+      // 授業交換リスト: 同クラス担当で自分が空いているコマ、当日コマ数の少ない順
+      const koukan = [];
+      if (className) {
+        free.forEach(t => {
+          JW_DAYS.forEach(d => {
+            JW_PERIODS.forEach(p => {
+              const s = t.slots && t.slots[jwSlotKey(d, p)];
+              const mine = me.slots && me.slots[jwSlotKey(d, p)];
+              if (s && s.subject && s.className === className && !(mine && mine.subject)) {
+                koukan.push({ name: t.name, subject: s.subject, day: d, period: p, count: jwDayCount(t, d) });
+              }
+            });
+          });
+        });
+      }
+      koukan.sort((a, b) => a.count - b.count);
+      const koukanBody = jwEl('jwKoukanList').querySelector('tbody');
+      koukanBody.innerHTML = '';
+      koukan.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.className = 'jw-pick';
+        tr.innerHTML = '<td>○</td><td>' + escapeHtml(c.name) + '</td><td>' + escapeHtml(c.subject) + '</td>'
+          + '<td>' + c.day + '曜' + c.period + '限</td><td class="jw-cnt">' + c.count + '</td>';
+        tr.addEventListener('click', () => {
+          jwPickCandidate(tr, { kind: 'koukan', name: c.name, subject: c.subject, day: c.day, period: c.period });
+        });
+        koukanBody.appendChild(tr);
+      });
+      jwEl('jwKoukanCount').textContent = '（' + koukan.length + '件）';
+    }
+
+    function jwPickCandidate(tr, cand) {
+      document.querySelectorAll('#jwPanelSearch tr.jw-picked').forEach(x => x.classList.remove('jw-picked'));
+      tr.classList.add('jw-picked');
+      jwSelectedCandidate = cand;
+      jwEl('jwToTeacher').value = cand.name;
+      jwEl('jwToSubject').value = cand.subject;
+      if (cand.kind === 'jishu') {
+        jwEl('jwToSlot').value = '（自習のため振替なし）';
+        jwEl('jwToDate').value = '';
+        jwEl('jwToDate').disabled = true;
+      } else {
+        jwEl('jwToSlot').value = cand.day + '曜' + cand.period + '限';
+        jwEl('jwToDate').disabled = false;
+        jwEl('jwToDate').value = jwNextDateOfDay(cand.day);
+      }
+    }
+
+    async function jwSubmitRecord(record, statusEl, successEl, errorEl, btn, printBtn) {
+      statusEl.textContent = '登録しています...';
+      successEl.textContent = '';
+      errorEl.textContent = '';
+      btn.disabled = true;
+      try {
+        let res = await callGas(Object.assign({ action: 'jwRegisterRecord', record, force: false }, jwAuth()));
+        if (res.status === 'conflict') {
+          const lines = (res.conflicts || []).map(c =>
+            '・' + jwDateLabel(c.fromDate, c.fromDay, c.fromPeriod) + ' ' + (c.className || '') + ' '
+            + c.fromTeacher + '先生「' + c.fromSubject + '」→ ' + c.toTeacher + '先生「' + c.toSubject + '」'
+          ).join('\n');
+          statusEl.textContent = '';
+          if (!confirm('同じ日時に既に登録されている変更があります。\n' + lines + '\n\nこのまま登録しますか？')) {
+            return;
+          }
+          statusEl.textContent = '登録しています...';
+          res = await callGas(Object.assign({ action: 'jwRegisterRecord', record, force: true }, jwAuth()));
+        }
+        if (res.status !== 'success') throw new Error(res.message || '登録に失敗しました。');
+        statusEl.textContent = '';
+        successEl.textContent = '✅ 登録しました。';
+        jwLastRecord = record;
+        if (printBtn) printBtn.classList.remove('hidden');
+      } catch (err) {
+        statusEl.textContent = '';
+        errorEl.textContent = 'エラー: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    jwEl('jwRegisterBtn').addEventListener('click', () => {
+      if (!jwSelectedSlot || !jwSelectedCandidate) {
+        jwEl('jwRegisterError').textContent = '候補の先生を選んでください。';
+        return;
+      }
+      if (!jwEl('jwFromDate').value) {
+        jwEl('jwRegisterError').textContent = '変更日を入力してください。';
+        return;
+      }
+      const cand = jwSelectedCandidate;
+      const record = {
+        type: cand.kind === 'jishu' ? '自習監督' : '交換',
+        fromTeacher: jwEl('jwFromTeacher').value,
+        fromSubject: jwEl('jwFromSubject').value,
+        fromDate: jwEl('jwFromDate').value,
+        fromDay: jwSelectedSlot.day,
+        fromPeriod: jwSelectedSlot.period,
+        toTeacher: cand.name,
+        toSubject: cand.subject,
+        toDate: cand.kind === 'jishu' ? '' : jwEl('jwToDate').value,
+        toDay: cand.kind === 'jishu' ? '' : cand.day,
+        toPeriod: cand.kind === 'jishu' ? '' : cand.period,
+        className: jwEl('jwClassName').value,
+        reason: jwEl('jwReason').value
+      };
+      jwSubmitRecord(record, jwEl('jwRegisterStatus'), jwEl('jwRegisterSuccess'),
+        jwEl('jwRegisterError'), jwEl('jwRegisterBtn'), jwEl('jwPrintBtn'));
+    });
+    jwEl('jwPrintBtn').addEventListener('click', () => jwPrintSlips(jwLastRecord));
+
+    // --- 印刷用紙（教員連絡/クラス連絡/本人控え） ---
+    function jwPrintSlips(record) {
+      if (!record) return;
+      const isJishu = record.toSubject === '自習監督' || record.type === '自習監督';
+      const changeLine = jwDateLabel(record.fromDate, record.fromDay, record.fromPeriod);
+      const toLine = isJishu ? 'なし（自習監督）' : jwDateLabel(record.toDate, record.toDay, record.toPeriod);
+      function slip(title, headName) {
+        return '<div class="jw-slip"><h3>' + title + '</h3>'
+          + '<div style="font-size:15pt; font-weight:700; margin-bottom:8px;">' + escapeHtml(headName) + '</div>'
+          + '<table>'
+          + '<tr><td class="jw-slip-label">クラス</td><td>' + escapeHtml(record.className || '') + '</td></tr>'
+          + '<tr><td class="jw-slip-label">変更日</td><td>' + escapeHtml(changeLine) + '　' + escapeHtml(isJishu ? '自習監督' : record.fromSubject) + '</td></tr>'
+          + '<tr><td class="jw-slip-label">振替日</td><td>' + escapeHtml(toLine) + (isJishu ? '' : '　' + escapeHtml(record.toSubject)) + '</td></tr>'
+          + '<tr><td class="jw-slip-label">担当</td><td>' + escapeHtml(record.toTeacher) + '先生</td></tr>'
+          + '<tr><td class="jw-slip-label">責任者</td><td>' + escapeHtml(record.fromTeacher) + '先生</td></tr>'
+          + '</table></div>';
+      }
+      jwEl('jwPrintArea').innerHTML =
+        slip('教員連絡', record.toTeacher + '先生')
+        + slip('クラス連絡', (record.className || '') + '　担任の先生')
+        + slip('本人控え', record.fromTeacher + '先生');
+      window.print();
+    }
+
+    // --- 2. 三角替え検索 ---
+    jwEl('jwTriTeacher').addEventListener('change', jwSetupTriangle);
+    function jwSetupTriangle() {
+      const teacher = jwTeacherByName(jwEl('jwTriTeacher').value);
+      const giveSel = jwEl('jwTriGive');
+      const wantSel = jwEl('jwTriWant');
+      giveSel.innerHTML = '';
+      wantSel.innerHTML = '';
+      if (!teacher) return;
+      JW_DAYS.forEach(d => {
+        JW_PERIODS.forEach(p => {
+          const s = teacher.slots && teacher.slots[jwSlotKey(d, p)];
+          if (s && s.subject) {
+            const opt = document.createElement('option');
+            opt.value = d + '|' + p;
+            opt.textContent = d + '曜' + p + '限 ' + s.subject + (s.className ? '（' + s.className + '）' : '');
+            giveSel.appendChild(opt);
+          } else {
+            const opt = document.createElement('option');
+            opt.value = d + '|' + p;
+            opt.textContent = d + '曜' + p + '限';
+            wantSel.appendChild(opt);
+          }
+        });
+      });
+    }
+
+    jwEl('jwTriSearchBtn').addEventListener('click', () => {
+      const me = jwTeacherByName(jwEl('jwTriTeacher').value);
+      const resultEl = jwEl('jwTriResult');
+      if (!me || !jwEl('jwTriGive').value || !jwEl('jwTriWant').value) {
+        resultEl.innerHTML = '<p class="error-msg">あげたいコマと欲しいコマを選んでください。</p>';
+        return;
+      }
+      const [giveDay, givePeriodStr] = jwEl('jwTriGive').value.split('|');
+      const [wantDay, wantPeriodStr] = jwEl('jwTriWant').value.split('|');
+      const give = { day: giveDay, period: Number(givePeriodStr) };
+      const want = { day: wantDay, period: Number(wantPeriodStr) };
+      const mySlot = me.slots[jwSlotKey(give.day, give.period)];
+      const className = mySlot ? (mySlot.className || '') : '';
+      if (!className) {
+        resultEl.innerHTML = '<p class="error-msg">あげたいコマにクラスが入っていないため、三角替えは検索できません。</p>';
+        return;
+      }
+      // 循環探索: 自分→B→C→...→自分。経路の各先生は「引き受けるコマが空き」かつ
+      // 「次に渡す同クラスの授業を持つ」。最後の先生は欲しいコマに同クラスの授業を持つ。
+      const results = [];
+      const MAX_RESULTS = 50;
+      const MAX_DEPTH = 4; // 中継は最大4名（自分含め5者まで）
+      function slotOf(t, day, period) {
+        const s = t.slots && t.slots[jwSlotKey(day, period)];
+        return (s && s.subject) ? s : null;
+      }
+      function dfs(chain, takeDay, takePeriod) {
+        if (results.length >= MAX_RESULTS) return;
+        // 欲しいコマを持つ先生で締められるか
+        jwTeachers.forEach(t => {
+          if (results.length >= MAX_RESULTS) return;
+          if (t.name === me.name || chain.some(c => c.name === t.name)) return;
+          const wantSlot = slotOf(t, want.day, want.period);
+          if (!wantSlot || wantSlot.className !== className) return;
+          if (slotOf(t, takeDay, takePeriod)) return; // 引き受けるコマが空きでない
+          results.push(chain.concat([{ name: t.name, subject: wantSlot.subject, day: want.day, period: want.period }]));
+        });
+        if (chain.length >= MAX_DEPTH) return;
+        // 中継候補: 引き受けるコマが空きで、同クラスの授業をどこかに持つ先生
+        jwTeachers.forEach(t => {
+          if (results.length >= MAX_RESULTS) return;
+          if (t.name === me.name || chain.some(c => c.name === t.name)) return;
+          if (slotOf(t, takeDay, takePeriod)) return;
+          JW_DAYS.forEach(d => {
+            JW_PERIODS.forEach(p => {
+              if (results.length >= MAX_RESULTS) return;
+              if (d === want.day && p === want.period) return;
+              const s = slotOf(t, d, p);
+              if (!s || s.className !== className) return;
+              dfs(chain.concat([{ name: t.name, subject: s.subject, day: d, period: p }]), d, p);
+            });
+          });
+        });
+      }
+      dfs([], give.day, give.period);
+      // 中継先生（最後以外）の当日コマ数合計が少ない順
+      function chainCost(chain) {
+        return chain.slice(0, -1).reduce((sum, c) => {
+          const t = jwTeacherByName(c.name);
+          return sum + (t ? jwDayCount(t, c.day) : 0);
+        }, 0);
+      }
+      results.sort((a, b) => chainCost(a) - chainCost(b));
+      if (results.length === 0) {
+        resultEl.innerHTML = '<p style="font-size:0.9rem;">三角替えの候補は見つかりませんでした。</p>';
+        return;
+      }
+      let html = '<div style="font-size:0.9rem; margin-bottom:8px;">三角替え候補 <b>' + results.length + '件</b>'
+        + (results.length >= MAX_RESULTS ? '（上限' + MAX_RESULTS + '件まで表示）' : '') + '</div>';
+      results.forEach((chain, idx) => {
+        const legs = [];
+        legs.push({ from: me.name, day: give.day, period: give.period, subject: mySlot.subject, to: chain[0].name });
+        for (let i = 0; i < chain.length; i++) {
+          const next = (i + 1 < chain.length) ? chain[i + 1].name : me.name;
+          legs.push({ from: chain[i].name, day: chain[i].day, period: chain[i].period, subject: chain[i].subject, to: next });
+        }
+        html += '<div class="jw-chain"><b>' + (idx + 1) + '.</b> ' + legs.map(leg => {
+          const t = jwTeacherByName(leg.from);
+          const cnt = t ? '（その日' + jwDayCount(t, leg.day) + 'コマ）' : '';
+          return escapeHtml(leg.from) + ' ' + leg.day + '曜' + leg.period + '限「' + escapeHtml(leg.subject) + '」'
+            + '<span style="color:var(--text-muted); font-size:0.78rem;">' + cnt + '</span>'
+            + '<span class="jw-arrow"> → </span><b>' + escapeHtml(leg.to) + '先生</b>が担当';
+        }).join('<br>') + '</div>';
+      });
+      resultEl.innerHTML = html;
+    });
+
+    // --- 3. 手入力登録 ---
+    jwEl('jwManJishu').addEventListener('change', () => {
+      const jishu = jwEl('jwManJishu').checked;
+      jwEl('jwManToDate').disabled = jishu;
+      if (jishu) {
+        jwEl('jwManToSubject').value = '自習監督';
+        jwEl('jwManToDate').value = '';
+      } else if (jwEl('jwManToSubject').value === '自習監督') {
+        jwEl('jwManToSubject').value = '';
+      }
+    });
+    jwEl('jwManFromDate').addEventListener('change', () => {
+      const v = jwEl('jwManFromDate').value;
+      if (!v) return;
+      const d = new Date(v + 'T00:00:00');
+      if (d.getDay() >= 1 && d.getDay() <= 5) jwEl('jwManFromDay').value = JW_DAYS[d.getDay() - 1];
+    });
+    jwEl('jwManToDate').addEventListener('change', () => {
+      const v = jwEl('jwManToDate').value;
+      if (!v) return;
+      const d = new Date(v + 'T00:00:00');
+      if (d.getDay() >= 1 && d.getDay() <= 5) jwEl('jwManToDay').value = JW_DAYS[d.getDay() - 1];
+    });
+    jwEl('jwManClearBtn').addEventListener('click', () => {
+      ['jwManFromSubject', 'jwManClassName', 'jwManFromDate', 'jwManToTeacher', 'jwManToSubject', 'jwManToDate']
+        .forEach(id => { jwEl(id).value = ''; });
+      jwEl('jwManJishu').checked = false;
+      jwEl('jwManToDate').disabled = false;
+      jwEl('jwManSuccess').textContent = '';
+      jwEl('jwManError').textContent = '';
+      jwEl('jwManPrintBtn').classList.add('hidden');
+    });
+    jwEl('jwManRegisterBtn').addEventListener('click', () => {
+      const jishu = jwEl('jwManJishu').checked;
+      const record = {
+        type: '手入力',
+        fromTeacher: jwEl('jwManFromTeacher').value.trim(),
+        fromSubject: jwEl('jwManFromSubject').value.trim(),
+        fromDate: jwEl('jwManFromDate').value,
+        fromDay: jwEl('jwManFromDay').value,
+        fromPeriod: Number(jwEl('jwManFromPeriod').value),
+        toTeacher: jwEl('jwManToTeacher').value.trim(),
+        toSubject: jishu ? '自習監督' : jwEl('jwManToSubject').value.trim(),
+        toDate: jishu ? '' : jwEl('jwManToDate').value,
+        toDay: jishu ? '' : jwEl('jwManToDay').value,
+        toPeriod: jishu ? '' : Number(jwEl('jwManToPeriod').value),
+        className: jwEl('jwManClassName').value.trim(),
+        reason: jwEl('jwManReason').value
+      };
+      if (!record.fromTeacher || !record.fromDate || !record.toTeacher) {
+        jwEl('jwManError').textContent = '変更者・変更日・振替先生を入力してください。';
+        return;
+      }
+      jwSubmitRecord(record, jwEl('jwManStatus'), jwEl('jwManSuccess'),
+        jwEl('jwManError'), jwEl('jwManRegisterBtn'), jwEl('jwManPrintBtn'));
+    });
+    jwEl('jwManPrintBtn').addEventListener('click', () => jwPrintSlips(jwLastRecord));
+
+    // --- 4. 蓄積データ ---
+    jwEl('jwRecTodayBtn').addEventListener('click', () => {
+      jwEl('jwRecDate').value = jwFmtDateInput(new Date());
+      jwSearchRecords();
+    });
+    jwEl('jwRecSearchBtn').addEventListener('click', jwSearchRecords);
+    async function jwSearchRecords() {
+      jwEl('jwRecStatus').textContent = '検索しています...';
+      jwEl('jwRecError').textContent = '';
+      try {
+        const res = await callGas(Object.assign({
+          action: 'jwSearchRecords',
+          date: jwEl('jwRecDate').value,
+          teacher: jwEl('jwRecTeacher').value.trim(),
+          includePast: jwEl('jwRecIncludePast').checked
+        }, jwAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '検索に失敗しました。');
+        jwRecordsCache = res.records || [];
+        jwEl('jwRecStatus').textContent = jwRecordsCache.length + '件見つかりました。';
+        jwRenderRecords();
+      } catch (err) {
+        jwEl('jwRecStatus').textContent = '';
+        jwEl('jwRecError').textContent = 'エラー: ' + err.message;
+      }
+    }
+    function jwRenderRecords() {
+      const tbody = jwEl('jwRecTable').querySelector('tbody');
+      tbody.innerHTML = '';
+      if (jwRecordsCache.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:var(--text-muted);">変更はありません</td></tr>';
+        return;
+      }
+      jwRecordsCache.forEach(rec => {
+        const tr = document.createElement('tr');
+        let html = '<td>' + escapeHtml(jwDateLabel(rec.fromDate, rec.fromDay, '')) + '</td>'
+          + '<td class="jw-cnt">' + escapeHtml(String(rec.fromPeriod || '')) + '</td>'
+          + '<td>' + escapeHtml(rec.className || '') + '</td>'
+          + '<td>' + escapeHtml(rec.fromTeacher || '') + '</td>'
+          + '<td>' + escapeHtml(rec.fromSubject || '') + '</td>'
+          + '<td>' + escapeHtml(rec.toTeacher || '') + '</td>'
+          + '<td>' + escapeHtml(rec.toSubject || '') + '</td>'
+          + '<td>' + escapeHtml(rec.toDate ? jwDateLabel(rec.toDate, rec.toDay, rec.toPeriod) : '未定') + '</td>'
+          + '<td>' + escapeHtml(rec.reason || '') + '</td>'
+          + '<td>' + escapeHtml(rec.type || '') + (rec.period === '過去ログ' ? '（過去）' : '') + '</td>';
+        if (jwCanEditRecords) {
+          html += '<td style="white-space:nowrap;">'
+            + '<button type="button" class="btn-outline" data-jwedit="' + escapeHtml(String(rec.id)) + '" style="padding:3px 10px; font-size:0.8rem;">編集</button> '
+            + '<button type="button" class="btn-danger" data-jwdel="' + escapeHtml(String(rec.id)) + '" style="padding:3px 10px; font-size:0.8rem;">削除</button></td>';
+        }
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll('[data-jwedit]').forEach(btn => {
+        btn.addEventListener('click', () => jwStartEditRecord(btn.dataset.jwedit));
+      });
+      tbody.querySelectorAll('[data-jwdel]').forEach(btn => {
+        btn.addEventListener('click', () => jwDeleteRecord(btn.dataset.jwdel));
+      });
+    }
+    function jwStartEditRecord(id) {
+      const rec = jwRecordsCache.find(r => String(r.id) === String(id));
+      if (!rec) return;
+      jwEditingRecordId = rec.id;
+      jwEl('jwEditFromTeacher').value = rec.fromTeacher || '';
+      jwEl('jwEditFromSubject').value = rec.fromSubject || '';
+      jwEl('jwEditClassName').value = rec.className || '';
+      jwEl('jwEditFromDate').value = rec.fromDate || '';
+      jwEl('jwEditFromDay').value = rec.fromDay || '月';
+      jwEl('jwEditFromPeriod').value = String(rec.fromPeriod || 1);
+      jwEl('jwEditReason').value = rec.reason || '';
+      jwEl('jwEditToTeacher').value = rec.toTeacher || '';
+      jwEl('jwEditToSubject').value = rec.toSubject || '';
+      jwEl('jwEditToDate').value = rec.toDate || '';
+      jwEl('jwEditToDay').value = rec.toDay || '';
+      jwEl('jwEditToPeriod').value = rec.toPeriod ? String(rec.toPeriod) : '';
+      jwEl('jwEditStatus').textContent = '';
+      jwEl('jwEditError').textContent = '';
+      jwEl('jwRecEditArea').classList.remove('hidden');
+      jwEl('jwRecEditArea').scrollIntoView({ behavior: 'smooth' });
+    }
+    jwEl('jwEditCancelBtn').addEventListener('click', () => {
+      jwEl('jwRecEditArea').classList.add('hidden');
+      jwEditingRecordId = '';
+    });
+    jwEl('jwEditSaveBtn').addEventListener('click', async () => {
+      if (!jwEditingRecordId) return;
+      const orig = jwRecordsCache.find(r => String(r.id) === String(jwEditingRecordId)) || {};
+      const record = {
+        type: orig.type || '',
+        fromTeacher: jwEl('jwEditFromTeacher').value.trim(),
+        fromSubject: jwEl('jwEditFromSubject').value.trim(),
+        fromDate: jwEl('jwEditFromDate').value,
+        fromDay: jwEl('jwEditFromDay').value,
+        fromPeriod: Number(jwEl('jwEditFromPeriod').value),
+        toTeacher: jwEl('jwEditToTeacher').value.trim(),
+        toSubject: jwEl('jwEditToSubject').value.trim(),
+        toDate: jwEl('jwEditToDate').value,
+        toDay: jwEl('jwEditToDay').value,
+        toPeriod: jwEl('jwEditToPeriod').value ? Number(jwEl('jwEditToPeriod').value) : '',
+        className: jwEl('jwEditClassName').value.trim(),
+        reason: jwEl('jwEditReason').value.trim()
+      };
+      jwEl('jwEditStatus').textContent = '保存しています...';
+      jwEl('jwEditError').textContent = '';
+      jwEl('jwEditSaveBtn').disabled = true;
+      try {
+        const res = await callGas(Object.assign({ action: 'jwUpdateRecord', id: jwEditingRecordId, record }, jwAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '保存に失敗しました。');
+        jwEl('jwEditStatus').textContent = '';
+        jwEl('jwRecEditArea').classList.add('hidden');
+        jwEditingRecordId = '';
+        jwSearchRecords();
+      } catch (err) {
+        jwEl('jwEditStatus').textContent = '';
+        jwEl('jwEditError').textContent = 'エラー: ' + err.message;
+      } finally {
+        jwEl('jwEditSaveBtn').disabled = false;
+      }
+    });
+    async function jwDeleteRecord(id) {
+      const rec = jwRecordsCache.find(r => String(r.id) === String(id));
+      const label = rec
+        ? jwDateLabel(rec.fromDate, rec.fromDay, rec.fromPeriod) + ' ' + (rec.className || '') + ' '
+          + rec.fromTeacher + '先生→' + rec.toTeacher + '先生'
+        : '';
+      if (!confirm('この記録を削除しますか？\n' + label)) return;
+      try {
+        const res = await callGas(Object.assign({ action: 'jwDeleteRecord', id }, jwAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '削除に失敗しました。');
+        jwSearchRecords();
+      } catch (err) {
+        jwEl('jwRecError').textContent = 'エラー: ' + err.message;
+      }
+    }
+
+    // --- 5. 時間割 ---
+    function jwSetupVersionSelect() {
+      const sel = jwEl('jwVersionSelect');
+      sel.innerHTML = jwVersions.map(v =>
+        '<option value="' + escapeHtml(String(v.id)) + '">' + escapeHtml(v.name)
+        + (v.id === jwActiveVersionId ? '（使用中）' : '') + '</option>'
+      ).join('');
+      sel.value = jwViewVersionId;
+    }
+    jwEl('jwVersionSelect').addEventListener('change', async () => {
+      const versionId = jwEl('jwVersionSelect').value;
+      if (versionId === jwActiveVersionId) {
+        jwViewTeachers = jwTeachers;
+        jwViewVersionId = versionId;
+        jwRenderAllTable();
+        return;
+      }
+      jwEl('jwAllStatus').textContent = '読み込んでいます...';
+      try {
+        const res = await callGas(Object.assign({ action: 'jwGetVersion', versionId }, jwAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '読み込みに失敗しました。');
+        jwViewTeachers = res.teachers || [];
+        jwViewVersionId = versionId;
+        jwEl('jwAllStatus').textContent = '';
+        jwRenderAllTable();
+      } catch (err) {
+        jwEl('jwAllStatus').textContent = 'エラー: ' + err.message;
+      }
+    });
+    jwEl('jwAllSearch').addEventListener('input', jwRenderAllTable);
+    function jwRenderAllTable() {
+      const q = jwEl('jwAllSearch').value.trim();
+      const table = jwEl('jwAllTable');
+      let html = '<tr><th class="jw-name">先生</th><th>所属</th>';
+      JW_DAYS.forEach(d => { JW_PERIODS.forEach(p => { html += '<th>' + d + p + '</th>'; }); });
+      html += '</tr>';
+      jwViewTeachers.forEach(t => {
+        if (q && !t.name.includes(q)) return;
+        html += '<tr' + (t.name === jwMyDisplayName ? ' class="jw-mine"' : '') + '>'
+          + '<td class="jw-name">' + escapeHtml(t.name) + '</td>'
+          + '<td>' + escapeHtml(t.shozoku || '') + '</td>';
+        JW_DAYS.forEach(d => {
+          JW_PERIODS.forEach(p => {
+            const s = t.slots && t.slots[jwSlotKey(d, p)];
+            html += '<td>' + (s && s.subject
+              ? escapeHtml(s.subject) + '<br><span style="color:var(--text-muted);">' + escapeHtml(s.className || '') + '</span>'
+              : '') + '</td>';
+          });
+        });
+        html += '</tr>';
+      });
+      table.innerHTML = html;
+    }
+    jwEl('jwSetActiveBtn').addEventListener('click', async () => {
+      const versionId = jwEl('jwVersionSelect').value;
+      if (!versionId || versionId === jwActiveVersionId) {
+        jwEl('jwAllStatus').textContent = '既に使用中の版です。';
+        return;
+      }
+      if (!confirm('この版を使用中の時間割に切り替えますか？')) return;
+      jwEl('jwAllStatus').textContent = '切り替えています...';
+      try {
+        const res = await callGas(Object.assign({ action: 'jwSetActiveVersion', versionId }, jwAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '切り替えに失敗しました。');
+        jwLoaded = false;
+        jwEl('jwAllStatus').textContent = '';
+        openJwApp();
+      } catch (err) {
+        jwEl('jwAllStatus').textContent = 'エラー: ' + err.message;
+      }
+    });
+
+    // --- 管理者: Excelインポート ---
+    jwEl('jwImportFile').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      jwImportTeachers = null;
+      jwEl('jwImportBtn').disabled = true;
+      jwEl('jwImportPreview').innerHTML = '';
+      jwEl('jwImportError').textContent = '';
+      jwEl('jwImportSuccess').textContent = '';
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        jwEl('jwImportError').textContent = 'Excel読み込みライブラリが利用できません。';
+        return;
+      }
+      try {
+        const data = await file.arrayBuffer();
+        const wb = XLSX.read(data, { type: 'array' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+        const parsed = jwParseTimetableRows(rows);
+        jwImportTeachers = parsed.teachers;
+        if (!jwEl('jwImportName').value && parsed.title) {
+          jwEl('jwImportName').value = parsed.title;
+        }
+        jwEl('jwImportPreview').innerHTML = jwImportPreviewHtml(parsed);
+        jwEl('jwImportBtn').disabled = false;
+      } catch (err) {
+        jwEl('jwImportError').textContent = '読み取りエラー: ' + err.message;
+      }
+    });
+
+    // 曜日行・時限行の見出しから列→曜日時限を判定して時間割を読み取る
+    function jwParseTimetableRows(rows) {
+      const norm = v => String(v == null ? '' : v).replace(/[\s　]/g, '');
+      // 曜日行を探す（月〜金が20個以上並ぶ行）
+      let dayRowIdx = -1;
+      for (let r = 0; r < Math.min(rows.length, 15); r++) {
+        const days = rows[r].map(norm).filter(v => JW_DAYS.includes(v));
+        if (days.length >= 20) { dayRowIdx = r; break; }
+      }
+      if (dayRowIdx < 0) throw new Error('曜日（月〜金）の見出し行が見つかりません。');
+      // 時限行は曜日行の次の行
+      const periodRowIdx = dayRowIdx + 1;
+      if (periodRowIdx >= rows.length) throw new Error('時限の見出し行が見つかりません。');
+      // 列→(曜日,時限) 対応（月〜金のみ）
+      const colMap = []; // {col, day, period}
+      rows[dayRowIdx].forEach((v, c) => {
+        const day = norm(v);
+        if (!JW_DAYS.includes(day)) return;
+        const period = Number(norm(rows[periodRowIdx][c]));
+        if (period >= 1 && period <= 7) colMap.push({ col: c, day, period });
+      });
+      if (colMap.length < 30) throw new Error('曜日・時限の列が十分に判定できませんでした（' + colMap.length + '列）。');
+      const firstSlotCol = Math.min(...colMap.map(x => x.col));
+      const lastSlotCol = Math.max(...colMap.map(x => x.col));
+      const nameCol = firstSlotCol - 1;
+      if (nameCol < 0) throw new Error('先生名の列が判定できません。');
+      // タイトル（1行目の最初の文字列）
+      let title = '';
+      for (let r = 0; r < dayRowIdx && !title; r++) {
+        const cell = rows[r].find(v => norm(v).length > 3);
+        if (cell) title = String(cell).trim();
+      }
+      // 教員行の判定: 名前列に文字列があり、右端（最終コマ列より右）に同じ名前が再掲されている行を優先
+      const teachers = [];
+      for (let r = periodRowIdx + 1; r < rows.length; r++) {
+        const name = norm(rows[r][nameCol]);
+        if (!name || /^\d+$/.test(name)) continue; // 空欄・数字のみ（グループ見出し行の0等）は飛ばす
+        const rightCells = rows[r].slice(lastSlotCol + 1).map(norm);
+        const isTeacherRow = rightCells.includes(name);
+        if (!isTeacherRow) continue; // 教科グループ見出し行などは飛ばす
+        const classRow = rows[r + 1] || [];
+        const slots = {};
+        colMap.forEach(({ col, day, period }) => {
+          const subject = norm(rows[r][col]);
+          if (subject) {
+            slots[jwSlotKey(day, period)] = { subject, className: norm(classRow[col]) };
+          }
+        });
+        teachers.push({ name, shozoku: '', slots });
+      }
+      if (teachers.length === 0) {
+        throw new Error('教員の行が判定できませんでした（右端の名前再掲が無い形式の可能性があります）。');
+      }
+      // 所属・役職を現在の使用中版から引き継ぐ
+      teachers.forEach(t => {
+        const prev = jwTeacherByName(t.name);
+        if (prev) t.shozoku = prev.shozoku || '';
+      });
+      return { title, teachers, slotCols: colMap.length };
+    }
+
+    function jwImportPreviewHtml(parsed) {
+      const prevNames = new Set(jwTeachers.map(t => t.name));
+      const newNames = new Set(parsed.teachers.map(t => t.name));
+      const added = parsed.teachers.filter(t => !prevNames.has(t.name)).map(t => t.name);
+      const removed = jwTeachers.filter(t => !newNames.has(t.name)).map(t => t.name);
+      let changedCells = 0;
+      parsed.teachers.forEach(t => {
+        const prev = jwTeacherByName(t.name);
+        if (!prev) return;
+        JW_DAYS.forEach(d => JW_PERIODS.forEach(p => {
+          const a = t.slots[jwSlotKey(d, p)];
+          const b = prev.slots && prev.slots[jwSlotKey(d, p)];
+          const av = a ? a.subject + '/' + a.className : '';
+          const bv = b ? b.subject + '/' + b.className : '';
+          if (av !== bv) changedCells++;
+        }));
+      });
+      const totalSlots = parsed.teachers.reduce((n, t) => n + Object.keys(t.slots).length, 0);
+      return '<div style="border:1px solid var(--border-light); border-radius:8px; padding:12px;">'
+        + '<div style="font-weight:700; margin-bottom:6px;">取り込みプレビュー</div>'
+        + '<div>判定したコマ列：' + parsed.slotCols + '列（月〜金）／ 教員：' + parsed.teachers.length + '名 ／ 授業コマ合計：' + totalSlots + '</div>'
+        + '<div>前版との差分：新規の先生 ' + added.length + '名' + (added.length ? '（' + escapeHtml(added.join('、')) + '）' : '')
+        + ' ／ いなくなる先生 ' + removed.length + '名' + (removed.length ? '（' + escapeHtml(removed.join('、')) + '）' : '')
+        + ' ／ コマ内容の変更 ' + changedCells + '件</div>'
+        + '<div style="color:var(--text-muted);">所属・役職は現在の版から名前で引き継ぎます（新規の先生は空欄）。</div>'
+        + '</div>';
+    }
+
+    jwEl('jwImportBtn').addEventListener('click', async () => {
+      if (!jwImportTeachers) return;
+      const name = jwEl('jwImportName').value.trim();
+      if (!name) {
+        jwEl('jwImportError').textContent = '版の名前を入力してください。';
+        return;
+      }
+      if (!confirm('「' + name + '」として時間割を登録しますか？')) return;
+      jwEl('jwImportStatus').textContent = '登録しています...';
+      jwEl('jwImportError').textContent = '';
+      jwEl('jwImportSuccess').textContent = '';
+      jwEl('jwImportBtn').disabled = true;
+      try {
+        const res = await callGas(Object.assign({
+          action: 'jwImportTimetable',
+          name,
+          teachers: jwImportTeachers,
+          setActive: jwEl('jwImportSetActive').checked
+        }, jwAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '登録に失敗しました。');
+        jwEl('jwImportStatus').textContent = '';
+        jwEl('jwImportSuccess').textContent = '✅ 時間割を登録しました。画面を再読み込みします。';
+        jwImportTeachers = null;
+        jwLoaded = false;
+        setTimeout(openJwApp, 600);
+      } catch (err) {
+        jwEl('jwImportStatus').textContent = '';
+        jwEl('jwImportError').textContent = 'エラー: ' + err.message;
+        jwEl('jwImportBtn').disabled = false;
+      }
+    });
+
+    // --- 管理者: 所属・役職編集 ---
+    function jwRenderShozokuTable() {
+      const tbody = jwEl('jwShozokuTable').querySelector('tbody');
+      tbody.innerHTML = jwTeachers.map(t =>
+        '<tr><td>' + escapeHtml(t.name) + '</td>'
+        + '<td><input data-jwshozoku="' + escapeHtml(t.name) + '" value="' + escapeHtml(t.shozoku || '') + '" '
+        + 'style="width:100%; box-sizing:border-box; padding:5px; border:1px solid var(--border-light); border-radius:5px;"></td></tr>'
+      ).join('');
+    }
+    jwEl('jwShozokuSaveBtn').addEventListener('click', async () => {
+      const updates = [];
+      jwEl('jwShozokuTable').querySelectorAll('[data-jwshozoku]').forEach(input => {
+        const name = input.dataset.jwshozoku;
+        const prev = jwTeacherByName(name);
+        const value = input.value.trim();
+        if (prev && (prev.shozoku || '') !== value) updates.push({ name, shozoku: value });
+      });
+      if (updates.length === 0) {
+        jwEl('jwShozokuStatus').textContent = '変更はありません。';
+        return;
+      }
+      jwEl('jwShozokuStatus').textContent = '保存しています...';
+      jwEl('jwShozokuError').textContent = '';
+      jwEl('jwShozokuSuccess').textContent = '';
+      jwEl('jwShozokuSaveBtn').disabled = true;
+      try {
+        const res = await callGas(Object.assign({
+          action: 'jwSaveTeacherMeta', shozokuUpdates: updates, mapping: []
+        }, jwAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '保存に失敗しました。');
+        updates.forEach(u => {
+          const t = jwTeacherByName(u.name);
+          if (t) t.shozoku = u.shozoku;
+        });
+        jwEl('jwShozokuStatus').textContent = '';
+        jwEl('jwShozokuSuccess').textContent = '✅ ' + updates.length + '件保存しました。';
+        jwRenderAllTable();
+      } catch (err) {
+        jwEl('jwShozokuStatus').textContent = '';
+        jwEl('jwShozokuError').textContent = 'エラー: ' + err.message;
+      } finally {
+        jwEl('jwShozokuSaveBtn').disabled = false;
+      }
+    });
+
+    // --- 管理者: 教員対応編集 ---
+    jwEl('jwMappingSaveBtn').addEventListener('click', async () => {
+      const mapping = [];
+      const lines = jwEl('jwMappingText').value.split('\n');
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        const parts = trimmed.split(/[,、\t]/).map(s => s.trim()).filter(Boolean);
+        if (parts.length !== 2) {
+          jwEl('jwMappingError').textContent = '形式が正しくない行があります: ' + trimmed;
+          return;
+        }
+        mapping.push({ userId: parts[0], displayName: parts[1] });
+      }
+      if (mapping.length === 0) {
+        jwEl('jwMappingError').textContent = '入力がありません。';
+        return;
+      }
+      jwEl('jwMappingStatus').textContent = '保存しています...';
+      jwEl('jwMappingError').textContent = '';
+      jwEl('jwMappingSuccess').textContent = '';
+      jwEl('jwMappingSaveBtn').disabled = true;
+      try {
+        const res = await callGas(Object.assign({
+          action: 'jwSaveTeacherMeta', shozokuUpdates: [], mapping
+        }, jwAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '保存に失敗しました。');
+        jwEl('jwMappingStatus').textContent = '';
+        jwEl('jwMappingSuccess').textContent = '✅ ' + mapping.length + '件保存しました。';
+      } catch (err) {
+        jwEl('jwMappingStatus').textContent = '';
+        jwEl('jwMappingError').textContent = 'エラー: ' + err.message;
+      } finally {
+        jwEl('jwMappingSaveBtn').disabled = false;
+      }
+    });
+
+    function jwResetOnLogout() {
+      jwLoaded = false;
+      jwTeachers = [];
+      jwViewTeachers = [];
+      jwVersions = [];
+      jwSelectedSlot = null;
+      jwSelectedCandidate = null;
+      jwLastRecord = null;
+      jwRecordsCache = [];
+      jwAppView.classList.add('hidden');
+    }
   </script>
 </body>
 </html>
