@@ -1306,7 +1306,7 @@
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.0</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.1</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
@@ -1977,7 +1977,7 @@
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.0</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.1</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -6929,7 +6929,7 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN（仮名） v1.1.0
+    // 時間割変更ソフトONBIN（仮名） v1.1.1
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
     const JW_UNDER_CONSTRUCTION = true;
@@ -6988,17 +6988,20 @@
     }
     function jwFillDateOptions(sel, day) {
       const target = JW_DAYS.indexOf(day) + 1;
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() + ((target - d.getDay() + 7) % 7));
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const d = new Date(today);
+      d.setDate(d.getDate() + ((target - d.getDay() + 7) % 7) - 28);
       let html = '';
-      for (let i = 0; i < 10; i++) {
+      let defaultIndex = 4;
+      for (let i = 0; i < 14; i++) {
         const v = jwFmtDateInput(d);
+        if (d >= today && defaultIndex === 4 && i >= 4) defaultIndex = i;
         html += '<option value="' + v + '">' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + day + ')</option>';
         d.setDate(d.getDate() + 7);
       }
       sel.innerHTML = html;
-      sel.selectedIndex = 0;
+      sel.selectedIndex = defaultIndex;
     }
     function jwDateLabel(dateStr, day, period) {
       if (!dateStr) return '未定';
