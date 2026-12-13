@@ -1317,6 +1317,18 @@
           <span id="tileJwBadge" class="tile-badge">全教員利用可</span>
         </div>
 
+        <!-- タイル：時間割作成ソフトSONTAKU（工事中） -->
+        <div id="tileSontaku" class="portal-tile">
+          <div>
+            <div class="tile-icon">🧩</div>
+            <div class="tile-title">時間割作成ソフトSONTAKU</div>
+            <div class="tile-desc">
+              年度の時間割を作成するソフトです。現在開発中です。
+            </div>
+          </div>
+          <span class="tile-badge">🚧 工事中</span>
+        </div>
+
         <!-- タイル5：ユーザー一覧管理（admin・管理職のみ表示） -->
         <div id="tileUsers" class="portal-tile hidden">
           <div>
@@ -2594,7 +2606,7 @@
       return labels.join('・');
     }
 
-    const TILE_IDS = ['tileSurvey', 'tileExam', 'tileCorrection', 'tileAbc', 'tileJw', 'tileUsers'];
+    const TILE_IDS = ['tileSurvey', 'tileExam', 'tileCorrection', 'tileAbc', 'tileJw', 'tileSontaku', 'tileUsers'];
     let tileOrderEditMode = false;
     function currentTileOrder() {
       const saved = (sessionAuth.tileOrder || []).filter(id => TILE_IDS.includes(id));
@@ -2974,6 +2986,9 @@
 
     tileAbc.addEventListener('click', () => openAbcApp());
     tileJw.addEventListener('click', () => openJwApp());
+    document.getElementById('tileSontaku').addEventListener('click', () => {
+      alert('時間割作成ソフトSONTAKUは現在工事中です。公開までもうしばらくお待ちください。');
+    });
     tileUsers.addEventListener('click', () => openUsersApp());
 
     logoutBtn.addEventListener('click', () => {
