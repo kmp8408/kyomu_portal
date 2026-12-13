@@ -1253,7 +1253,10 @@
         利用する機能を選択してください。右上の教員名をクリックすると自分のパスワードを変更できます。
       </p>
 
-      <div class="portal-grid">
+      <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+        <button type="button" id="tileOrderEditBtn" class="btn-outline hidden" style="font-size:0.84rem; padding:6px 12px;">⚙️ タイルの並び順を編集</button>
+      </div>
+      <div class="portal-grid" id="portalGrid">
         <!-- タイル1：授業アンケート -->
         <div id="tileSurvey" class="portal-tile">
           <div>
@@ -2547,7 +2550,8 @@
             aliasRaw: res.aliasRaw || '',
             aliasRaw2: res.aliasRaw2 || '',
             permissions: res.permissions || {},
-            portalLinks: res.portalLinks || []
+            portalLinks: res.portalLinks || [],
+            tileOrder: res.tileOrder || []
           };
           loginStatus.textContent = '';
           setupPortalAfterLogin();
@@ -2590,6 +2594,58 @@
       return labels.join('・');
     }
 
+    const TILE_IDS = ['tileSurvey', 'tileExam', 'tileCorrection', 'tileAbc', 'tileJw', 'tileUsers'];
+    let tileOrderEditMode = false;
+    function currentTileOrder() {
+      const saved = (sessionAuth.tileOrder || []).filter(id => TILE_IDS.includes(id));
+      return saved.concat(TILE_IDS.filter(id => !saved.includes(id)));
+    }
+    function applyTileOrder() {
+      currentTileOrder().forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) el.style.order = i;
+      });
+    }
+    async function moveTile(id, dir) {
+      const order = currentTileOrder();
+      const i = order.indexOf(id);
+      const j = i + dir;
+      if (j < 0 || j >= order.length) return;
+      [order[i], order[j]] = [order[j], order[i]];
+      sessionAuth.tileOrder = order;
+      applyTileOrder();
+      try {
+        const res = await callGas({ action: 'saveTileOrder', userId: sessionAuth.userId, password: sessionAuth.password, tileOrder: order });
+        if (res.status !== 'success') alert('並び順の保存に失敗しました: ' + (res.message || ''));
+      } catch (err) {
+        alert('並び順の保存に失敗しました: ' + err.message);
+      }
+    }
+    function setTileOrderEditMode(on) {
+      tileOrderEditMode = on;
+      document.getElementById('tileOrderEditBtn').textContent = on ? '✅ 並び順の編集を終了' : '⚙️ タイルの並び順を編集';
+      TILE_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.querySelectorAll('.tile-move-btns').forEach(x => x.remove());
+        if (on) {
+          const wrap = document.createElement('div');
+          wrap.className = 'tile-move-btns';
+          wrap.style.cssText = 'display:flex; gap:6px; margin-top:10px;';
+          wrap.innerHTML = '<button type="button" class="btn-outline" data-dir="-1" style="flex:1; padding:6px;">◀ 前へ</button>'
+            + '<button type="button" class="btn-outline" data-dir="1" style="flex:1; padding:6px;">後へ ▶</button>';
+          wrap.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', ev => {
+              ev.stopPropagation();
+              moveTile(id, Number(btn.dataset.dir));
+            });
+          });
+          el.appendChild(wrap);
+        }
+      });
+    }
+    document.getElementById('tileOrderEditBtn').addEventListener('click', () => setTileOrderEditMode(!tileOrderEditMode));
+
     function setupPortalAfterLogin() {
       loginView.classList.add('hidden');
       headerUserArea.classList.remove('hidden');
@@ -2608,6 +2664,9 @@
       } else {
         roleBadge.classList.add('hidden');
       }
+
+      applyTileOrder();
+      document.getElementById('tileOrderEditBtn').classList.toggle('hidden', !p.isAdmin);
 
       // ポータルタイル表示制御
       const hasSurveyAny = p.surveyEdit || p.surveyViewAll || p.surveySelf;
