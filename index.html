@@ -1306,7 +1306,7 @@
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.1</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.2.0</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
@@ -1977,7 +1977,7 @@
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.1</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.2.0</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -2126,21 +2126,38 @@
 
       <!-- 4. 蓄積データ -->
       <div id="jwPanelRecords" class="hidden">
-        <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:12px 0;">
-          <div class="form-group" style="margin:0;">
-            <label for="jwRecDate">日付で検索</label>
-            <input type="date" id="jwRecDate">
+        <div style="display:flex; align-items:stretch; margin:12px 0; max-width:760px;">
+          <div style="flex:1; display:flex; flex-direction:column; gap:10px;">
+            <div class="jw-rec-row" data-jwrecmode="date" style="display:flex; gap:8px; align-items:center; padding:8px; border:2px solid var(--accent); border-radius:8px; cursor:pointer;">
+              <label for="jwRecDate" style="width:100px; font-size:0.9rem; margin:0;">日付で検索</label>
+              <input type="date" id="jwRecDate" style="flex:1;">
+              <button type="button" id="jwRecTodayBtn" class="btn-outline" style="padding:8px 12px;">今日</button>
+            </div>
+            <div class="jw-rec-row" data-jwrecmode="teacher" style="display:flex; gap:8px; align-items:center; padding:8px; border:2px solid var(--border-light); border-radius:8px; cursor:pointer;">
+              <label for="jwRecTeacher" style="width:100px; font-size:0.9rem; margin:0;">先生名で検索</label>
+              <input id="jwRecTeacher" list="jwTeacherNames" placeholder="例：森" style="flex:1;">
+            </div>
+            <div class="jw-rec-row" data-jwrecmode="subject" style="display:flex; gap:8px; align-items:flex-start; padding:8px; border:2px solid var(--border-light); border-radius:8px; cursor:pointer;">
+              <label for="jwRecSubject" style="width:100px; font-size:0.9rem; margin:0; padding-top:8px;">科目で検索</label>
+              <div style="flex:1; position:relative;">
+                <input id="jwRecSubject" placeholder="一文字入れると候補が出ます" autocomplete="off" style="width:100%; box-sizing:border-box;">
+                <div id="jwRecSubjectCand" style="position:absolute; left:0; right:0; top:100%; z-index:20; background:#fff; border:1px solid var(--border-light); border-radius:6px; margin-top:4px; overflow:hidden; display:none;"></div>
+              </div>
+            </div>
           </div>
-          <button type="button" id="jwRecTodayBtn" class="btn-outline" style="padding:9px 14px;">今日</button>
-          <div class="form-group" style="margin:0; min-width:180px;">
-            <label for="jwRecTeacher">先生名で検索</label>
-            <input id="jwRecTeacher" list="jwTeacherNames" placeholder="例：森">
+          <svg width="70" height="210" viewBox="0 0 70 210" style="flex:none;">
+            <path class="jw-rec-arrow" data-jwrecarrow="date" d="M2 30 C 35 30, 35 105, 62 105" fill="none" stroke="var(--accent)" stroke-width="3"/>
+            <path class="jw-rec-arrow" data-jwrecarrow="teacher" d="M2 105 L 62 105" fill="none" stroke="var(--border-light)" stroke-width="3"/>
+            <path class="jw-rec-arrow" data-jwrecarrow="subject" d="M2 180 C 35 180, 35 105, 62 105" fill="none" stroke="var(--border-light)" stroke-width="3"/>
+            <polygon points="62,98 70,105 62,112" fill="var(--accent)"/>
+          </svg>
+          <div style="display:flex; align-items:center;">
+            <button type="button" id="jwRecSearchBtn" class="btn-primary" style="padding:16px 22px; font-size:1rem;">検索</button>
           </div>
-          <label style="font-size:0.9rem; padding-bottom:9px;">
-            <input type="checkbox" id="jwRecIncludePast"> 過去ログも含む
-          </label>
-          <button type="button" id="jwRecSearchBtn" class="btn-primary" style="padding:9px 20px;">検索</button>
         </div>
+        <label style="font-size:0.9rem; display:flex; gap:6px; align-items:center; margin-bottom:10px;">
+          <input type="checkbox" id="jwRecIncludePast"> 過去ログも含む（2023年度の旧記録も検索対象にする）
+        </label>
         <div id="jwRecStatus" class="status-msg"></div>
         <div id="jwRecError" class="error-msg"></div>
         <div style="overflow-x:auto; margin-top:8px;">
@@ -6929,7 +6946,7 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN（仮名） v1.1.1
+    // 時間割変更ソフトONBIN（仮名） v1.2.0
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
     const JW_UNDER_CONSTRUCTION = true;
@@ -7503,7 +7520,46 @@
       .forEach(id => jwEl(id).addEventListener('change', () => jwEl('jwManPrintBtn').classList.add('hidden')));
 
     // --- 4. 蓄積データ ---
+    let jwRecMode = 'date';
+    function jwSetRecMode(mode) {
+      jwRecMode = mode;
+      document.querySelectorAll('.jw-rec-row').forEach(row => {
+        row.style.borderColor = row.dataset.jwrecmode === mode ? 'var(--accent)' : 'var(--border-light)';
+      });
+      document.querySelectorAll('.jw-rec-arrow').forEach(a => {
+        a.setAttribute('stroke', a.dataset.jwrecarrow === mode ? 'var(--accent)' : 'var(--border-light)');
+      });
+    }
+    document.querySelectorAll('.jw-rec-row').forEach(row => {
+      row.addEventListener('click', () => jwSetRecMode(row.dataset.jwrecmode));
+    });
+    jwEl('jwRecSubject').addEventListener('input', () => {
+      const q = jwEl('jwRecSubject').value.trim();
+      const cand = jwEl('jwRecSubjectCand');
+      if (!q) { cand.style.display = 'none'; cand.innerHTML = ''; return; }
+      const subjects = new Set(['自習監督']);
+      jwTeachers.forEach(t => Object.values(t.slots || {}).forEach(slot => {
+        if (slot.subject) slot.subject.split(',').forEach(x => subjects.add(x.trim()));
+      }));
+      const hits = [...subjects].filter(x => x.includes(q)).slice(0, 12);
+      if (hits.length === 0) { cand.style.display = 'none'; cand.innerHTML = ''; return; }
+      cand.innerHTML = hits.map(x =>
+        '<div data-jwsubj="' + escapeHtml(x) + '" style="padding:7px 10px; cursor:pointer; border-bottom:1px solid var(--border-light); font-size:0.9rem;">'
+        + escapeHtml(x) + '</div>').join('');
+      cand.style.display = 'block';
+      cand.querySelectorAll('[data-jwsubj]').forEach(d => {
+        d.addEventListener('mousedown', ev => {
+          ev.preventDefault();
+          jwEl('jwRecSubject').value = d.dataset.jwsubj;
+          cand.style.display = 'none';
+        });
+      });
+    });
+    jwEl('jwRecSubject').addEventListener('blur', () => {
+      setTimeout(() => { jwEl('jwRecSubjectCand').style.display = 'none'; }, 150);
+    });
     jwEl('jwRecTodayBtn').addEventListener('click', () => {
+      jwSetRecMode('date');
       jwEl('jwRecDate').value = jwFmtDateInput(new Date());
       jwSearchRecords();
     });
@@ -7512,12 +7568,14 @@
       jwEl('jwRecStatus').textContent = '検索しています...';
       jwEl('jwRecError').textContent = '';
       try {
-        const res = await callGas(Object.assign({
+        const params = {
           action: 'jwSearchRecords',
-          date: jwEl('jwRecDate').value,
-          teacher: jwEl('jwRecTeacher').value.trim(),
           includePast: jwEl('jwRecIncludePast').checked
-        }, jwAuth()));
+        };
+        if (jwRecMode === 'date') params.date = jwEl('jwRecDate').value;
+        if (jwRecMode === 'teacher') params.teacher = jwEl('jwRecTeacher').value.trim();
+        if (jwRecMode === 'subject') params.subject = jwEl('jwRecSubject').value.trim();
+        const res = await callGas(Object.assign(params, jwAuth()));
         if (res.status !== 'success') throw new Error(res.message || '検索に失敗しました。');
         jwRecordsCache = res.records || [];
         jwEl('jwRecStatus').textContent = jwRecordsCache.length + '件見つかりました。';
