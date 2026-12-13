@@ -1139,7 +1139,7 @@
 
 
     /* ==========================================
-       時間割変更ソフトONBIN（仮名）専用スタイル
+       時間割変更ソフトONBIN専用スタイル
        ========================================== */
     .jw-grid { border-collapse: collapse; width: 100%; table-layout: fixed; }
     .jw-grid th, .jw-grid td { border: 1px solid var(--border-light, #e5e7eb); padding: 5px 3px; text-align: center; font-size: 0.8rem; vertical-align: middle; }
@@ -1305,16 +1305,16 @@
           <span class="tile-badge">全教員利用可（ブラウザ計算）</span>
         </div>
 
-        <!-- タイル：時間割変更ソフトONBIN（仮名） -->
+        <!-- タイル：時間割変更ソフトONBIN -->
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.2.0</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.0.0</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
           </div>
-          <span id="tileJwBadge" class="tile-badge">🚧 工事中</span>
+          <span id="tileJwBadge" class="tile-badge">全教員利用可</span>
         </div>
 
         <!-- タイル5：ユーザー一覧管理（admin・管理職のみ表示） -->
@@ -1975,12 +1975,12 @@
        5. ユーザー一覧管理画面（admin / 管理職）
        ======================================================== -->
   <!-- ========================================================
-       時間割変更ソフトONBIN（仮名）画面
+       時間割変更ソフトONBIN画面
        ======================================================== -->
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN（仮名） <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.2.0</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.0.0</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -7005,10 +7005,10 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN（仮名） v1.2.0
+    // 時間割変更ソフトONBIN v2.0.0
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
-    const JW_UNDER_CONSTRUCTION = true;
+    const JW_UNDER_CONSTRUCTION = false;
     const JW_DAYS = ['月', '火', '水', '木', '金'];
     const JW_PERIODS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -7090,7 +7090,7 @@
 
     async function openJwApp() {
       if (JW_UNDER_CONSTRUCTION && !(sessionAuth.permissions && sessionAuth.permissions.isAdmin)) {
-        alert('時間割変更ソフトONBIN（仮名）は現在工事中です。公開までもうしばらくお待ちください。');
+        alert('時間割変更ソフトONBINは現在工事中です。公開までもうしばらくお待ちください。');
         return;
       }
       showScreen('jw');
