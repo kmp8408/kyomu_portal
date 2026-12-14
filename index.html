@@ -1333,7 +1333,7 @@
         <div id="tileSontaku" class="portal-tile">
           <div>
             <div class="tile-icon">🧩</div>
-            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.4.0</span></div>
+            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.5.0</span></div>
             <div class="tile-desc">
               年度の時間割を作成するソフトです（教務権限のみ）。現在開発中です。
             </div>
@@ -2321,7 +2321,7 @@
   <div id="stAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.4.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.5.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
         <span style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <button type="button" id="stShortcutBtn" class="btn-outline" style="padding:6px 12px; font-size:0.85rem;">⌨ ショートカット設定</button>
           <span style="font-size:0.8rem; color:var(--text-muted);">時間割作成補助Qを基にしています</span>
@@ -2483,6 +2483,16 @@
             <button type="button" id="stGenWaitingBtn" class="btn-outline" style="padding:8px 14px;">コマ条件から待機側を生成（配置を初期化）</button>
             <button type="button" id="stGenKomaBtn" class="btn-outline" style="padding:8px 14px;">カリキュラムからコマ条件を生成</button>
           </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 10px;">
+            <span style="font-size:0.88rem; font-weight:bold;">ファイル:</span>
+            <label class="btn-outline" style="padding:8px 14px; cursor:pointer;">⬆ アップロード（Excel／CSV）
+              <input type="file" id="stBaseUploadFile" accept=".xlsx,.xls,.xlsm,.csv" style="display:none;">
+            </label>
+            <button type="button" id="stBaseDownloadBtn" class="btn-outline" style="padding:8px 14px;">⬇ ダウンロード（Excel）</button>
+            <button type="button" id="stBaseDownloadCsvBtn" class="btn-outline" style="padding:8px 14px;">⬇ ダウンロード（CSV）</button>
+            <button type="button" id="stBaseTemplateBtn" class="btn-outline" style="padding:8px 14px;">📄 テンプレートDL（書式例入り）</button>
+          </div>
+          <p id="stBaseFileHint" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;"></p>
           <p style="font-size:0.85rem; color:var(--text-muted);">セルを直接編集できます。コマ条件の固有番号（kno）が同じ行は同時開講（同時展開・合併・TT）としてまとめて動きます。基礎データを変えたら「コマ条件から待機側を生成」で配置を作り直してください（既存の配置は消えます）。</p>
           <div style="overflow:auto; max-height:65vh; margin-top:10px;">
             <table class="std-table" id="stBaseTable"></table>
@@ -2548,6 +2558,29 @@
       </div>
     </div>
 
+    <!-- 基礎データ表アップロード確認モーダル -->
+    <div id="stBaseUploadModal" class="modal-backdrop hidden">
+      <div class="modal-card" style="max-width:640px; max-height:88vh; overflow-y:auto;">
+        <h3 style="margin-bottom:6px;">⬆ 基礎データ表のアップロード</h3>
+        <p id="stBaseUploadInfo" style="font-size:0.9rem; margin-bottom:12px;"></p>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:0.92rem;">
+          <label><input type="radio" name="stBaseUploadMode" value="append" checked>
+            現在の表の末尾に追加する <span id="stBaseUploadCountAppend" style="color:var(--text-muted);"></span></label>
+          <label><input type="radio" name="stBaseUploadMode" value="replace">
+            現在の表を置き換える <span id="stBaseUploadCountReplace" style="color:var(--text-muted);"></span></label>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-top:8px;">
+          見出し行は自動で読み飛ばします。クラス・教員・教室は同名の重複を避けます（追加の場合）。
+          固有番号が空欄の行には新しい番号を振ります。取り込みは「元に戻す」で取り消せます。
+        </p>
+        <div id="stBaseUploadPreview" style="overflow:auto; max-height:40vh; margin-top:10px;"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
+          <button type="button" id="stBaseUploadCancelBtn" class="btn-outline" style="padding:8px 14px;">キャンセル</button>
+          <button type="button" id="stBaseUploadRunBtn" class="btn-primary" style="padding:8px 18px;">取り込む</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ショートカット設定モーダル -->
     <div id="stShortcutModal" class="modal-backdrop hidden">
       <div class="modal-card" style="max-width:560px; max-height:88vh; overflow-y:auto;">
@@ -2569,6 +2602,7 @@
       </div>
     </div>
   </div>
+
   <div id="usersAppView" class="container-wide hidden">
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -9475,24 +9509,8 @@
     return ['○', '◯', '●', '1', 'true', 'yes', 'y', 'はい', '可', '非常勤', '一般', '✓', '✔'].indexOf(s) >= 0;
   }
 
-  // Excel/CSVからの貼り付けテキスト（TSV/CSV）を行配列にする。
-  // 先頭行が見出し（列名）と一致すれば読み飛ばす。空行は除く。
-  function stParsePasteRows(text, kind) {
-    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
-    var rows = [];
-    lines.forEach(function (line) {
-      if (str(line) === '') return;
-      var delim = line.indexOf('\t') >= 0 ? '\t' : ',';
-      var cells = line.split(delim).map(function (c) {
-        var s = c.trim();
-        if (s.length >= 2 && s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') {
-          s = s.slice(1, -1).replace(/""/g, '"').trim();
-        }
-        return s;
-      });
-      if (cells.every(function (c) { return c === ''; })) return;
-      rows.push(cells);
-    });
+  // 先頭行が見出し（列名）と一致すれば読み飛ばす（貼り付け・ファイル取り込み共通）
+  function stripHeaderRow(rows, kind) {
     if (rows.length && kind && ST_BASE_HEADERS[kind]) {
       var head = ST_BASE_HEADERS[kind];
       var fields = ST_BASE_FIELDS[kind];
@@ -9505,6 +9523,47 @@
       if (match >= 2 || (head.length === 1 && match === 1)) rows.shift();
     }
     return rows;
+  }
+
+  // CSVの1行をセル配列にする（引用符内のカンマ・""エスケープに対応）
+  function parseCsvLine(line) {
+    var cells = [], cur = '', inQuote = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line.charAt(i);
+      if (inQuote) {
+        if (ch === '"') {
+          if (line.charAt(i + 1) === '"') { cur += '"'; i++; }
+          else inQuote = false;
+        } else cur += ch;
+      } else if (ch === '"' && cur.trim() === '') {
+        inQuote = true;
+        cur = '';
+      } else if (ch === ',') {
+        cells.push(cur.trim());
+        cur = '';
+      } else cur += ch;
+    }
+    cells.push(cur.trim());
+    return cells;
+  }
+
+  // Excel/CSVからの貼り付けテキスト（TSV/CSV）を行配列にする。
+  // 先頭行が見出し（列名）と一致すれば読み飛ばす。空行は除く。
+  function stParsePasteRows(text, kind) {
+    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    var rows = [];
+    lines.forEach(function (line) {
+      if (str(line) === '') return;
+      var cells;
+      if (line.indexOf('\t') >= 0) {
+        cells = line.split('\t').map(function (c) { return c.trim(); });
+      } else {
+        cells = parseCsvLine(line);
+      }
+      if (cells.every(function (c) { return c === ''; })) return;
+      rows.push(cells);
+    });
+    return stripHeaderRow(rows, kind);
   }
 
   // 貼り付け行を基礎データの行オブジェクトへ変換する。
@@ -9579,6 +9638,101 @@
       });
     });
     return out;
+  }
+
+
+  /* ---------- 基礎データ表のファイル入出力（v0.5.0） ----------
+   * ダウンロード（Excel/CSV）とアップロード（.xlsx/.csv）で使う変換。
+   * 列順・見出しは貼り付け取り込み（ST_BASE_FIELDS / ST_BASE_HEADERS）と共通なので、
+   * ダウンロードしたファイルをそのままアップロードして戻せる（往復互換）。
+   * 表が空のとき（またはテンプレート指定時）は書式例1行を含める。
+   */
+  var ST_BASE_LABELS = {
+    classes: 'クラス表',
+    teachers: '教員表',
+    rooms: '教室表',
+    koma: 'コマ条件表',
+    jijo: '教員事情表',
+    curriculum: 'カリキュラム表'
+  };
+  // 書式例（1行分）。例であることが分かる値にする（取り込んだら消してもらう前提）
+  var ST_BASE_EXAMPLES = {
+    classes: ['（例）1-A', '1', '普通科'],
+    teachers: ['（例）山田太郎', '○'],
+    rooms: ['（例）理科室', '専用', '○'],
+    koma: [1, '1', '（例）1-A', '数学', 4, '（例）山田太郎', ''],
+    jijo: [501, '（例）学年会', '会議', 1, '（例）山田太郎'],
+    curriculum: ['1', '数学', 4, '必修']
+  };
+
+  // 基礎データ表 → 2次元配列（1行目=見出し）。非常勤・一般可は「○」/空欄。
+  // options.template=true、または行が空のときは書式例1行を付ける。
+  function stBaseTableAoa(kind, rows, options) {
+    var fields = ST_BASE_FIELDS[kind];
+    var headers = ST_BASE_HEADERS[kind];
+    if (!fields) return [];
+    var aoa = [headers.slice()];
+    var list = rows || [];
+    if ((options && options.template) || !list.length) {
+      aoa.push(ST_BASE_EXAMPLES[kind].slice());
+      return aoa;
+    }
+    list.forEach(function (r) {
+      aoa.push(fields.map(function (f) {
+        var v = r ? r[f] : '';
+        if (f === 'partTime' || f === 'general') return v ? '○' : '';
+        if (v === null || v === undefined) return '';
+        return v;
+      }));
+    });
+    return aoa;
+  }
+
+  // 2次元配列 → CSVテキスト（Excelで文字化けしないようBOM付き・CRLF）
+  function stAoaToCsv(aoa) {
+    var lines = (aoa || []).map(function (row) {
+      return (row || []).map(function (c) {
+        var s = (c === null || c === undefined) ? '' : String(c);
+        if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }).join(',');
+    });
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
+  // アップロードしたシートの2次元配列 → 基礎データ行。
+  // 貼り付け取り込みと同じ見出し読み飛ばし・検証・同名重複回避を使う。
+  // existingNames: 既存の名前一覧（追加取り込み時の重複回避。置き換え時は空配列）
+  // 戻り値 { rows: [...], skipped: 件数 }
+  function stBaseRowsFromAoa(kind, aoa, existingNames) {
+    var rows = [];
+    (aoa || []).forEach(function (cells) {
+      if (!cells) return;
+      var norm = cells.map(function (c) {
+        if (c === null || c === undefined) return '';
+        if (c === true) return '○';
+        if (c === false) return '';
+        return String(c).trim();
+      });
+      if (norm.every(function (c) { return c === ''; })) return;
+      rows.push(norm);
+    });
+    stripHeaderRow(rows, kind);
+    return stPasteToBaseRows(kind, rows, existingNames);
+  }
+
+  // 固有番号が空欄の行に新しい番号を振る（空欄同士が同時開講に束ならないように）。
+  // 既存の両表（コマ条件・教員事情）と取り込む行自身の最大値より大きい番号から振る。
+  function stAssignMissingKno(base, rows) {
+    var maxKno = 0;
+    ((base && base.koma) || []).concat((base && base.jijo) || [], rows || []).forEach(function (r) {
+      var n = parseNum(r && r.kno, 0);
+      if (n > maxKno) maxKno = n;
+    });
+    (rows || []).forEach(function (r) {
+      if (r.kno === '' || r.kno === null || r.kno === undefined) r.kno = ++maxKno;
+    });
+    return rows;
   }
 
 
@@ -9963,10 +10117,16 @@
     stParsePasteRows: stParsePasteRows,
     stPasteToBaseRows: stPasteToBaseRows,
     stKomaFromCurriculum: stKomaFromCurriculum,
+    stBaseTableAoa: stBaseTableAoa,
+    stAoaToCsv: stAoaToCsv,
+    stBaseRowsFromAoa: stBaseRowsFromAoa,
+    stAssignMissingKno: stAssignMissingKno,
     stAutoFill: stAutoFill,
     stAutoFillTargets: stAutoFillTargets,
     ST_BASE_FIELDS: ST_BASE_FIELDS,
     ST_BASE_HEADERS: ST_BASE_HEADERS,
+    ST_BASE_LABELS: ST_BASE_LABELS,
+    ST_BASE_EXAMPLES: ST_BASE_EXAMPLES,
     slotLabel: slotLabel
   };
 
@@ -9975,7 +10135,7 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
     // ==========================================
-    // 時間割作成ソフトSONTAKU v0.4.0（時間割作成補助Qを基にしています）
+    // 時間割作成ソフトSONTAKU v0.5.0（時間割作成補助Qを基にしています）
     // ==========================================
     const stAppView = document.getElementById('stAppView');
     const ST_DAYS = ['月', '火', '水', '木', '金'];
@@ -10628,6 +10788,9 @@
       stEl('stPasteHint').textContent = '列の順序: ' + cols.map(c => c[1]).join(' ／ ')
         + '。Excelで範囲をコピーして貼り付けると、この表の末尾に追加されます（見出し行は自動で読み飛ばし、'
         + 'クラス・教員・教室は同名の重複を避けます）。非常勤・一般可の列は「○」でONになります。';
+      stEl('stBaseFileHint').textContent = 'ファイルのアップロード／ダウンロードは、現在選択中の「'
+        + STCore.ST_BASE_LABELS[kind] + '」が対象です。ダウンロードしたファイルは、そのままアップロードして戻せます。'
+        + (rows.length ? '' : 'この表は空なので、ダウンロードには書式例1行が入ります。');
       let html = '<thead><tr>' + cols.map(c => '<th>' + c[1] + '</th>').join('') + '<th>複製</th><th>削除</th></tr></thead><tbody>';
       rows.forEach((r, i) => {
         html += '<tr>' + cols.map(([field]) => {
@@ -10719,11 +10882,7 @@
       }
       if (kind === 'koma' || kind === 'jijo') {
         // 固有番号が空欄の行には新しい番号を振る（空欄同士が同時開講に束ならないように）
-        let maxKno = 0;
-        (stProject.base.koma || []).concat(stProject.base.jijo || []).forEach(r => {
-          const n = Number(r.kno); if (isFinite(n) && n > maxKno) maxKno = n;
-        });
-        result.rows.forEach(r => { if (r.kno === '' || r.kno == null) r.kno = ++maxKno; });
+        STCore.stAssignMissingKno(stProject.base, result.rows);
       }
       stPushUndo();
       stProject.base[kind] = (stProject.base[kind] || []).concat(result.rows);
@@ -10752,6 +10911,166 @@
       stSetupViewTargets();
       stRenderAll();
       stMsg('', '', 'コマ条件を' + rows.length + '行生成しました。教員欄を割り当ててください。');
+    });
+
+    // --- 基礎データ表のファイル入出力（v0.5.0） ---
+    function stBaseYmd() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+    }
+    function stBaseDownloadExcel(kind, template) {
+      if (typeof XLSX === 'undefined') { alert('Excelライブラリが利用できません。'); return; }
+      const label = STCore.ST_BASE_LABELS[kind];
+      const rows = stProject.base[kind] || [];
+      const aoa = STCore.stBaseTableAoa(kind, rows, { template: template });
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = STCore.ST_BASE_HEADERS[kind].map(h => ({ wch: Math.max(12, h.length * 2 + 4) }));
+      XLSX.utils.book_append_sheet(wb, ws, label);
+      const filename = template
+        ? 'SONTAKU_' + label + '_テンプレート.xlsx'
+        : 'SONTAKU_' + label + '_' + stBaseYmd() + '.xlsx';
+      XLSX.writeFile(wb, filename);
+      stMsg('', '', filename + ' をダウンロードしました'
+        + (!template && !rows.length ? '（表が空のため書式例1行入りです）' : '') + '。');
+    }
+    stEl('stBaseDownloadBtn').addEventListener('click', () => {
+      stBaseDownloadExcel(stEl('stBaseKind').value, false);
+    });
+    stEl('stBaseTemplateBtn').addEventListener('click', () => {
+      stBaseDownloadExcel(stEl('stBaseKind').value, true);
+    });
+    stEl('stBaseDownloadCsvBtn').addEventListener('click', () => {
+      const kind = stEl('stBaseKind').value;
+      const label = STCore.ST_BASE_LABELS[kind];
+      const rows = stProject.base[kind] || [];
+      const csv = STCore.stAoaToCsv(STCore.stBaseTableAoa(kind, rows));
+      const filename = 'SONTAKU_' + label + '_' + stBaseYmd() + '.csv';
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      stMsg('', '', filename + ' をダウンロードしました'
+        + (!rows.length ? '（表が空のため書式例1行入りです）' : '') + '。');
+    });
+
+    // アップロード: ファイル解析 → プレビュー確認（追加／置き換え）→ 取り込み
+    let stBaseUploadPending = null; // { kind, aoa, fileName }
+    function stBaseUploadResult(mode) {
+      const kind = stBaseUploadPending.kind;
+      const existing = mode === 'replace'
+        ? []
+        : (stProject.base[kind] || []).map(r => r.name).filter(Boolean);
+      return STCore.stBaseRowsFromAoa(kind, stBaseUploadPending.aoa, existing);
+    }
+    function stRenderBaseUploadPreview() {
+      const kind = stBaseUploadPending.kind;
+      const label = STCore.ST_BASE_LABELS[kind];
+      const current = (stProject.base[kind] || []).length;
+      const add = stBaseUploadResult('append');
+      const rep = stBaseUploadResult('replace');
+      stEl('stBaseUploadInfo').textContent = 'ファイル「' + stBaseUploadPending.fileName + '」を「'
+        + label + '」に取り込みます（現在の表は ' + current + ' 行）。';
+      stEl('stBaseUploadCountAppend').textContent = '（' + add.rows.length + ' 行追加'
+        + (add.skipped ? '、重複・空行 ' + add.skipped + ' 行は飛ばします' : '') + '）';
+      stEl('stBaseUploadCountReplace').textContent = '（現在の ' + current + ' 行を消して '
+        + rep.rows.length + ' 行にします'
+        + (rep.skipped ? '、重複・空行 ' + rep.skipped + ' 行は飛ばします' : '') + '）';
+      const mode = document.querySelector('input[name="stBaseUploadMode"]:checked').value;
+      const result = mode === 'replace' ? rep : add;
+      const cols = ST_BASE_COLS[kind];
+      let html = '<table class="std-table" style="width:100%;"><thead><tr>'
+        + cols.map(c => '<th>' + c[1] + '</th>').join('') + '</tr></thead><tbody>';
+      result.rows.slice(0, 10).forEach(r => {
+        html += '<tr>' + cols.map(([f]) => '<td>' + escapeHtml(
+          (f === 'partTime' || f === 'general') ? (r[f] ? '○' : '') : (r[f] == null ? '' : r[f])
+        ) + '</td>').join('') + '</tr>';
+      });
+      html += '</tbody></table>';
+      if (result.rows.length > 10) {
+        html += '<p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">'
+          + '先頭10行を表示しています（全 ' + result.rows.length + ' 行）。</p>';
+      }
+      if (!result.rows.length) {
+        html += '<p style="font-size:0.88rem; color:#c0392b; margin-top:4px;">'
+          + '取り込める行がありません（列の順序・見出しを確認してください）。</p>';
+      }
+      stEl('stBaseUploadPreview').innerHTML = html;
+      stEl('stBaseUploadRunBtn').disabled = !result.rows.length;
+    }
+    document.querySelectorAll('input[name="stBaseUploadMode"]').forEach(radio => {
+      radio.addEventListener('change', stRenderBaseUploadPreview);
+    });
+    stEl('stBaseUploadCancelBtn').addEventListener('click', () => {
+      stEl('stBaseUploadModal').classList.add('hidden');
+      stBaseUploadPending = null;
+    });
+    stEl('stBaseUploadRunBtn').addEventListener('click', () => {
+      if (!stBaseUploadPending) return;
+      const kind = stBaseUploadPending.kind;
+      const label = STCore.ST_BASE_LABELS[kind];
+      const mode = document.querySelector('input[name="stBaseUploadMode"]:checked').value;
+      const result = stBaseUploadResult(mode);
+      if (!result.rows.length) { alert('取り込める行がありませんでした。'); return; }
+      if (kind === 'koma' || kind === 'jijo') {
+        // 置き換え時は消える表の固有番号を数えない（もう一方の表と取り込む行だけ見る）
+        const baseForKno = mode === 'replace'
+          ? Object.assign({}, stProject.base, { [kind]: [] })
+          : stProject.base;
+        STCore.stAssignMissingKno(baseForKno, result.rows);
+      }
+      stPushUndo();
+      stProject.base[kind] = mode === 'replace'
+        ? result.rows
+        : (stProject.base[kind] || []).concat(result.rows);
+      stEl('stBaseUploadModal').classList.add('hidden');
+      stBaseUploadPending = null;
+      stMarkDirty();
+      stRenderBaseTable();
+      stSetupViewTargets();
+      stRenderAll();
+      stMsg('', '', '「' + label + '」に ' + result.rows.length + ' 行を'
+        + (mode === 'replace' ? '置き換えました' : '追加しました')
+        + (result.skipped ? '（重複・空行 ' + result.skipped + ' 行は飛ばしました）' : '')
+        + '。配置は「コマ条件から待機側を生成」で作り直してください。');
+    });
+    stEl('stBaseUploadFile').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (typeof XLSX === 'undefined') { alert('Excel読み込みライブラリが利用できません。'); return; }
+      const kind = stEl('stBaseKind').value;
+      try {
+        const data = await file.arrayBuffer();
+        let wb;
+        if (/\.csv$/i.test(file.name)) {
+          // CSVはUTF-8／Shift_JIS（Excel保存）のどちらでも読めるようにする
+          let text;
+          try {
+            text = new TextDecoder('utf-8', { fatal: true }).decode(data);
+          } catch (err) {
+            text = new TextDecoder('shift_jis').decode(data);
+          }
+          wb = XLSX.read(text.replace(/^\uFEFF/, ''), { type: 'string' });
+        } else {
+          wb = XLSX.read(data, { type: 'array' });
+        }
+        // ダウンロードしたファイル（シート名=表名）ならそのシート、無ければ先頭シート
+        const label = STCore.ST_BASE_LABELS[kind];
+        const sheetName = wb.SheetNames.includes(label) ? label : wb.SheetNames[0];
+        const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+        stBaseUploadPending = { kind: kind, aoa: aoa, fileName: file.name };
+        document.querySelector('input[name="stBaseUploadMode"][value="append"]').checked = true;
+        stRenderBaseUploadPreview();
+        stEl('stBaseUploadModal').classList.remove('hidden');
+      } catch (err) {
+        alert('ファイルの読み込みに失敗しました: ' + err.message);
+      }
     });
 
     // --- 出力 ---
