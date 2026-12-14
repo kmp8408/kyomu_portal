@@ -1333,7 +1333,7 @@
         <div id="tileSontaku" class="portal-tile">
           <div>
             <div class="tile-icon">🧩</div>
-            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.2.0</span></div>
+            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.2.1</span></div>
             <div class="tile-desc">
               年度の時間割を作成するソフトです（教務権限のみ）。現在開発中です。
             </div>
@@ -2321,7 +2321,7 @@
   <div id="stAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.2.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.2.1</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
         <span style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <button type="button" id="stShortcutBtn" class="btn-outline" style="padding:6px 12px; font-size:0.85rem;">⌨ ショートカット設定</button>
           <span style="font-size:0.8rem; color:var(--text-muted);">時間割作成補助Qを基にしています</span>
@@ -9344,7 +9344,7 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
     // ==========================================
-    // 時間割作成ソフトSONTAKU v0.2.0（時間割作成補助Qを基にしています）
+    // 時間割作成ソフトSONTAKU v0.2.1（時間割作成補助Qを基にしています）
     // ==========================================
     const stAppView = document.getElementById('stAppView');
     const ST_DAYS = ['月', '火', '水', '木', '金'];
@@ -9693,6 +9693,10 @@
       stSelected = { groupKey, unitIdx };
       stEl('stMoveReason').textContent = '';
       stRenderGrid();
+      stRenderWaiting();
+      const chip = stEl('stWaitingList').querySelector(
+        '[data-st-wait="' + groupKey + '"][data-st-unit="' + unitIdx + '"]');
+      if (chip) chip.scrollIntoView({ block: 'nearest' });
     }
     stEl('stDeselectBtn').addEventListener('click', stDoDeselect);
     stEl('stToWaitingBtn').addEventListener('click', stDoToWaiting);
@@ -9713,12 +9717,31 @@
           stEl('stMoveReason').textContent = stSlotLabel(slot) + ' には置けません: ' + (chk.reasons || []).join('／');
           return;
         }
+        const wasWaiting = !cur;
+        const waitIdxBefore = wasWaiting
+          ? stWaitingChips().findIndex(c => c.groupKey === stSelected.groupKey && c.unitIdx === stSelected.unitIdx)
+          : -1;
         stPushUndo();
         const prevRooms = cur ? (cur.rooms || []) : [];
         stProject.placements[stSelected.groupKey][stSelected.unitIdx] = { slot, rooms: prevRooms };
         stMarkDirty();
         stEl('stMoveReason').textContent = chk.warning ? '注意: ' + (chk.reasons || []).join('／') : '';
+        if (wasWaiting) {
+          // 連続配置のため、次の待機コマを自動で選択する（無ければ選択解除）
+          const rest = stWaitingChips();
+          if (rest.length) {
+            const nxt = rest[Math.min(Math.max(waitIdxBefore, 0), rest.length - 1)];
+            stSelected = { groupKey: nxt.groupKey, unitIdx: nxt.unitIdx };
+          } else {
+            stSelected = null;
+          }
+        }
         stRenderAll();
+        if (wasWaiting && stSelected) {
+          const chip = stEl('stWaitingList').querySelector(
+            '[data-st-wait="' + stSelected.groupKey + '"][data-st-unit="' + stSelected.unitIdx + '"]');
+          if (chip) chip.scrollIntoView({ block: 'nearest' });
+        }
         return;
       }
       // コマ選択
@@ -9742,15 +9765,18 @@
       stMarkDirty();
       stRenderAll();
     }
-    function stRenderWaiting() {
-      const groups = STCore.stGroups(stProject);
+    function stWaitingChips() {
       const chips = [];
-      groups.forEach(g => {
+      STCore.stGroups(stProject).forEach(g => {
         const arr = stProject.placements[g.key] || [];
         arr.forEach((pl, unitIdx) => {
-          if (!pl) chips.push({ g, unitIdx });
+          if (!pl) chips.push({ g, groupKey: g.key, unitIdx });
         });
       });
+      return chips;
+    }
+    function stRenderWaiting() {
+      const chips = stWaitingChips();
       stEl('stWaitingCount').textContent = '（' + chips.length + 'コマ）';
       const box = stEl('stWaitingList');
       if (!chips.length) {
@@ -9876,13 +9902,14 @@
     });
 
     // ==========================================
-    // ショートカットキー（v0.2.0）
+    // ショートカットキー（v0.2.1）
     // ==========================================
     // === STKeys pure start（単体テスト対象。DOMに触らない） ===
     const ST_SHORTCUT_ACTIONS = [
       { id: 'deselect',     label: '選択解除',                       def: { code: 'Escape' } },
       { id: 'toWaiting',    label: '待機側へ退避',                   def: { code: 'KeyT' } },
-      { id: 'waitingFirst', label: '待機側の先頭を選択',             def: { code: 'KeyW' } },
+      { id: 'waitingFirst', label: '待機側の次のコマを選択',         def: { code: 'KeyW' } },
+      { id: 'waitingPrev',  label: '待機側の前のコマを選択',         def: { code: 'KeyW', shift: true } },
       { id: 'blocker',      label: '事情コマ（∴）作成/削除',        def: { code: 'KeyB' } },
       { id: 'viewClass',    label: '表示: クラス別',                 def: { code: 'Digit1' } },
       { id: 'viewTeacher',  label: '表示: 教員別',                   def: { code: 'Digit2' } },
@@ -9979,6 +10006,17 @@
       if (n.ctrl && ['KeyW', 'KeyT', 'KeyN', 'KeyQ', 'Tab', 'PageUp', 'PageDown'].includes(n.code)) return true;
       return false;
     }
+    // 待機側リスト chips（[{groupKey, unitIdx}]）で、選択中 selected の次（dir=1）/
+    // 前（dir=-1）の位置を返す。末尾の次は先頭、先頭の前は末尾へ循環。
+    // 選択中が待機側に無い場合は先頭（dir=1）/末尾（dir=-1）。空なら -1。
+    function stWaitingCycleIndex(chips, selected, dir) {
+      if (!chips || !chips.length) return -1;
+      const cur = selected
+        ? chips.findIndex(c => c.groupKey === selected.groupKey && c.unitIdx === selected.unitIdx)
+        : -1;
+      if (cur < 0) return dir < 0 ? chips.length - 1 : 0;
+      return (cur + (dir < 0 ? -1 : 1) + chips.length) % chips.length;
+    }
     // === STKeys pure end ===
 
     let stBindings = stDefaultBindings();
@@ -10008,8 +10046,10 @@
       stEl('stRedoBtn').textContent = '↪ やり直す' + stKeySuffix('redo');
       stEl('stToWaitingBtn').textContent = '待機側へ退避' + stKeySuffix('toWaiting');
       stEl('stDeselectBtn').textContent = '選択解除' + stKeySuffix('deselect');
-      stEl('stWaitingKeyHint').textContent = stBindings.waitingFirst
-        ? '（' + stBindingLabel(stBindings.waitingFirst) + 'キーで先頭を選択）' : '';
+      const waitHints = [];
+      if (stBindings.waitingFirst) waitHints.push(stBindingLabel(stBindings.waitingFirst) + 'キーで次のコマを選択');
+      if (stBindings.waitingPrev) waitHints.push(stBindingLabel(stBindings.waitingPrev) + 'で前へ');
+      stEl('stWaitingKeyHint').textContent = waitHints.length ? '（' + waitHints.join('／') + '）' : '';
       const viewLabels = {
         class: ['クラス別', 'viewClass'], teacher: ['教員別', 'viewTeacher'],
         room: ['教室別', 'viewRoom'],
@@ -10112,14 +10152,14 @@
       stMarkDirty();
       stRenderAll();
     }
-    function stDoWaitingFirst() {
-      for (const g of STCore.stGroups(stProject)) {
-        const arr = stProject.placements[g.key] || [];
-        for (let unitIdx = 0; unitIdx < arr.length; unitIdx++) {
-          if (!arr[unitIdx]) { stSelect(g.key, unitIdx); return; }
-        }
+    function stDoWaitingCycle(dir) {
+      const chips = stWaitingChips();
+      if (!chips.length) {
+        stMsg('', '', '待機側に未配置コマはありません。');
+        return;
       }
-      stMsg('', '', '待機側に未配置コマはありません。');
+      const c = chips[stWaitingCycleIndex(chips, stSelected, dir)];
+      stSelect(c.groupKey, c.unitIdx);
     }
     function stDoBlockerToggle() {
       if (!stLastCell || !stLastCell.teacherName) {
@@ -10173,7 +10213,8 @@
         case 'viewRoom': stDoViewSwitch('room'); break;
         case 'viewAll': stDoViewSwitch('all'); break;
         case 'toWaiting': if (placeVisible) stDoToWaiting(); break;
-        case 'waitingFirst': if (placeVisible) stDoWaitingFirst(); break;
+        case 'waitingFirst': if (placeVisible) stDoWaitingCycle(1); break;
+        case 'waitingPrev': if (placeVisible) stDoWaitingCycle(-1); break;
         case 'blocker': if (placeVisible) stDoBlockerToggle(); break;
       }
     }
