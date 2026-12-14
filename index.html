@@ -1333,7 +1333,7 @@
         <div id="tileSontaku" class="portal-tile">
           <div>
             <div class="tile-icon">🧩</div>
-            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.3.0</span></div>
+            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.4.0</span></div>
             <div class="tile-desc">
               年度の時間割を作成するソフトです（教務権限のみ）。現在開発中です。
             </div>
@@ -2321,7 +2321,7 @@
   <div id="stAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.3.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.4.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
         <span style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <button type="button" id="stShortcutBtn" class="btn-outline" style="padding:6px 12px; font-size:0.85rem;">⌨ ショートカット設定</button>
           <span style="font-size:0.8rem; color:var(--text-muted);">時間割作成補助Qを基にしています</span>
@@ -2392,6 +2392,7 @@
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 4px;">
             <button type="button" id="stSplitBtn" class="btn-outline" style="padding:7px 14px;">⧉ 上下2画面</button>
             <button type="button" id="stWaitingPosBtn" class="btn-outline" style="padding:7px 14px;">待機側: 下</button>
+            <button type="button" id="stAutoFillBtn" class="btn-primary" style="padding:7px 14px;">🤖 自動で埋める</button>
             <span style="font-size:0.85rem; color:var(--text-muted);">コマをクリックすると置ける場所が色で表示されます。緑の場所をクリックで移動します。</span>
           </div>
           <div id="stSelectedBar" class="hidden" style="border:1px solid var(--accent); border-radius:8px; padding:10px 14px; margin:8px 0 10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -2510,6 +2511,43 @@
       </div>
     </div>
 
+    <!-- 自動で埋める（半自動配置）モーダル -->
+    <div id="stAutoFillModal" class="modal-backdrop hidden">
+      <div class="modal-card" style="max-width:560px; max-height:88vh; overflow-y:auto;">
+        <h3 style="margin-bottom:6px;">🤖 自動で埋める（半自動配置）</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">
+          待機側のコマを自動で配置します。配置済みのコマと事情コマ（∴）は固定で、動きません。
+          非常勤の先生やH3・H2など条件の厳しいコマを手で埋めてから、残りを埋める使い方を想定しています。
+          結果は「元に戻す」1回でまとめて取り消せます。
+        </p>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:0.92rem;">
+          <label><input type="radio" name="stAutoTarget" value="fullTime" checked>
+            常勤の先生のコマのみ <span id="stAutoCountFullTime" style="color:var(--text-muted);"></span></label>
+          <label><input type="radio" name="stAutoTarget" value="all">
+            待機側の全コマ <span id="stAutoCountAll" style="color:var(--text-muted);"></span></label>
+          <label><input type="radio" name="stAutoTarget" value="selected" id="stAutoTargetSelected">
+            選択中グループのみ <span id="stAutoCountSelected" style="color:var(--text-muted);"></span></label>
+        </div>
+        <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:14px;">
+          <label style="font-size:0.9rem;">試行回数
+            <input type="number" id="stAutoTries" value="30" min="1" max="500" style="width:80px;">
+          </label>
+          <label style="font-size:0.9rem;">時間上限（秒）
+            <input type="number" id="stAutoSeconds" value="3" min="1" max="60" style="width:80px;">
+          </label>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-top:8px;">
+          教員・クラス・教室の重複、一般教室の上限、事情コマ（∴）は避けて配置します。
+          同じ日に同じ科目が2回入る配置は、できるだけ避けます。入らなかったコマは待機側に残ります。
+        </p>
+        <div id="stAutoResult" style="font-size:0.9rem; margin-top:10px;"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
+          <button type="button" id="stAutoCloseBtn" class="btn-outline" style="padding:8px 14px;">閉じる</button>
+          <button type="button" id="stAutoRunBtn" class="btn-primary" style="padding:8px 18px;">🤖 実行</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ショートカット設定モーダル -->
     <div id="stShortcutModal" class="modal-backdrop hidden">
       <div class="modal-card" style="max-width:560px; max-height:88vh; overflow-y:auto;">
@@ -2531,7 +2569,6 @@
       </div>
     </div>
   </div>
-
   <div id="usersAppView" class="container-wide hidden">
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -9544,6 +9581,376 @@
     return out;
   }
 
+
+  /* ---------- 半自動配置（v0.4.0） ----------
+   * 待機側コマを自動で埋める。配置済みコマ・事情コマは固定し、絶対に動かさない。
+   * 方式はQ方式: 貪欲配置＋交換連鎖（はずし/コマ交換）＋ランダム再試行。
+   * 交換で動かせるのは「今回の自動配置で置いたコマ」だけ。
+   * hard制約: 教員・クラス・教室の重複禁止、一般教室プール上限、事情コマ回避、
+   *            同じグループの別単位と同時刻禁止。
+   * soft制約: 同日同科目（同じクラスで同じ科目が1日に2回）をできれば避ける。
+   * options: {
+   *   target: 'fullTime'（既定・常勤の先生のコマのみ）| 'all'（待機側全コマ）
+   *           | 'selected'（選択中グループのみ）,
+   *   selectedKey: target='selected' のときのグループkey,
+   *   tries: 再試行回数（既定30）, timeLimitMs: 時間上限（既定3000）,
+   *   seed: 乱数シード（テスト用。省略時はランダム）
+   * }
+   * 戻り値: { placements（新しい配置。元projectは変更しない）,
+   *           targetCount, placedCount, remaining: [{groupKey, unitIdx, label, reason}],
+   *           attempts, elapsedMs }
+   */
+  function stAutoFillTargets(project, options) {
+    options = options || {};
+    var target = options.target || 'fullTime';
+    var partTime = {};
+    (project.base.teachers || []).forEach(function (t) {
+      if (t.partTime) partTime[t.name] = 1;
+    });
+    var groups = buildGroups(project);
+    var units = [];
+    groups.forEach(function (g) {
+      if (target === 'selected' && g.key !== options.selectedKey) return;
+      if (target === 'fullTime' &&
+          g.teachers.some(function (t) { return partTime[t]; })) return;
+      var arr = (project.placements && project.placements[g.key]) || [];
+      for (var i = 0; i < g.units; i++) {
+        if (!arr[i]) units.push({ group: g, groupKey: g.key, unitIdx: i });
+      }
+    });
+    return units;
+  }
+
+  function stAutoFill(project, options) {
+    options = options || {};
+    var startedAt = Date.now();
+    var timeLimitMs = Math.max(50, parseNum(options.timeLimitMs, 3000));
+    var maxTries = Math.max(1, Math.floor(parseNum(options.tries, 30)));
+    // 乱数（seed指定時は決定的）
+    var rngState = (options.seed === undefined || options.seed === null)
+      ? (Math.random() * 0xffffffff) >>> 0 : (Number(options.seed) >>> 0) || 1;
+    function rng() {
+      rngState = (rngState + 0x6d2b79f5) >>> 0;
+      var t = rngState;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    var groups = buildGroups(project);
+    var byKey = {};
+    groups.forEach(function (g) { byKey[g.key] = g; });
+    var general = generalRoomSet(project);
+    var targetUnits = stAutoFillTargets(project, options);
+    var targetSet = {};
+    targetUnits.forEach(function (u) { targetSet[u.groupKey + '|' + u.unitIdx] = 1; });
+
+    // 固定配置（配置済み全コマ）と事情コマの占有
+    var blockerSet = {};
+    (project.blockers || []).forEach(function (b) {
+      blockerSet[b.teacher + '|' + b.slot] = 1;
+    });
+    function newOccupancy() {
+      return { teacher: {}, klass: {}, room: {}, group: {}, pool: [] };
+    }
+    function occAdd(occ, ref) {
+      var slot = ref.slot;
+      ref.group.teachers.forEach(function (t) {
+        (occ.teacher[t + '|' + slot] = occ.teacher[t + '|' + slot] || []).push(ref);
+      });
+      if (ref.group.kind === 'koma') {
+        ref.group.classes.forEach(function (cn) {
+          (occ.klass[cn + '|' + slot] = occ.klass[cn + '|' + slot] || []).push(ref);
+        });
+      }
+      uniq(ref.rooms || []).forEach(function (rm) {
+        if (rm === '一般' || /^一般\(\d+\)$/.test(rm)) return;
+        (occ.room[rm + '|' + slot] = occ.room[rm + '|' + slot] || []).push(ref);
+      });
+      (occ.group[ref.groupKey + '|' + slot] = occ.group[ref.groupKey + '|' + slot] || []).push(ref);
+      occ.pool[slot] = (occ.pool[slot] || 0) + ref.generalUse;
+    }
+    function occRemove(occ, ref) {
+      var slot = ref.slot;
+      function pull(map, key) {
+        var list = map[key];
+        if (!list) return;
+        var i = list.indexOf(ref);
+        if (i >= 0) list.splice(i, 1);
+      }
+      ref.group.teachers.forEach(function (t) { pull(occ.teacher, t + '|' + slot); });
+      if (ref.group.kind === 'koma') {
+        ref.group.classes.forEach(function (cn) { pull(occ.klass, cn + '|' + slot); });
+      }
+      uniq(ref.rooms || []).forEach(function (rm) {
+        if (rm === '一般' || /^一般\(\d+\)$/.test(rm)) return;
+        pull(occ.room, rm + '|' + slot);
+      });
+      pull(occ.group, ref.groupKey + '|' + slot);
+      occ.pool[slot] = (occ.pool[slot] || 0) - ref.generalUse;
+    }
+    var fixedOcc = newOccupancy();
+    eachPlacement(project, groups, function (g, ui, p) {
+      var rooms = (p.rooms && p.rooms.length) ? p.rooms.slice() : g.rooms.slice();
+      occAdd(fixedOcc, {
+        group: g, groupKey: g.key, unitIdx: ui, slot: p.slot, rooms: rooms,
+        generalUse: countGeneralUse(rooms, general.set), fixed: true
+      });
+    });
+
+    // 対象単位のref（roomsは確保教室=group.rooms）
+    targetUnits.forEach(function (u) {
+      u.rooms = u.group.rooms.slice();
+      u.generalUse = countGeneralUse(u.rooms, general.set);
+      u.fixed = false;
+      u.slot = -1;
+    });
+
+    // slotへ置くときの衝突を調べる。戻り値:
+    //   null = 固定コマ/事情コマと衝突（置けない）
+    //   []   = そのまま置ける
+    //   [ref...] = 自動配置済みコマを外せば置ける（交換連鎖の候補）
+    function conflictsAt(occ, unit, slot) {
+      var g = unit.group;
+      for (var ti = 0; ti < g.teachers.length; ti++) {
+        if (blockerSet[g.teachers[ti] + '|' + slot]) return null;
+      }
+      var eject = [], seen = {};
+      function collect(list) {
+        if (!list) return true;
+        for (var i = 0; i < list.length; i++) {
+          var ref = list[i];
+          if (ref === unit) continue;
+          if (ref.fixed) return false;
+          var k = ref.groupKey + '|' + ref.unitIdx;
+          if (!seen[k]) { seen[k] = 1; eject.push(ref); }
+        }
+        return true;
+      }
+      if (!collect(occ.group[unit.groupKey + '|' + slot])) return null;
+      for (var a = 0; a < g.teachers.length; a++) {
+        if (!collect(occ.teacher[g.teachers[a] + '|' + slot])) return null;
+      }
+      if (g.kind === 'koma') {
+        for (var b = 0; b < g.classes.length; b++) {
+          if (!collect(occ.klass[g.classes[b] + '|' + slot])) return null;
+        }
+      }
+      var rooms = uniq(unit.rooms || []);
+      for (var c = 0; c < rooms.length; c++) {
+        if (rooms[c] === '一般' || /^一般\(\d+\)$/.test(rooms[c])) continue;
+        if (!collect(occ.room[rooms[c] + '|' + slot])) return null;
+      }
+      // 一般教室プール: 上限を超える分は一般教室を使う自動配置コマを外す
+      var poolAfter = (occ.pool[slot] || 0) + unit.generalUse;
+      // 外す予定のコマが使う一般教室分は差し引く
+      eject.forEach(function (ref) { poolAfter -= ref.generalUse; });
+      if (poolAfter > general.count) {
+        var cands = [];
+        Object.keys(occ.group).forEach(function (k) {
+          if (Number(k.split('|').pop()) !== slot) return;
+          (occ.group[k] || []).forEach(function (ref) {
+            if (ref !== unit && ref.generalUse > 0 &&
+                !seen[ref.groupKey + '|' + ref.unitIdx]) cands.push(ref);
+          });
+        });
+        cands.sort(function (x, y) { return y.generalUse - x.generalUse; });
+        for (var d = 0; d < cands.length && poolAfter > general.count; d++) {
+          if (cands[d].fixed) continue;
+          seen[cands[d].groupKey + '|' + cands[d].unitIdx] = 1;
+          eject.push(cands[d]);
+          poolAfter -= cands[d].generalUse;
+        }
+        if (poolAfter > general.count) return null;
+      }
+      return eject;
+    }
+
+    // soft評価: 小さいほど良い。同日同科目を強く避け、教員のその日の持ちコマ数も見る
+    function softScore(occ, unit, slot) {
+      var g = unit.group;
+      var day = Math.floor(slot / 7);
+      var score = 0;
+      // 同日同科目: 同じクラスのその日のコマに同じ科目があるか
+      if (g.kind === 'koma') {
+        g.classes.forEach(function (cn) {
+          for (var p = 0; p < 7; p++) {
+            var s = day * 7 + p;
+            if (s === slot) continue;
+            (occ.klass[cn + '|' + s] || []).forEach(function (ref) {
+              if (ref === unit) return;
+              if (ref.groupKey === unit.groupKey) score += 10;
+              else if (overlapCount(g.subjects, ref.group.subjects)) score += 10;
+            });
+          }
+        });
+      } else {
+        // 会議等は同じグループが同日に重ならないように
+        for (var p2 = 0; p2 < 7; p2++) {
+          var s2 = day * 7 + p2;
+          if (s2 !== slot && (occ.group[unit.groupKey + '|' + s2] || []).length) score += 10;
+        }
+      }
+      // 教員のその日の持ちコマ数（偏りを避ける）
+      g.teachers.forEach(function (t) {
+        for (var p3 = 0; p3 < 7; p3++) {
+          if ((occ.teacher[t + '|' + (day * 7 + p3)] || []).length) score += 0.3;
+        }
+      });
+      // 1限・7限は少しだけ避ける（Qのsoft制約に倣う）
+      var period = slot % 7;
+      if (period === 0 || period === 6) score += 0.4;
+      return score;
+    }
+
+    // 固定占有だけに対する「置ける枠数」（難しい順の並び替え用）
+    function feasibleSlots(unit) {
+      var n = 0;
+      for (var slot = 0; slot < 35; slot++) {
+        if (conflictsAt(fixedOcc, unit, slot)) n++;
+      }
+      return n;
+    }
+    targetUnits.forEach(function (u) { u._feasible = feasibleSlots(u); });
+
+    function cloneOccupancy(occ) {
+      var copy = newOccupancy();
+      ['teacher', 'klass', 'room', 'group'].forEach(function (kind) {
+        Object.keys(occ[kind]).forEach(function (k) { copy[kind][k] = occ[kind][k].slice(); });
+      });
+      copy.pool = occ.pool.slice();
+      return copy;
+    }
+
+    // 1回の試行。戻り値 {placed: Map unit->slot, soft: 合計soft}
+    function attempt(jitter) {
+      var occ = cloneOccupancy(fixedOcc);
+      targetUnits.forEach(function (u) { u.slot = -1; u._ejected = 0; });
+      // 難しい（置ける枠が少ない）順。グループの単位は続けて処理する
+      var byGroup = {};
+      targetUnits.forEach(function (u) {
+        (byGroup[u.groupKey] = byGroup[u.groupKey] || []).push(u);
+      });
+      var groupOrder = Object.keys(byGroup).map(function (k) { return byGroup[k]; });
+      groupOrder.sort(function (a, b) {
+        var fa = Math.min.apply(null, a.map(function (u) { return u._feasible; }));
+        var fb = Math.min.apply(null, b.map(function (u) { return u._feasible; }));
+        if (fa !== fb) return fa - fb;
+        return rng() - 0.5;
+      });
+      var queue = [];
+      groupOrder.forEach(function (units) { units.forEach(function (u) { queue.push(u); }); });
+
+      var placedSoft = 0;
+      var steps = 0;
+      var maxSteps = Math.max(200, targetUnits.length * 30);
+      var lastPlaced = null;
+      while (queue.length && steps < maxSteps) {
+        if ((steps & 63) === 0 && Date.now() - startedAt > timeLimitMs) break;
+        steps++;
+        var unit = queue.shift();
+        if (unit.slot >= 0) continue;
+        // 全枠を評価: 衝突なしを最優先、次に外す数が少ない枠（交換連鎖）
+        var best = null;
+        for (var slot = 0; slot < 35; slot++) {
+          var eject = conflictsAt(occ, unit, slot);
+          if (!eject) continue;
+          // 直前に置いたコマをすぐ外す往復は避ける（他に手がなければ許す）
+          var reverses = lastPlaced && eject.indexOf(lastPlaced) >= 0;
+          var cost = eject.length * 100 + softScore(occ, unit, slot) +
+            rng() * jitter + (reverses ? 50 : 0);
+          if (!best || cost < best.cost) {
+            best = { slot: slot, eject: eject, cost: cost };
+            if (eject.length === 0 && cost < jitter) break;
+          }
+        }
+        if (!best) continue; // 置ける枠なし（待機側に残る）
+        if (best.eject.length && unit._ejected > 12) continue; // 連鎖の暴走防止
+        best.eject.forEach(function (ref) {
+          occRemove(occ, ref);
+          ref.slot = -1;
+          ref._ejected++;
+          queue.push(ref);
+        });
+        unit.slot = best.slot;
+        occAdd(occ, unit);
+        lastPlaced = unit;
+      }
+      var placed = {};
+      targetUnits.forEach(function (u) {
+        if (u.slot >= 0) {
+          placed[u.groupKey + '|' + u.unitIdx] = u.slot;
+          placedSoft += softScore(occ, u, u.slot);
+        }
+      });
+      return { placed: placed, count: Object.keys(placed).length, soft: placedSoft };
+    }
+
+    var best = null, attempts = 0;
+    for (var t = 0; t < maxTries; t++) {
+      if (t > 0 && Date.now() - startedAt > timeLimitMs) break;
+      attempts++;
+      // 1回目は素直に、以降はランダム性を強めて別の解を探す
+      var result = attempt(t === 0 ? 0.5 : 2 + t * 0.5);
+      if (!best || result.count > best.count ||
+          (result.count === best.count && result.soft < best.soft)) {
+        best = result;
+      }
+      if (best.count === targetUnits.length && t >= 2) break;
+    }
+    if (!best) best = { placed: {}, count: 0, soft: 0 };
+
+    // 新しいplacementsを作る（元projectは変更しない）
+    var placements = {};
+    Object.keys(project.placements || {}).forEach(function (key) {
+      placements[key] = (project.placements[key] || []).map(function (p) {
+        return p ? { slot: p.slot, rooms: (p.rooms || []).slice() } : null;
+      });
+    });
+    groups.forEach(function (g) {
+      if (!placements[g.key]) placements[g.key] = [];
+      while (placements[g.key].length < g.units) placements[g.key].push(null);
+    });
+    targetUnits.forEach(function (u) {
+      var slot = best.placed[u.groupKey + '|' + u.unitIdx];
+      if (slot !== undefined) {
+        placements[u.groupKey][u.unitIdx] = { slot: slot, rooms: u.rooms.slice() };
+      }
+    });
+
+    // 残ったコマの理由（最良解の状態で全枠を調べる）
+    var remaining = [];
+    targetUnits.forEach(function (u) {
+      if (best.placed[u.groupKey + '|' + u.unitIdx] !== undefined) return;
+      var fixedBlocked = 0;
+      for (var slot = 0; slot < 35; slot++) {
+        // 固定コマ・事情コマだけでも置けない枠か
+        if (!conflictsAt(fixedOcc, u, slot)) fixedBlocked++;
+      }
+      var reason;
+      if (fixedBlocked >= 35) {
+        reason = '固定済みコマ・事情コマ（∴）と全ての枠で衝突します。手で埋めたコマの移動が必要です';
+      } else if (u._feasible === 0) {
+        reason = '固定済みコマ・事情コマ（∴）と衝突しない枠がありません';
+      } else {
+        reason = '他の自動配置コマとの競合で置けませんでした（試行回数・時間を増やすと入る可能性があります）';
+      }
+      remaining.push({
+        groupKey: u.groupKey, unitIdx: u.unitIdx,
+        label: u.group.label, reason: reason
+      });
+    });
+
+    return {
+      placements: placements,
+      targetCount: targetUnits.length,
+      placedCount: best.count,
+      remaining: remaining,
+      attempts: attempts,
+      elapsedMs: Date.now() - startedAt
+    };
+  }
+
   var STCore = {
     stParseQWorkbook: stParseQWorkbook,
     stGroups: stGroups,
@@ -9556,6 +9963,8 @@
     stParsePasteRows: stParsePasteRows,
     stPasteToBaseRows: stPasteToBaseRows,
     stKomaFromCurriculum: stKomaFromCurriculum,
+    stAutoFill: stAutoFill,
+    stAutoFillTargets: stAutoFillTargets,
     ST_BASE_FIELDS: ST_BASE_FIELDS,
     ST_BASE_HEADERS: ST_BASE_HEADERS,
     slotLabel: slotLabel
@@ -9566,7 +9975,7 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
     // ==========================================
-    // 時間割作成ソフトSONTAKU v0.3.0（時間割作成補助Qを基にしています）
+    // 時間割作成ソフトSONTAKU v0.4.0（時間割作成補助Qを基にしています）
     // ==========================================
     const stAppView = document.getElementById('stAppView');
     const ST_DAYS = ['月', '火', '水', '木', '金'];
@@ -10387,6 +10796,7 @@
       { id: 'viewRoom',     label: '表示: 教室別',                   def: { code: 'Digit3' } },
       { id: 'viewAll',      label: '表示: 全体表（全クラス⇔全教員）', def: { code: 'Digit4' } },
       { id: 'splitView',    label: '上下2画面の切替',               def: { code: 'KeyD' } },
+      { id: 'autoFill',     label: '自動で埋める（半自動配置）',     def: { code: 'KeyA' } },
       { id: 'undo',         label: '元に戻す',                       def: { code: 'KeyZ', ctrl: true } },
       { id: 'redo',         label: 'やり直す',                       def: { code: 'KeyY', ctrl: true } },
       { id: 'save',         label: '保存',                           def: { code: 'KeyS', ctrl: true } }
@@ -10518,6 +10928,7 @@
       stEl('stRedoBtn').textContent = '↪ やり直す' + stKeySuffix('redo');
       stEl('stToWaitingBtn').textContent = '待機側へ退避' + stKeySuffix('toWaiting');
       stEl('stDeselectBtn').textContent = '選択解除' + stKeySuffix('deselect');
+      stEl('stAutoFillBtn').textContent = '🤖 自動で埋める' + stKeySuffix('autoFill');
       const waitHints = [];
       if (stBindings.waitingFirst) waitHints.push(stBindingLabel(stBindings.waitingFirst) + 'キーで次のコマを選択');
       if (stBindings.waitingPrev) waitHints.push(stBindingLabel(stBindings.waitingPrev) + 'で前へ');
@@ -10688,6 +11099,7 @@
         case 'viewRoom': stDoViewSwitch('room'); break;
         case 'viewAll': stDoViewSwitch('all'); break;
         case 'splitView': if (placeVisible) stToggleSplit(); break;
+        case 'autoFill': if (placeVisible) stOpenAutoFill(); break;
         case 'toWaiting': if (placeVisible) stDoToWaiting(); break;
         case 'waitingFirst': if (placeVisible) stDoWaitingCycle(1); break;
         case 'waitingPrev': if (placeVisible) stDoWaitingCycle(-1); break;
@@ -10725,6 +11137,11 @@
         }
         return;
       }
+      // 自動配置モーダル表示中はEscで閉じるだけ
+      if (!stEl('stAutoFillModal').classList.contains('hidden')) {
+        if (e.code === 'Escape') { e.preventDefault(); stCloseAutoFill(); }
+        return;
+      }
       // 安全策: SONTAKU画面以外・編集中でない・入力欄・IME変換中・他モーダル表示中は発火しない
       if (stAppView.classList.contains('hidden')) return;
       if (!stProject || stEl('stEditorPanel').classList.contains('hidden')) return;
@@ -10738,8 +11155,113 @@
       stExecuteShortcut(actionId);
     });
 
+    // --- 自動で埋める（半自動配置 v0.4.0） ---
+    function stAutoTargetValue() {
+      const r = document.querySelector('input[name="stAutoTarget"]:checked');
+      return r ? r.value : 'fullTime';
+    }
+    function stOpenAutoFill() {
+      if (!stProject) return;
+      const counts = {
+        fullTime: STCore.stAutoFillTargets(stProject, { target: 'fullTime' }).length,
+        all: STCore.stAutoFillTargets(stProject, { target: 'all' }).length,
+        selected: stSelected
+          ? STCore.stAutoFillTargets(stProject, { target: 'selected', selectedKey: stSelected.groupKey }).length
+          : 0
+      };
+      stEl('stAutoCountFullTime').textContent = '（対象 ' + counts.fullTime + 'コマ）';
+      stEl('stAutoCountAll').textContent = '（対象 ' + counts.all + 'コマ）';
+      let selectedLabel = '（コマを選択してください）';
+      if (stSelected) {
+        const g = STCore.stGroups(stProject).find(x => x.key === stSelected.groupKey);
+        selectedLabel = '（' + (g ? stGroupLabel(g) : stSelected.groupKey)
+          + '：対象 ' + counts.selected + 'コマ）';
+      }
+      stEl('stAutoCountSelected').textContent = selectedLabel;
+      stEl('stAutoTargetSelected').disabled = !stSelected;
+      if (!stSelected && stAutoTargetValue() === 'selected') {
+        document.querySelector('input[name="stAutoTarget"][value="fullTime"]').checked = true;
+      }
+      stEl('stAutoResult').innerHTML = '';
+      stEl('stAutoFillModal').classList.remove('hidden');
+    }
+    function stCloseAutoFill() {
+      stEl('stAutoFillModal').classList.add('hidden');
+    }
+    stEl('stAutoFillBtn').addEventListener('click', stOpenAutoFill);
+    stEl('stAutoCloseBtn').addEventListener('click', stCloseAutoFill);
+    stEl('stAutoFillModal').addEventListener('click', (e) => {
+      if (e.target === stEl('stAutoFillModal')) stCloseAutoFill();
+    });
+    stEl('stAutoRunBtn').addEventListener('click', () => {
+      if (!stProject) return;
+      const target = stAutoTargetValue();
+      const tries = Math.min(500, Math.max(1, Number(stEl('stAutoTries').value) || 30));
+      const seconds = Math.min(60, Math.max(1, Number(stEl('stAutoSeconds').value) || 3));
+      const targetCount = STCore.stAutoFillTargets(stProject, {
+        target, selectedKey: stSelected ? stSelected.groupKey : null
+      }).length;
+      if (!targetCount) {
+        stEl('stAutoResult').innerHTML = '<span style="color:#b45309;">対象の待機コマがありません。</span>';
+        return;
+      }
+      const runBtn = stEl('stAutoRunBtn');
+      runBtn.disabled = true;
+      stEl('stAutoResult').textContent = '自動配置を実行しています…（対象 ' + targetCount + 'コマ）';
+      // 実行中表示を描画してから同期実行する
+      setTimeout(() => {
+        try {
+          const result = STCore.stAutoFill(stProject, {
+            target,
+            selectedKey: stSelected ? stSelected.groupKey : null,
+            tries, timeLimitMs: seconds * 1000
+          });
+          if (result.placedCount > 0) {
+            stPushUndo();
+            stProject.placements = result.placements;
+            stSelected = null;
+            stMarkDirty();
+            stRenderAll();
+          }
+          let html = '<strong>' + result.placedCount + ' / ' + result.targetCount
+            + ' コマを配置しました</strong>（試行 ' + result.attempts + ' 回、'
+            + (result.elapsedMs / 1000).toFixed(1) + ' 秒）。';
+          if (result.remaining.length) {
+            const byLabel = {};
+            result.remaining.forEach(r => {
+              const k = r.label + '|' + r.reason;
+              byLabel[k] = (byLabel[k] || 0) + 1;
+            });
+            html += '<div style="margin-top:8px; color:#b45309;">待機側に残ったコマ（'
+              + result.remaining.length + 'コマ）:</div>'
+              + '<ul style="margin:4px 0 0; padding-left:20px; max-height:180px; overflow-y:auto;">'
+              + Object.keys(byLabel).map(k => {
+                  const parts = k.split('|');
+                  return '<li>' + escapeHtml(parts[0]) + ' ×' + byLabel[k]
+                    + '<span style="color:var(--text-muted);"> — ' + escapeHtml(parts[1]) + '</span></li>';
+                }).join('')
+              + '</ul>';
+          } else {
+            html += ' 対象コマはすべて入りました。';
+          }
+          if (result.placedCount > 0) {
+            html += '<div style="margin-top:8px; color:var(--text-muted);">'
+              + '「元に戻す」でまとめて取り消せます。内容を確認して保存してください。</div>';
+          }
+          stEl('stAutoResult').innerHTML = html;
+          stMsg('', '', '自動配置: ' + result.placedCount + ' / ' + result.targetCount + ' コマを配置しました。');
+        } catch (err) {
+          stEl('stAutoResult').innerHTML = '<span style="color:#c0392b;">エラー: '
+            + escapeHtml(err.message) + '</span>';
+        } finally {
+          runBtn.disabled = false;
+        }
+      }, 30);
+    });
+
     function stResetOnLogout() {
       stCloseShortcutModal();
+      stEl('stAutoFillModal').classList.add('hidden');
       stProject = null;
       stProjectId = null;
       stDirty = false;
