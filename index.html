@@ -1333,7 +1333,7 @@
         <div id="tileSontaku" class="portal-tile">
           <div>
             <div class="tile-icon">🧩</div>
-            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.1.0</span></div>
+            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.2.0</span></div>
             <div class="tile-desc">
               年度の時間割を作成するソフトです（教務権限のみ）。現在開発中です。
             </div>
@@ -2321,8 +2321,11 @@
   <div id="stAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.1.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
-        <span style="font-size:0.8rem; color:var(--text-muted);">時間割作成補助Qを基にしています</span>
+        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.2.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <span style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button type="button" id="stShortcutBtn" class="btn-outline" style="padding:6px 12px; font-size:0.85rem;">⌨ ショートカット設定</button>
+          <span style="font-size:0.8rem; color:var(--text-muted);">時間割作成補助Qを基にしています</span>
+        </span>
       </div>
       <div id="stStatus" class="status-msg"></div>
       <div id="stError" class="error-msg"></div>
@@ -2395,7 +2398,7 @@
             <table class="st-grid" id="stGrid"></table>
           </div>
           <p id="stGridHint" style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;"></p>
-          <h3 style="margin:18px 0 6px;">待機側（未配置コマ）<span id="stWaitingCount" style="font-size:0.85rem; color:var(--text-muted); font-weight:400;"></span></h3>
+          <h3 style="margin:18px 0 6px;">待機側（未配置コマ）<span id="stWaitingKeyHint" style="font-size:0.85rem; color:var(--text-muted); font-weight:400;"></span><span id="stWaitingCount" style="font-size:0.85rem; color:var(--text-muted); font-weight:400;"></span></h3>
           <div id="stWaitingList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
           <h3 style="margin:18px 0 6px;">違反チェック</h3>
           <div id="stViolations" style="font-size:0.88rem;"></div>
@@ -2436,6 +2439,27 @@
           <div id="stViolations2" style="font-size:0.88rem;"></div>
           <h3 style="margin:18px 0 6px;">取り込み時の警告</h3>
           <div id="stWarnings" style="font-size:0.88rem; color:var(--text-muted);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ショートカット設定モーダル -->
+    <div id="stShortcutModal" class="modal-backdrop hidden">
+      <div class="modal-card" style="max-width:560px; max-height:88vh; overflow-y:auto;">
+        <h3 style="margin-bottom:6px;">⌨ ショートカット設定</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;">
+          キーの欄をクリックしてから、割り当てたいキーを押してください（Ctrl・Alt・Shiftとの組み合わせも可）。設定はこのブラウザにユーザーごとに保存されます。
+        </p>
+        <p style="font-size:0.82rem; color:#b45309; margin-bottom:12px;">
+          注意: Ctrl+W（タブを閉じる）・Ctrl+T（新しいタブ）・Ctrl+N などブラウザ標準のキーは上書きできません。Ctrl/Alt併用はブラウザやOSの機能と衝突することがあるので、単独キーか Ctrl+Z / Ctrl+S のような一般的な組み合わせがおすすめです。
+        </p>
+        <table class="std-table" style="width:100%;">
+          <thead><tr><th style="text-align:left;">操作</th><th>キー</th><th></th><th></th></tr></thead>
+          <tbody id="stShortcutRows"></tbody>
+        </table>
+        <div style="display:flex; gap:8px; justify-content:space-between; margin-top:16px; flex-wrap:wrap;">
+          <button type="button" id="stShortcutResetBtn" class="btn-outline" style="padding:8px 14px;">デフォルトに戻す</button>
+          <button type="button" id="stShortcutCloseBtn" class="btn-primary" style="padding:8px 18px;">閉じる</button>
         </div>
       </div>
     </div>
@@ -9320,7 +9344,7 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
     // ==========================================
-    // 時間割作成ソフトSONTAKU v0.1.0（時間割作成補助Qを基にしています）
+    // 時間割作成ソフトSONTAKU v0.2.0（時間割作成補助Qを基にしています）
     // ==========================================
     const stAppView = document.getElementById('stAppView');
     const ST_DAYS = ['月', '火', '水', '木', '金'];
@@ -9351,6 +9375,8 @@
         return;
       }
       showScreen('st');
+      stLoadShortcuts();
+      stUpdateShortcutLabels();
       stShowList();
       await stLoadList();
     }
@@ -9453,6 +9479,7 @@
       stProjectId = id;
       stDirty = !id;
       stSelected = null;
+      stLastCell = null;
       stUndoStack = [];
       stRedoStack = [];
       stEl('stListPanel').classList.add('hidden');
@@ -9475,7 +9502,7 @@
       stDirty = true;
       stEl('stDirtyMark').textContent = '● 未保存';
     }
-    stEl('stSaveBtn').addEventListener('click', async () => {
+    async function stDoSave() {
       if (!stProject) return;
       stProject.name = stEl('stProjectName').value.trim();
       if (!stProject.name) { alert('プロジェクト名を入力してください。'); return; }
@@ -9496,7 +9523,8 @@
       } finally {
         stEl('stSaveBtn').disabled = false;
       }
-    });
+    }
+    stEl('stSaveBtn').addEventListener('click', stDoSave);
     window.addEventListener('beforeunload', (e) => {
       if (stProject && stDirty) { e.preventDefault(); e.returnValue = ''; }
     });
@@ -9512,7 +9540,7 @@
       stEl('stUndoBtn').disabled = !stUndoStack.length;
       stEl('stRedoBtn').disabled = !stRedoStack.length;
     }
-    stEl('stUndoBtn').addEventListener('click', () => {
+    function stDoUndo() {
       if (!stUndoStack.length) return;
       stRedoStack.push(JSON.stringify(stProject));
       stProject = JSON.parse(stUndoStack.pop());
@@ -9521,8 +9549,9 @@
       stSetupViewTargets();
       stRenderAll();
       stUpdateUndoBtns();
-    });
-    stEl('stRedoBtn').addEventListener('click', () => {
+    }
+    stEl('stUndoBtn').addEventListener('click', stDoUndo);
+    function stDoRedo() {
       if (!stRedoStack.length) return;
       stUndoStack.push(JSON.stringify(stProject));
       stProject = JSON.parse(stRedoStack.pop());
@@ -9531,7 +9560,8 @@
       stSetupViewTargets();
       stRenderAll();
       stUpdateUndoBtns();
-    });
+    }
+    stEl('stRedoBtn').addEventListener('click', stDoRedo);
 
     // タブ
     document.querySelectorAll('[data-sttab]').forEach(btn => {
@@ -9641,7 +9671,7 @@
           html += '</tr>';
         });
         stEl('stGridHint').textContent = kind === 'teacher'
-          ? '空きセルをクリックすると事情コマ（∴ 勤務不可）を作れます。∴をクリックすると削除できます。'
+          ? '空きセルをクリックすると事情コマ（∴ 勤務不可）を作れます。∴をクリックすると削除できます。セルを選んで' + stKeySuffix('blocker') + 'キーでも作成・削除できます。'
           : '';
       }
       table.innerHTML = html;
@@ -9664,17 +9694,16 @@
       stEl('stMoveReason').textContent = '';
       stRenderGrid();
     }
-    stEl('stDeselectBtn').addEventListener('click', () => { stSelected = null; stRenderGrid(); });
-    stEl('stToWaitingBtn').addEventListener('click', () => {
-      if (!stSelected) return;
-      stPushUndo();
-      stProject.placements[stSelected.groupKey][stSelected.unitIdx] = null;
-      stMarkDirty();
-      stRenderAll();
-    });
+    stEl('stDeselectBtn').addEventListener('click', stDoDeselect);
+    stEl('stToWaitingBtn').addEventListener('click', stDoToWaiting);
     function stCellClick(td) {
       const slot = Number(td.dataset.stSlot);
       const kind = stEl('stViewKind').value;
+      stLastCell = {
+        slot,
+        teacherName: (kind === 'teacher') ? stEl('stViewTarget').value
+          : (kind === 'allTeacher') ? td.dataset.stTarget : null
+      };
       // 選択中コマの移動先クリック
       if (stSelected) {
         const cur = (stProject.placements[stSelected.groupKey] || [])[stSelected.unitIdx];
@@ -9846,7 +9875,354 @@
       stDownload(sheets, '教科別_' + (stProject.name || '時間割') + '.xlsx');
     });
 
+    // ==========================================
+    // ショートカットキー（v0.2.0）
+    // ==========================================
+    // === STKeys pure start（単体テスト対象。DOMに触らない） ===
+    const ST_SHORTCUT_ACTIONS = [
+      { id: 'deselect',     label: '選択解除',                       def: { code: 'Escape' } },
+      { id: 'toWaiting',    label: '待機側へ退避',                   def: { code: 'KeyT' } },
+      { id: 'waitingFirst', label: '待機側の先頭を選択',             def: { code: 'KeyW' } },
+      { id: 'blocker',      label: '事情コマ（∴）作成/削除',        def: { code: 'KeyB' } },
+      { id: 'viewClass',    label: '表示: クラス別',                 def: { code: 'Digit1' } },
+      { id: 'viewTeacher',  label: '表示: 教員別',                   def: { code: 'Digit2' } },
+      { id: 'viewRoom',     label: '表示: 教室別',                   def: { code: 'Digit3' } },
+      { id: 'viewAll',      label: '表示: 全体表（全クラス⇔全教員）', def: { code: 'Digit4' } },
+      { id: 'undo',         label: '元に戻す',                       def: { code: 'KeyZ', ctrl: true } },
+      { id: 'redo',         label: 'やり直す',                       def: { code: 'KeyY', ctrl: true } },
+      { id: 'save',         label: '保存',                           def: { code: 'KeyS', ctrl: true } }
+    ];
+    const ST_MODIFIER_CODES = ['ControlLeft', 'ControlRight', 'AltLeft', 'AltRight',
+      'ShiftLeft', 'ShiftRight', 'MetaLeft', 'MetaRight', 'CapsLock'];
+    function stNormalizeBinding(b) {
+      if (!b || typeof b.code !== 'string' || !b.code) return null;
+      // CtrlとCommand（meta）は同じ修飾キーとして扱う
+      return { code: b.code, ctrl: Boolean(b.ctrl || b.meta), alt: Boolean(b.alt), shift: Boolean(b.shift) };
+    }
+    function stDefaultBindings() {
+      const out = {};
+      ST_SHORTCUT_ACTIONS.forEach(a => { out[a.id] = stNormalizeBinding(a.def); });
+      return out;
+    }
+    // 保存済み設定（オブジェクト）をデフォルトに重ねる。nullは「未割り当て」として尊重する
+    function stMergeBindings(saved) {
+      const out = stDefaultBindings();
+      if (saved && typeof saved === 'object') {
+        ST_SHORTCUT_ACTIONS.forEach(a => {
+          if (Object.prototype.hasOwnProperty.call(saved, a.id)) {
+            out[a.id] = stNormalizeBinding(saved[a.id]);
+          }
+        });
+      }
+      return out;
+    }
+    function stBindingFromEvent(e) {
+      if (!e || !e.code || ST_MODIFIER_CODES.includes(e.code)) return null;
+      return {
+        code: e.code,
+        ctrl: Boolean(e.ctrlKey || e.metaKey),
+        alt: Boolean(e.altKey),
+        shift: Boolean(e.shiftKey)
+      };
+    }
+    function stBindingsEqual(a, b) {
+      const x = stNormalizeBinding(a), y = stNormalizeBinding(b);
+      if (!x || !y) return false;
+      return x.code === y.code && x.ctrl === y.ctrl && x.alt === y.alt && x.shift === y.shift;
+    }
+    function stFindDuplicate(bindings, actionId, binding) {
+      for (const a of ST_SHORTCUT_ACTIONS) {
+        if (a.id !== actionId && stBindingsEqual(bindings[a.id], binding)) return a.id;
+      }
+      return null;
+    }
+    // キー入力に対応するアクションIDを返す。Ctrl+Shift+Z は常時「やり直す」の別名
+    // （ただし別のアクションに割り当てられている場合はそちらを優先）
+    function stFindShortcutAction(bindings, evBinding) {
+      if (!evBinding) return null;
+      for (const a of ST_SHORTCUT_ACTIONS) {
+        if (stBindingsEqual(bindings[a.id], evBinding)) return a.id;
+      }
+      if (stBindingsEqual(evBinding, { code: 'KeyZ', ctrl: true, shift: true })) return 'redo';
+      return null;
+    }
+    function stKeyName(code) {
+      if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+      if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+      if (/^Numpad[0-9]$/.test(code)) return 'テンキー' + code.slice(6);
+      const names = {
+        Escape: 'Esc', Space: 'Space', Enter: 'Enter', Tab: 'Tab',
+        Backspace: 'Backspace', Delete: 'Delete', Insert: 'Insert',
+        ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+        Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown',
+        Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']',
+        Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/',
+        Backslash: '\\', Backquote: '`'
+      };
+      return names[code] || code;
+    }
+    function stBindingLabel(b) {
+      const n = stNormalizeBinding(b);
+      if (!n) return '（なし）';
+      const parts = [];
+      if (n.ctrl) parts.push('Ctrl');
+      if (n.alt) parts.push('Alt');
+      if (n.shift) parts.push('Shift');
+      parts.push(stKeyName(n.code));
+      return parts.join('+');
+    }
+    // ブラウザ/OSが優先して上書きできない組み合わせ
+    function stIsReservedBinding(b) {
+      const n = stNormalizeBinding(b);
+      if (!n) return false;
+      if (n.alt && n.code === 'F4') return true;
+      if (n.ctrl && ['KeyW', 'KeyT', 'KeyN', 'KeyQ', 'Tab', 'PageUp', 'PageDown'].includes(n.code)) return true;
+      return false;
+    }
+    // === STKeys pure end ===
+
+    let stBindings = stDefaultBindings();
+    let stShortcutCaptureId = null;   // キー登録待ちのアクションID
+    let stLastCell = null;            // 最後にクリックしたセル {slot, teacherName}
+    function stShortcutStorageKey() {
+      return 'sontaku-shortcuts:' + (sessionAuth.userId || '');
+    }
+    function stLoadShortcuts() {
+      try {
+        stBindings = stMergeBindings(JSON.parse(localStorage.getItem(stShortcutStorageKey()) || 'null'));
+      } catch (err) {
+        stBindings = stDefaultBindings();
+      }
+    }
+    function stSaveShortcuts() {
+      try { localStorage.setItem(stShortcutStorageKey(), JSON.stringify(stBindings)); } catch (err) { /* 保存できなくても動作は続ける */ }
+    }
+    function stKeySuffix(actionId) {
+      const b = stBindings[actionId];
+      return b ? ' (' + stBindingLabel(b) + ')' : '';
+    }
+    // ボタン・表示セレクト等に現在のキーを表示する
+    function stUpdateShortcutLabels() {
+      stEl('stSaveBtn').textContent = '💾 保存' + stKeySuffix('save');
+      stEl('stUndoBtn').textContent = '↩ 元に戻す' + stKeySuffix('undo');
+      stEl('stRedoBtn').textContent = '↪ やり直す' + stKeySuffix('redo');
+      stEl('stToWaitingBtn').textContent = '待機側へ退避' + stKeySuffix('toWaiting');
+      stEl('stDeselectBtn').textContent = '選択解除' + stKeySuffix('deselect');
+      stEl('stWaitingKeyHint').textContent = stBindings.waitingFirst
+        ? '（' + stBindingLabel(stBindings.waitingFirst) + 'キーで先頭を選択）' : '';
+      const viewLabels = {
+        class: ['クラス別', 'viewClass'], teacher: ['教員別', 'viewTeacher'],
+        room: ['教室別', 'viewRoom'],
+        allClass: ['全体表（全クラス）', 'viewAll'], allTeacher: ['全体表（全教員）', 'viewAll']
+      };
+      Array.from(stEl('stViewKind').options).forEach(opt => {
+        const v = viewLabels[opt.value];
+        if (v) opt.textContent = v[0] + stKeySuffix(v[1]);
+      });
+      if (stProject) stRenderGrid();
+    }
+
+    // --- ショートカット設定モーダル ---
+    function stRenderShortcutRows() {
+      const tbody = stEl('stShortcutRows');
+      tbody.innerHTML = ST_SHORTCUT_ACTIONS.map(a => {
+        const capturing = stShortcutCaptureId === a.id;
+        return '<tr><td>' + escapeHtml(a.label) + '</td>'
+          + '<td style="text-align:center;"><button type="button" class="btn-outline" style="padding:5px 14px; min-width:130px;'
+          + (capturing ? ' border-color:var(--accent); font-weight:700;' : '')
+          + '" data-st-sc-capture="' + a.id + '">'
+          + (capturing ? 'キーを押してください…（Escで取消）' : escapeHtml(stBindingLabel(stBindings[a.id])))
+          + '</button></td>'
+          + '<td><button type="button" class="btn-outline" style="padding:5px 10px; font-size:0.8rem;" data-st-sc-default="' + a.id + '">初期値</button></td>'
+          + '<td><button type="button" class="btn-outline" style="padding:5px 10px; font-size:0.8rem;" data-st-sc-clear="' + a.id + '">解除</button></td></tr>';
+      }).join('');
+      tbody.querySelectorAll('[data-st-sc-capture]').forEach(b => {
+        b.addEventListener('click', () => {
+          stShortcutCaptureId = (stShortcutCaptureId === b.dataset.stScCapture) ? null : b.dataset.stScCapture;
+          stRenderShortcutRows();
+        });
+      });
+      tbody.querySelectorAll('[data-st-sc-default]').forEach(b => {
+        b.addEventListener('click', () => {
+          const a = ST_SHORTCUT_ACTIONS.find(x => x.id === b.dataset.stScDefault);
+          stAssignShortcut(a.id, stNormalizeBinding(a.def));
+        });
+      });
+      tbody.querySelectorAll('[data-st-sc-clear]').forEach(b => {
+        b.addEventListener('click', () => {
+          stBindings[b.dataset.stScClear] = null;
+          stShortcutCaptureId = null;
+          stSaveShortcuts();
+          stRenderShortcutRows();
+          stUpdateShortcutLabels();
+        });
+      });
+    }
+    // 重複確認つきで割り当てる。割り当てたらtrue
+    function stAssignShortcut(actionId, binding) {
+      const dupId = stFindDuplicate(stBindings, actionId, binding);
+      if (dupId) {
+        const dup = ST_SHORTCUT_ACTIONS.find(x => x.id === dupId);
+        if (!confirm('「' + stBindingLabel(binding) + '」は「' + dup.label + '」に割り当てられています。'
+          + '上書きしますか？（「' + dup.label + '」は未割り当てになります）')) return false;
+        stBindings[dupId] = null;
+      }
+      stBindings[actionId] = binding;
+      stShortcutCaptureId = null;
+      stSaveShortcuts();
+      stRenderShortcutRows();
+      stUpdateShortcutLabels();
+      return true;
+    }
+    stEl('stShortcutBtn').addEventListener('click', () => {
+      stLoadShortcuts();
+      stShortcutCaptureId = null;
+      stRenderShortcutRows();
+      stEl('stShortcutModal').classList.remove('hidden');
+    });
+    function stCloseShortcutModal() {
+      stShortcutCaptureId = null;
+      stEl('stShortcutModal').classList.add('hidden');
+    }
+    stEl('stShortcutCloseBtn').addEventListener('click', stCloseShortcutModal);
+    stEl('stShortcutResetBtn').addEventListener('click', () => {
+      if (!confirm('ショートカットをすべてデフォルトに戻しますか？')) return;
+      stBindings = stDefaultBindings();
+      stShortcutCaptureId = null;
+      stSaveShortcuts();
+      stRenderShortcutRows();
+      stUpdateShortcutLabels();
+    });
+    stEl('stShortcutModal').addEventListener('click', (e) => {
+      if (e.target === stEl('stShortcutModal')) stCloseShortcutModal();
+    });
+
+    // --- アクション実行 ---
+    function stDoDeselect() {
+      if (!stSelected) return;
+      stSelected = null;
+      stRenderGrid();
+    }
+    function stDoToWaiting() {
+      if (!stSelected) return;
+      const cur = (stProject.placements[stSelected.groupKey] || [])[stSelected.unitIdx];
+      if (!cur) { stEl('stMoveReason').textContent = 'すでに待機側にあります。'; return; }
+      stPushUndo();
+      stProject.placements[stSelected.groupKey][stSelected.unitIdx] = null;
+      stMarkDirty();
+      stRenderAll();
+    }
+    function stDoWaitingFirst() {
+      for (const g of STCore.stGroups(stProject)) {
+        const arr = stProject.placements[g.key] || [];
+        for (let unitIdx = 0; unitIdx < arr.length; unitIdx++) {
+          if (!arr[unitIdx]) { stSelect(g.key, unitIdx); return; }
+        }
+      }
+      stMsg('', '', '待機側に未配置コマはありません。');
+    }
+    function stDoBlockerToggle() {
+      if (!stLastCell || !stLastCell.teacherName) {
+        stMsg('', '', '事情コマ（∴）は、教員別／全体表（全教員）でセルをクリックしてから'
+          + stKeySuffix('blocker') + 'キーで作成・削除できます。');
+        return;
+      }
+      const { teacherName, slot } = stLastCell;
+      const existing = stProject.blockers.some(b => b.teacher === teacherName && b.slot === slot);
+      if (!existing) {
+        const cell = (STCore.stBuildViews(stProject).byTeacher[teacherName] || [])[slot];
+        if (cell && cell.groupKey) {
+          stMsg('', '', teacherName + '先生の ' + stSlotLabel(slot) + ' にはコマがあるため事情コマを作れません。');
+          return;
+        }
+      }
+      stPushUndo();
+      if (existing) {
+        stProject.blockers = stProject.blockers.filter(b => !(b.teacher === teacherName && b.slot === slot));
+      } else {
+        stProject.blockers.push({ teacher: teacherName, slot, label: '∴' });
+      }
+      stMarkDirty();
+      stRenderAll();
+      stMsg('', '', teacherName + '先生の ' + stSlotLabel(slot) + ' の事情コマ（∴）を' + (existing ? '削除' : '作成') + 'しました。');
+    }
+    function stDoViewSwitch(kind) {
+      // 配置タブ以外にいたら配置タブへ移る
+      document.querySelectorAll('[data-sttab]').forEach(b => b.classList.toggle('active', b.dataset.sttab === 'place'));
+      stEl('stPanelPlace').classList.remove('hidden');
+      stEl('stPanelBase').classList.add('hidden');
+      stEl('stPanelOut').classList.add('hidden');
+      const sel = stEl('stViewKind');
+      if (kind === 'all') {
+        sel.value = (sel.value === 'allClass') ? 'allTeacher' : 'allClass';
+      } else {
+        sel.value = kind;
+      }
+      stSetupViewTargets();
+      stRenderGrid();
+    }
+    function stExecuteShortcut(actionId) {
+      const placeVisible = !stEl('stPanelPlace').classList.contains('hidden');
+      switch (actionId) {
+        case 'save': stDoSave(); break;
+        case 'undo': stDoUndo(); break;
+        case 'redo': stDoRedo(); break;
+        case 'deselect': stDoDeselect(); break;
+        case 'viewClass': stDoViewSwitch('class'); break;
+        case 'viewTeacher': stDoViewSwitch('teacher'); break;
+        case 'viewRoom': stDoViewSwitch('room'); break;
+        case 'viewAll': stDoViewSwitch('all'); break;
+        case 'toWaiting': if (placeVisible) stDoToWaiting(); break;
+        case 'waitingFirst': if (placeVisible) stDoWaitingFirst(); break;
+        case 'blocker': if (placeVisible) stDoBlockerToggle(); break;
+      }
+    }
+
+    // --- キー入力の受け付け ---
+    document.addEventListener('keydown', (e) => {
+      // 設定モーダル表示中は登録・取消・閉じるだけを受け付ける
+      if (!stEl('stShortcutModal').classList.contains('hidden')) {
+        if (stShortcutCaptureId) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.code === 'Escape') {
+            stShortcutCaptureId = null;
+            stRenderShortcutRows();
+            return;
+          }
+          const binding = stBindingFromEvent(e);
+          if (!binding) return; // 修飾キー単独は待つ
+          if (stIsReservedBinding(binding)) {
+            alert('「' + stBindingLabel(binding) + '」はブラウザ標準のキーのため割り当てできません。別のキーを選んでください。');
+            stShortcutCaptureId = null;
+            stRenderShortcutRows();
+            return;
+          }
+          if (!stAssignShortcut(stShortcutCaptureId, binding)) {
+            stShortcutCaptureId = null;
+            stRenderShortcutRows();
+          }
+        } else if (e.code === 'Escape') {
+          e.preventDefault();
+          stCloseShortcutModal();
+        }
+        return;
+      }
+      // 安全策: SONTAKU画面以外・編集中でない・入力欄・IME変換中・他モーダル表示中は発火しない
+      if (stAppView.classList.contains('hidden')) return;
+      if (!stProject || stEl('stEditorPanel').classList.contains('hidden')) return;
+      if (e.isComposing || e.keyCode === 229) return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
+      const actionId = stFindShortcutAction(stBindings, stBindingFromEvent(e));
+      if (!actionId) return;
+      e.preventDefault();
+      stExecuteShortcut(actionId);
+    });
+
     function stResetOnLogout() {
+      stCloseShortcutModal();
       stProject = null;
       stProjectId = null;
       stDirty = false;
