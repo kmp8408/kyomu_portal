@@ -1333,7 +1333,7 @@
         <div id="tileSontaku" class="portal-tile">
           <div>
             <div class="tile-icon">🧩</div>
-            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.2.1</span></div>
+            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.3.0</span></div>
             <div class="tile-desc">
               年度の時間割を作成するソフトです（教務権限のみ）。現在開発中です。
             </div>
@@ -2321,7 +2321,7 @@
   <div id="stAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.2.1</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.3.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
         <span style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <button type="button" id="stShortcutBtn" class="btn-outline" style="padding:6px 12px; font-size:0.85rem;">⌨ ショートカット設定</button>
           <span style="font-size:0.8rem; color:var(--text-muted);">時間割作成補助Qを基にしています</span>
@@ -2371,37 +2371,97 @@
 
         <!-- 配置 -->
         <div id="stPanelPlace">
-          <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:12px 0;">
-            <div class="form-group" style="margin:0;">
-              <label for="stViewKind">表示</label>
-              <select id="stViewKind">
-                <option value="class">クラス別</option>
-                <option value="teacher">教員別</option>
-                <option value="room">教室別</option>
-                <option value="allClass">全体表（全クラス）</option>
-                <option value="allTeacher">全体表（全教員）</option>
-              </select>
-            </div>
-            <div class="form-group" style="margin:0; min-width:200px;">
-              <label for="stViewTarget">対象</label>
-              <select id="stViewTarget"></select>
-            </div>
+          <style>
+            #stPlaceLayout { display:flex; gap:14px; align-items:flex-start; }
+            #stPlaceMain { flex:1 1 auto; min-width:0; }
+            #stWaitingPanel { flex:0 0 auto; width:100%; }
+            #stPlaceLayout.st-waiting-right #stWaitingPanel {
+              width:290px; max-height:78vh; overflow-y:auto; position:sticky; top:8px;
+              border:1px solid var(--border-light,#e5e7eb); border-radius:8px; padding:10px 12px;
+            }
+            #stPlaceLayout.st-waiting-bottom { flex-direction:column; }
+            .st-pane { border:1px solid var(--border-light,#e5e7eb); border-radius:8px; padding:10px 12px; margin-bottom:10px; }
+            .st-pane.st-pane-active { border-color:var(--accent,#2563eb); }
+            .st-pane-grid-wrap { overflow:auto; max-height:68vh; }
+            #stSplitDivider { height:10px; cursor:row-resize; text-align:center; color:var(--text-muted);
+              font-size:0.72rem; line-height:10px; user-select:none; margin:-4px 0 6px; }
+            #stSplitDivider:hover { color:var(--accent,#2563eb); }
+            .st-row-check { margin-right:5px; vertical-align:middle; }
+            th.st-rowhead-checked { background:#dbeafe !important; }
+          </style>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 4px;">
+            <button type="button" id="stSplitBtn" class="btn-outline" style="padding:7px 14px;">⧉ 上下2画面</button>
+            <button type="button" id="stWaitingPosBtn" class="btn-outline" style="padding:7px 14px;">待機側: 下</button>
             <span style="font-size:0.85rem; color:var(--text-muted);">コマをクリックすると置ける場所が色で表示されます。緑の場所をクリックで移動します。</span>
           </div>
-          <div id="stSelectedBar" class="hidden" style="border:1px solid var(--accent); border-radius:8px; padding:10px 14px; margin-bottom:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div id="stSelectedBar" class="hidden" style="border:1px solid var(--accent); border-radius:8px; padding:10px 14px; margin:8px 0 10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <strong id="stSelectedLabel"></strong>
             <button type="button" id="stToWaitingBtn" class="btn-outline" style="padding:6px 12px;">待機側へ退避</button>
+            <button type="button" id="stCheckRelatedBtn" class="btn-outline" style="padding:6px 12px;">関係者をチェック</button>
             <button type="button" id="stDeselectBtn" class="btn-outline" style="padding:6px 12px;">選択解除</button>
             <span id="stMoveReason" style="font-size:0.85rem; color:#c0392b;"></span>
           </div>
-          <div style="overflow-x:auto;">
-            <table class="st-grid" id="stGrid"></table>
+          <div id="stPlaceLayout" class="st-waiting-bottom">
+            <div id="stPlaceMain">
+              <div class="st-pane" id="stPane0">
+                <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-bottom:8px;">
+                  <div class="form-group" style="margin:0;">
+                    <label for="stViewKind0" id="stPaneLabel0">表示</label>
+                    <select id="stViewKind0">
+                      <option value="class">クラス別</option>
+                      <option value="teacher">教員別</option>
+                      <option value="room">教室別</option>
+                      <option value="allClass">全体表（全クラス）</option>
+                      <option value="allTeacher">全体表（全教員）</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin:0; min-width:180px;">
+                    <label for="stViewTarget0">対象</label>
+                    <select id="stViewTarget0"></select>
+                  </div>
+                  <label style="font-size:0.88rem; padding-bottom:8px;"><input type="checkbox" id="stOnlyChecked0"> チェックした行だけ表示</label>
+                  <button type="button" id="stCheckRelated0" class="btn-outline" style="padding:6px 10px; font-size:0.85rem;">関係者をチェック</button>
+                  <button type="button" id="stClearChecks0" class="btn-outline" style="padding:6px 10px; font-size:0.85rem;">チェック解除</button>
+                </div>
+                <div class="st-pane-grid-wrap" id="stPaneWrap0">
+                  <table class="st-grid" id="stGrid0"></table>
+                </div>
+                <p id="stGridHint0" style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;"></p>
+              </div>
+              <div id="stSplitDivider" class="hidden" title="ドラッグで上下の比率を変更">⋯⋯⋯</div>
+              <div class="st-pane hidden" id="stPane1">
+                <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-bottom:8px;">
+                  <div class="form-group" style="margin:0;">
+                    <label for="stViewKind1" id="stPaneLabel1">下画面</label>
+                    <select id="stViewKind1">
+                      <option value="class">クラス別</option>
+                      <option value="teacher" selected>教員別</option>
+                      <option value="room">教室別</option>
+                      <option value="allClass">全体表（全クラス）</option>
+                      <option value="allTeacher">全体表（全教員）</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin:0; min-width:180px;">
+                    <label for="stViewTarget1">対象</label>
+                    <select id="stViewTarget1"></select>
+                  </div>
+                  <label style="font-size:0.88rem; padding-bottom:8px;"><input type="checkbox" id="stOnlyChecked1"> チェックした行だけ表示</label>
+                  <button type="button" id="stCheckRelated1" class="btn-outline" style="padding:6px 10px; font-size:0.85rem;">関係者をチェック</button>
+                  <button type="button" id="stClearChecks1" class="btn-outline" style="padding:6px 10px; font-size:0.85rem;">チェック解除</button>
+                </div>
+                <div class="st-pane-grid-wrap" id="stPaneWrap1">
+                  <table class="st-grid" id="stGrid1"></table>
+                </div>
+                <p id="stGridHint1" style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;"></p>
+              </div>
+              <h3 style="margin:18px 0 6px;">違反チェック</h3>
+              <div id="stViolations" style="font-size:0.88rem;"></div>
+            </div>
+            <div id="stWaitingPanel">
+              <h3 style="margin:6px 0;">待機側（未配置コマ）<span id="stWaitingKeyHint" style="font-size:0.85rem; color:var(--text-muted); font-weight:400;"></span><span id="stWaitingCount" style="font-size:0.85rem; color:var(--text-muted); font-weight:400;"></span></h3>
+              <div id="stWaitingList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            </div>
           </div>
-          <p id="stGridHint" style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;"></p>
-          <h3 style="margin:18px 0 6px;">待機側（未配置コマ）<span id="stWaitingKeyHint" style="font-size:0.85rem; color:var(--text-muted); font-weight:400;"></span><span id="stWaitingCount" style="font-size:0.85rem; color:var(--text-muted); font-weight:400;"></span></h3>
-          <div id="stWaitingList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-          <h3 style="margin:18px 0 6px;">違反チェック</h3>
-          <div id="stViolations" style="font-size:0.88rem;"></div>
         </div>
 
         <!-- 基礎データ -->
@@ -2420,10 +2480,17 @@
             </div>
             <button type="button" id="stBaseAddBtn" class="btn-outline" style="padding:8px 14px;">＋ 行追加</button>
             <button type="button" id="stGenWaitingBtn" class="btn-outline" style="padding:8px 14px;">コマ条件から待機側を生成（配置を初期化）</button>
+            <button type="button" id="stGenKomaBtn" class="btn-outline" style="padding:8px 14px;">カリキュラムからコマ条件を生成</button>
           </div>
           <p style="font-size:0.85rem; color:var(--text-muted);">セルを直接編集できます。コマ条件の固有番号（kno）が同じ行は同時開講（同時展開・合併・TT）としてまとめて動きます。基礎データを変えたら「コマ条件から待機側を生成」で配置を作り直してください（既存の配置は消えます）。</p>
           <div style="overflow:auto; max-height:65vh; margin-top:10px;">
             <table class="std-table" id="stBaseTable"></table>
+          </div>
+          <h3 style="margin:18px 0 6px;">Excel／CSVから貼り付け取り込み</h3>
+          <p id="stPasteHint" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;"></p>
+          <textarea id="stPasteArea" rows="5" style="width:100%;" placeholder="Excelで範囲をコピーしてここに貼り付け（Ctrl+V）"></textarea>
+          <div style="margin-top:8px;">
+            <button type="button" id="stPasteBtn" class="btn-primary" style="padding:8px 16px;">貼り付けた内容をこの表に追加</button>
           </div>
         </div>
 
@@ -9328,6 +9395,155 @@
     ];
   }
 
+
+  /* ---------- 基礎データ作成支援（v0.3.0） ---------- */
+
+  // 基礎データのみ複製: 配置をすべて待機側に戻し、事情コマ（∴）は引き継ぐ
+  // （非常勤の勤務不可など、翌年度も使える制約のため）。元プロジェクトは変更しない。
+  function stBaseOnlyCopy(project) {
+    var copy = JSON.parse(JSON.stringify(project || {}));
+    copy.name = (copy.name || '') + ' 基礎データのみ';
+    copy.base = copy.base || { classes: [], teachers: [], rooms: [], curriculum: [], koma: [], jijo: [], matome: [] };
+    copy.blockers = copy.blockers || [];
+    var groups = buildGroups(copy);
+    copy.placements = {};
+    groups.forEach(function (g) {
+      copy.placements[g.key] = [];
+      for (var i = 0; i < g.units; i++) copy.placements[g.key].push(null);
+    });
+    delete copy._warnings;
+    return copy;
+  }
+
+  // 表ごとの列定義（貼り付け取り込みの列順）。UIの ST_BASE_COLS と同じ順序。
+  var ST_BASE_FIELDS = {
+    classes: ['name', 'grade', 'course'],
+    teachers: ['name', 'partTime'],
+    rooms: ['name', 'kind', 'general'],
+    koma: ['kno', 'grade', 'className', 'subject', 'units', 'teacher', 'roomCond'],
+    jijo: ['kno', 'a', 'b', 'units', 'teacher'],
+    curriculum: ['grade', 'subject', 'units', 'required']
+  };
+  var ST_BASE_HEADERS = {
+    classes: ['表記', '学年', '科・コース'],
+    teachers: ['教員名', '非常勤'],
+    rooms: ['教室名', '種類', '一般可'],
+    koma: ['固有番号', '学年', 'クラス', '科目', '単位', '教員', '教室条件'],
+    jijo: ['固有番号', '事情A（会議名等）', '事情B', '単位', '教員'],
+    curriculum: ['学年(科)', '科目', '単位', '必修か']
+  };
+
+  function truthyCell(v) {
+    var s = str(v).toLowerCase();
+    return ['○', '◯', '●', '1', 'true', 'yes', 'y', 'はい', '可', '非常勤', '一般', '✓', '✔'].indexOf(s) >= 0;
+  }
+
+  // Excel/CSVからの貼り付けテキスト（TSV/CSV）を行配列にする。
+  // 先頭行が見出し（列名）と一致すれば読み飛ばす。空行は除く。
+  function stParsePasteRows(text, kind) {
+    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    var rows = [];
+    lines.forEach(function (line) {
+      if (str(line) === '') return;
+      var delim = line.indexOf('\t') >= 0 ? '\t' : ',';
+      var cells = line.split(delim).map(function (c) {
+        var s = c.trim();
+        if (s.length >= 2 && s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') {
+          s = s.slice(1, -1).replace(/""/g, '"').trim();
+        }
+        return s;
+      });
+      if (cells.every(function (c) { return c === ''; })) return;
+      rows.push(cells);
+    });
+    if (rows.length && kind && ST_BASE_HEADERS[kind]) {
+      var head = ST_BASE_HEADERS[kind];
+      var fields = ST_BASE_FIELDS[kind];
+      var first = rows[0];
+      var match = 0;
+      first.forEach(function (c, i) {
+        if (c === head[i] || c === fields[i]) match++;
+      });
+      // 見出しらしい行（2列以上一致、または1列の表で1列一致）は読み飛ばす
+      if (match >= 2 || (head.length === 1 && match === 1)) rows.shift();
+    }
+    return rows;
+  }
+
+  // 貼り付け行を基礎データの行オブジェクトへ変換する。
+  // existingNames: 既存の名前一覧（クラス/教員/教室の重複を避ける。省略可）
+  // 戻り値 { rows: [...], skipped: 件数 }
+  function stPasteToBaseRows(kind, pasteRows, existingNames) {
+    var fields = ST_BASE_FIELDS[kind];
+    if (!fields) return { rows: [], skipped: 0 };
+    var seen = {};
+    (existingNames || []).forEach(function (n) { if (n) seen[n] = 1; });
+    var out = [], skipped = 0;
+    (pasteRows || []).forEach(function (cells) {
+      var row = {};
+      fields.forEach(function (f, i) {
+        var v = cells[i] === undefined ? '' : cells[i];
+        if (f === 'partTime' || f === 'general') row[f] = truthyCell(v);
+        else if (f === 'units') row[f] = parseNum(v, 1);
+        else if (f === 'kno') row[f] = parseNum(v, str(v));
+        else row[f] = str(v);
+      });
+      // 名前が必須の表は空行を飛ばす。コマ条件等は科目・クラス・教員のどれか必須
+      if ((kind === 'classes' || kind === 'teachers' || kind === 'rooms') && !row.name) { skipped++; return; }
+      if (kind === 'koma' && !row.subject && !row.className && !row.teacher) { skipped++; return; }
+      if (kind === 'jijo' && !row.a && !row.b && !row.teacher) { skipped++; return; }
+      if (kind === 'curriculum' && !row.subject) { skipped++; return; }
+      if (row.name) {
+        if (seen[row.name]) { skipped++; return; }
+        seen[row.name] = 1;
+      }
+      out.push(row);
+    });
+    return { rows: out, skipped: skipped };
+  }
+
+  // カリキュラムからコマ条件を一括生成する（教員は未定 ''）。
+  // カリキュラムの学年(科)に一致するクラス（学年 or 科・コースが一致）ごとに1行。
+  // 一致クラスが無ければクラス空欄で1行。既に同じクラス×科目のコマ条件がある場合は作らない。
+  function stKomaFromCurriculum(project) {
+    var base = project.base || {};
+    var classes = base.classes || [];
+    var existing = {};
+    var maxKno = 0;
+    (base.koma || []).concat(base.jijo || []).forEach(function (r) {
+      var n = parseNum(r.kno, 0);
+      if (n > maxKno) maxKno = n;
+    });
+    (base.koma || []).forEach(function (r) {
+      existing[str(r.className) + '|' + str(r.subject)] = 1;
+    });
+    var out = [];
+    (base.curriculum || []).forEach(function (c) {
+      var subject = str(c.subject);
+      if (!subject) return;
+      var targets = classes.filter(function (cl) {
+        return str(c.grade) !== '' && (str(cl.grade) === str(c.grade) || str(cl.course) === str(c.grade));
+      });
+      if (!targets.length) targets = [{ name: '', grade: str(c.grade) }];
+      targets.forEach(function (cl) {
+        var key = str(cl.name) + '|' + subject;
+        if (existing[key]) return;
+        existing[key] = 1;
+        maxKno += 1;
+        out.push({
+          kno: maxKno,
+          grade: str(cl.grade) || str(c.grade),
+          className: str(cl.name),
+          subject: subject,
+          units: parseNum(c.units, 1),
+          teacher: '',
+          roomCond: ''
+        });
+      });
+    });
+    return out;
+  }
+
   var STCore = {
     stParseQWorkbook: stParseQWorkbook,
     stGroups: stGroups,
@@ -9336,6 +9552,12 @@
     stStats: stStats,
     stBuildViews: stBuildViews,
     stExportSheets: stExportSheets,
+    stBaseOnlyCopy: stBaseOnlyCopy,
+    stParsePasteRows: stParsePasteRows,
+    stPasteToBaseRows: stPasteToBaseRows,
+    stKomaFromCurriculum: stKomaFromCurriculum,
+    ST_BASE_FIELDS: ST_BASE_FIELDS,
+    ST_BASE_HEADERS: ST_BASE_HEADERS,
     slotLabel: slotLabel
   };
 
@@ -9344,7 +9566,7 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
     // ==========================================
-    // 時間割作成ソフトSONTAKU v0.2.1（時間割作成補助Qを基にしています）
+    // 時間割作成ソフトSONTAKU v0.3.0（時間割作成補助Qを基にしています）
     // ==========================================
     const stAppView = document.getElementById('stAppView');
     const ST_DAYS = ['月', '火', '水', '木', '金'];
@@ -9355,6 +9577,66 @@
     let stSelected = null;      // {groupKey, unitIdx}
     let stUndoStack = [];
     let stRedoStack = [];
+    // 上下2画面・待機側位置（v0.3.0。設定はlocalStorageにユーザー別保存）
+    let stSplit = false;
+    let stSplitRatio = 0.5;          // 上ペインの割合
+    let stWaitingPos = 'bottom';     // 'bottom' | 'right'
+    let stActivePane = 0;
+    let stChecked = [{ allClass: {}, allTeacher: {} }, { allClass: {}, allTeacher: {} }];
+    let stOnlyChecked = [false, false];
+    function stPrefsKey() { return 'sontaku-prefs:' + (sessionAuth.userId || ''); }
+    function stLoadPrefs() {
+      try {
+        const prefs = JSON.parse(localStorage.getItem(stPrefsKey()) || 'null') || {};
+        stSplit = Boolean(prefs.split);
+        if (prefs.splitRatio > 0.15 && prefs.splitRatio < 0.85) stSplitRatio = prefs.splitRatio;
+        stWaitingPos = prefs.waitingPos === 'right' ? 'right' : 'bottom';
+      } catch (err) { /* 読めなくても既定値で動く */ }
+    }
+    function stSavePrefs() {
+      try {
+        localStorage.setItem(stPrefsKey(), JSON.stringify({
+          split: stSplit, splitRatio: stSplitRatio, waitingPos: stWaitingPos
+        }));
+      } catch (err) { /* 保存できなくても動作は続ける */ }
+    }
+    function stApplyLayoutPrefs() {
+      stEl('stPane1').classList.toggle('hidden', !stSplit);
+      stEl('stSplitDivider').classList.toggle('hidden', !stSplit);
+      stEl('stPaneLabel0').textContent = stSplit ? '上画面' : '表示';
+      const layout = stEl('stPlaceLayout');
+      layout.classList.toggle('st-waiting-right', stWaitingPos === 'right');
+      layout.classList.toggle('st-waiting-bottom', stWaitingPos !== 'right');
+      stEl('stWaitingPosBtn').textContent = '待機側: ' + (stWaitingPos === 'right' ? '右' : '下')
+        + '（クリックで切替）';
+      stEl('stSplitBtn').textContent = (stSplit ? '⧉ 上下2画面: ON' : '⧉ 上下2画面: OFF')
+        + stKeySuffix('splitView');
+      [0, 1].forEach(i => {
+        stEl('stPane' + i).classList.toggle('st-pane-active', stSplit && stActivePane === i);
+        const wrap = stEl('stPaneWrap' + i);
+        if (stSplit) {
+          const totalVh = 72;
+          wrap.style.height = ((i === 0 ? stSplitRatio : 1 - stSplitRatio) * totalVh) + 'vh';
+          wrap.style.maxHeight = 'none';
+        } else {
+          wrap.style.height = '';
+          wrap.style.maxHeight = '';
+        }
+      });
+    }
+    function stToggleSplit() {
+      stSplit = !stSplit;
+      if (stSplit) {
+        // 典型形: 上=全体時間割、下=先生ごとの時間割
+        if (stEl('stViewKind0').value === 'class') stEl('stViewKind0').value = 'allClass';
+        stSetupViewTargets();
+      } else {
+        stActivePane = 0;
+      }
+      stSavePrefs();
+      stApplyLayoutPrefs();
+      stRenderGrid();
+    }
 
     function stEl(id) { return document.getElementById(id); }
     function stAuth() { return { userId: sessionAuth.userId, password: sessionAuth.password }; }
@@ -9376,6 +9658,8 @@
       }
       showScreen('st');
       stLoadShortcuts();
+      stLoadPrefs();
+      stApplyLayoutPrefs();
       stUpdateShortcutLabels();
       stShowList();
       await stLoadList();
@@ -9409,11 +9693,13 @@
         + '<td style="white-space:nowrap;">'
         + '<button type="button" class="btn-primary" style="padding:5px 12px;" data-st-open="' + escapeHtml(p.id) + '">開く</button> '
         + '<button type="button" class="btn-outline" style="padding:5px 12px;" data-st-copy="' + escapeHtml(p.id) + '">複製</button> '
+        + '<button type="button" class="btn-outline" style="padding:5px 12px;" data-st-basecopy="' + escapeHtml(p.id) + '">基礎データのみ複製</button> '
         + '<button type="button" class="btn-danger" style="padding:5px 12px;" data-st-del="' + escapeHtml(p.id) + '">削除</button>'
         + '</td></tr>'
       ).join('');
       tbody.querySelectorAll('[data-st-open]').forEach(b => b.addEventListener('click', () => stOpenProject(b.dataset.stOpen, false)));
       tbody.querySelectorAll('[data-st-copy]').forEach(b => b.addEventListener('click', () => stOpenProject(b.dataset.stCopy, true)));
+      tbody.querySelectorAll('[data-st-basecopy]').forEach(b => b.addEventListener('click', () => stOpenProject(b.dataset.stBasecopy, 'base')));
       tbody.querySelectorAll('[data-st-del]').forEach(b => b.addEventListener('click', () => stDeleteProject(b.dataset.stDel)));
     }
     async function stOpenProject(id, asCopy) {
@@ -9421,10 +9707,16 @@
       try {
         const res = await callGas(Object.assign({ action: 'stLoadProject', id }, stAuth()));
         if (res.status !== 'success') throw new Error(res.message || '読み込みに失敗しました。');
-        const project = JSON.parse(res.json);
-        if (asCopy) project.name = (project.name || res.name || '') + ' のコピー';
+        let project = JSON.parse(res.json);
+        if (asCopy === 'base') {
+          project = STCore.stBaseOnlyCopy(project);
+        } else if (asCopy) {
+          project.name = (project.name || res.name || '') + ' のコピー';
+        }
         stStartEditor(project, asCopy ? null : id);
-        stMsg('', '', asCopy ? '複製しました。保存すると新しいプロジェクトとして登録されます。' : '');
+        stMsg('', '', asCopy === 'base'
+          ? '基礎データのみ複製しました（配置はすべて待機側、事情コマ∴は引き継ぎ）。保存すると新しいプロジェクトとして登録されます。'
+          : asCopy ? '複製しました。保存すると新しいプロジェクトとして登録されます。' : '');
       } catch (err) {
         stMsg('', 'エラー: ' + err.message);
       }
@@ -9480,6 +9772,11 @@
       stDirty = !id;
       stSelected = null;
       stLastCell = null;
+      stChecked = [{ allClass: {}, allTeacher: {} }, { allClass: {}, allTeacher: {} }];
+      stOnlyChecked = [false, false];
+      stEl('stOnlyChecked0').checked = false;
+      stEl('stOnlyChecked1').checked = false;
+      stActivePane = 0;
       stUndoStack = [];
       stRedoStack = [];
       stEl('stListPanel').classList.add('hidden');
@@ -9577,19 +9874,97 @@
 
     // --- 配置画面 ---
     function stSetupViewTargets() {
-      const kind = stEl('stViewKind').value;
-      const sel = stEl('stViewTarget');
-      const prev = sel.value;
-      let names = [];
-      if (kind === 'class') names = stProject.base.classes.map(c => c.name);
-      else if (kind === 'teacher') names = stProject.base.teachers.map(t => t.name);
-      else if (kind === 'room') names = stProject.base.rooms.map(r => r.name);
-      sel.innerHTML = names.map(n => '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>').join('');
-      if (names.includes(prev)) sel.value = prev;
-      sel.disabled = kind.startsWith('all');
+      [0, 1].forEach(i => {
+        const kind = stEl('stViewKind' + i).value;
+        const sel = stEl('stViewTarget' + i);
+        const prev = sel.value;
+        let names = [];
+        if (kind === 'class') names = stProject.base.classes.map(c => c.name);
+        else if (kind === 'teacher') names = stProject.base.teachers.map(t => t.name);
+        else if (kind === 'room') names = stProject.base.rooms.map(r => r.name);
+        sel.innerHTML = names.map(n => '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>').join('');
+        if (names.includes(prev)) sel.value = prev;
+        sel.disabled = kind.startsWith('all');
+        const allKind = kind.startsWith('all');
+        stEl('stOnlyChecked' + i).disabled = !allKind;
+        stEl('stCheckRelated' + i).disabled = !allKind;
+        stEl('stClearChecks' + i).disabled = !allKind;
+      });
     }
-    stEl('stViewKind').addEventListener('change', () => { stSetupViewTargets(); stRenderGrid(); });
-    stEl('stViewTarget').addEventListener('change', stRenderGrid);
+    [0, 1].forEach(i => {
+      stEl('stViewKind' + i).addEventListener('change', () => {
+        stActivePane = i;
+        stSetupViewTargets();
+        stApplyLayoutPrefs();
+        stRenderGrid();
+      });
+      stEl('stViewTarget' + i).addEventListener('change', () => { stActivePane = i; stRenderGrid(); });
+      stEl('stOnlyChecked' + i).addEventListener('change', (e) => {
+        stOnlyChecked[i] = e.target.checked;
+        stActivePane = i;
+        stRenderGrid();
+      });
+      stEl('stCheckRelated' + i).addEventListener('click', () => stCheckRelated(i));
+      stEl('stClearChecks' + i).addEventListener('click', () => {
+        const kind = stEl('stViewKind' + i).value;
+        if (stChecked[i][kind]) stChecked[i][kind] = {};
+        stRenderGrid();
+      });
+      stEl('stPane' + i).addEventListener('pointerdown', () => {
+        if (stActivePane !== i) { stActivePane = i; stApplyLayoutPrefs(); }
+      });
+    });
+    stEl('stSplitBtn').addEventListener('click', stToggleSplit);
+    stEl('stWaitingPosBtn').addEventListener('click', () => {
+      stWaitingPos = stWaitingPos === 'right' ? 'bottom' : 'right';
+      stSavePrefs();
+      stApplyLayoutPrefs();
+    });
+    // 分割比率のドラッグ調整
+    stEl('stSplitDivider').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const startY = e.clientY;
+      const startRatio = stSplitRatio;
+      const totalPx = window.innerHeight * 0.72;
+      const move = (ev) => {
+        stSplitRatio = Math.min(0.85, Math.max(0.15, startRatio + (ev.clientY - startY) / totalPx));
+        stApplyLayoutPrefs();
+      };
+      const up = () => {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        stSavePrefs();
+      };
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+    });
+    // 選択中コマの関係者（担当教員/クラス）をチェックする。
+    // paneIdx指定時はそのペイン、未指定時は全体表のペインすべてに適用。
+    function stCheckRelated(paneIdx) {
+      if (!stSelected) {
+        stMsg('', '', '先にコマを選択してください。関係者（担当教員・クラス）をチェックします。');
+        return;
+      }
+      const g = STCore.stGroups(stProject).find(x => x.key === stSelected.groupKey);
+      if (!g) return;
+      const panes = paneIdx === undefined ? [0, 1] : [paneIdx];
+      let applied = 0;
+      panes.forEach(i => {
+        if (i === 1 && !stSplit) return;
+        const kind = stEl('stViewKind' + i).value;
+        const names = kind === 'allTeacher' ? (g.teachers || [])
+          : kind === 'allClass' ? (g.classes || []) : null;
+        if (!names) return;
+        names.forEach(n => { stChecked[i][kind][n] = true; });
+        applied++;
+      });
+      if (!applied) {
+        stMsg('', '', '関係者チェックは全体表（全クラス／全教員）の画面で使えます。');
+        return;
+      }
+      stRenderGrid();
+    }
+    stEl('stCheckRelatedBtn').addEventListener('click', () => stCheckRelated());
 
     function stGroupLabel(g) {
       const subj = (g.subjects || []).join('・');
@@ -9614,10 +9989,7 @@
     }
     function stRenderGrid() {
       if (!stProject) return;
-      const kind = stEl('stViewKind').value;
       const views = STCore.stBuildViews(stProject);
-      const table = stEl('stGrid');
-      // 選択中コマの置ける場所を判定
       let placeable = null;
       if (stSelected) {
         placeable = [];
@@ -9625,6 +9997,13 @@
           placeable.push(STCore.stCheckPlacement(stProject, stSelected.groupKey, stSelected.unitIdx, slot));
         }
       }
+      stRenderPane(0, views, placeable);
+      if (stSplit) stRenderPane(1, views, placeable);
+      stRenderSelectedBar();
+    }
+    function stRenderPane(i, views, placeable) {
+      const kind = stEl('stViewKind' + i).value;
+      const table = stEl('stGrid' + i);
       const cellAttrs = (cell, slot) => {
         let cls = 'st-cell';
         let title = '';
@@ -9645,20 +10024,32 @@
       let html = '';
       if (kind.startsWith('all')) {
         const src = kind === 'allClass' ? views.byClass : views.byTeacher;
-        const names = kind === 'allClass'
+        let names = kind === 'allClass'
           ? stProject.base.classes.map(c => c.name)
           : stProject.base.teachers.map(t => t.name);
+        const checked = stChecked[i][kind] || {};
+        const checkedCount = names.filter(n => checked[n]).length;
+        if (stOnlyChecked[i]) names = names.filter(n => checked[n]);
         html += '<tr><th class="st-rowhead"></th>' + ST_DAYS.map(d => '<th colspan="7">' + d + '</th>').join('') + '</tr>';
         html += '<tr><th class="st-rowhead"></th>' + ST_DAYS.map(() => [1,2,3,4,5,6,7].map(p => '<th>' + p + '</th>').join('')).join('') + '</tr>';
+        if (!names.length) {
+          html += '<tr><td colspan="36" style="color:var(--text-muted);">チェックした行がありません。行頭のチェックボックスで表示したい行を選んでください。</td></tr>';
+        }
         names.forEach(name => {
           const cells = src[name] || [];
-          html += '<tr><th class="st-rowhead">' + escapeHtml(name) + '</th>'
+          const isChecked = Boolean(checked[name]);
+          html += '<tr><th class="st-rowhead' + (isChecked ? ' st-rowhead-checked' : '') + '">'
+            + '<input type="checkbox" class="st-row-check" data-st-rowcheck="' + escapeHtml(name) + '"'
+            + (isChecked ? ' checked' : '') + ' title="この行をチェック（チェックした行だけ表示に使います）">'
+            + escapeHtml(name) + '</th>'
             + cells.map((cell, slot) => '<td' + cellAttrs(cell, slot) + ' data-st-target="' + escapeHtml(name) + '">' + stCellHtml(cell) + '</td>').join('')
             + '</tr>';
         });
-        stEl('stGridHint').textContent = '全体表でもコマをクリックして選択・移動できます。';
+        stEl('stGridHint' + i).textContent = '全体表でもコマをクリックして選択・移動できます。'
+          + '行頭チェック ' + checkedCount + ' 件'
+          + (stOnlyChecked[i] ? '（チェックした行だけ表示中）' : '（「チェックした行だけ表示」で絞り込めます）') + '。';
       } else {
-        const target = stEl('stViewTarget').value;
+        const target = stEl('stViewTarget' + i).value;
         const src = kind === 'class' ? views.byClass : kind === 'teacher' ? views.byTeacher : views.byRoom;
         const cells = src[target] || [];
         html += '<tr><th class="st-rowhead">' + escapeHtml(target) + '</th>' + [1,2,3,4,5,6,7].map(p => '<th>' + p + '限</th>').join('') + '</tr>';
@@ -9670,15 +10061,21 @@
           }
           html += '</tr>';
         });
-        stEl('stGridHint').textContent = kind === 'teacher'
+        stEl('stGridHint' + i).textContent = kind === 'teacher'
           ? '空きセルをクリックすると事情コマ（∴ 勤務不可）を作れます。∴をクリックすると削除できます。セルを選んで' + stKeySuffix('blocker') + 'キーでも作成・削除できます。'
           : '';
       }
       table.innerHTML = html;
       table.querySelectorAll('td[data-st-slot]').forEach(td => {
-        td.addEventListener('click', () => stCellClick(td));
+        td.addEventListener('click', () => stCellClick(td, i));
       });
-      stRenderSelectedBar();
+      table.querySelectorAll('[data-st-rowcheck]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          stChecked[i][kind][chk.dataset.stRowcheck] = chk.checked;
+          stRenderGrid();
+        });
+        chk.addEventListener('click', (e) => e.stopPropagation());
+      });
     }
     function stRenderSelectedBar() {
       const bar = stEl('stSelectedBar');
@@ -9700,12 +10097,14 @@
     }
     stEl('stDeselectBtn').addEventListener('click', stDoDeselect);
     stEl('stToWaitingBtn').addEventListener('click', stDoToWaiting);
-    function stCellClick(td) {
+    function stCellClick(td, paneIdx) {
+      const i = paneIdx || 0;
+      stActivePane = i;
       const slot = Number(td.dataset.stSlot);
-      const kind = stEl('stViewKind').value;
+      const kind = stEl('stViewKind' + i).value;
       stLastCell = {
         slot,
-        teacherName: (kind === 'teacher') ? stEl('stViewTarget').value
+        teacherName: (kind === 'teacher') ? stEl('stViewTarget' + i).value
           : (kind === 'allTeacher') ? td.dataset.stTarget : null
       };
       // 選択中コマの移動先クリック
@@ -9750,7 +10149,7 @@
         return;
       }
       // 事情コマの作成・削除（教員ビュー/全体表教員）
-      const teacherName = (kind === 'teacher') ? stEl('stViewTarget').value
+      const teacherName = (kind === 'teacher') ? stEl('stViewTarget' + i).value
         : (kind === 'allTeacher') ? td.dataset.stTarget : null;
       if (!teacherName) return;
       if (td.dataset.stBlocker) {
@@ -9817,7 +10216,10 @@
       const kind = stEl('stBaseKind').value;
       const cols = ST_BASE_COLS[kind];
       const rows = stProject.base[kind] || [];
-      let html = '<thead><tr>' + cols.map(c => '<th>' + c[1] + '</th>').join('') + '<th>削除</th></tr></thead><tbody>';
+      stEl('stPasteHint').textContent = '列の順序: ' + cols.map(c => c[1]).join(' ／ ')
+        + '。Excelで範囲をコピーして貼り付けると、この表の末尾に追加されます（見出し行は自動で読み飛ばし、'
+        + 'クラス・教員・教室は同名の重複を避けます）。非常勤・一般可の列は「○」でONになります。';
+      let html = '<thead><tr>' + cols.map(c => '<th>' + c[1] + '</th>').join('') + '<th>複製</th><th>削除</th></tr></thead><tbody>';
       rows.forEach((r, i) => {
         html += '<tr>' + cols.map(([field]) => {
           if (field === 'partTime' || field === 'general') {
@@ -9825,6 +10227,7 @@
           }
           return '<td><input type="text" style="width:100%; min-width:70px;" data-st-base="' + i + '" data-field="' + field + '" value="' + escapeHtml(r[field] == null ? '' : r[field]) + '"></td>';
         }).join('')
+        + '<td><button type="button" class="btn-outline" data-st-base-dup="' + i + '">複製</button></td>'
         + '<td><button type="button" class="btn-danger" data-st-base-del="' + i + '">削除</button></td></tr>';
       });
       html += '</tbody>';
@@ -9839,6 +10242,27 @@
           else stProject.base[kind][i][field] = inp.value.trim();
           stMarkDirty();
           stSetupViewTargets();
+        });
+      });
+      table.querySelectorAll('[data-st-base-dup]').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.stBaseDup);
+          stPushUndo();
+          const row = JSON.parse(JSON.stringify(stProject.base[kind][i]));
+          if (kind === 'koma' || kind === 'jijo') {
+            // 複製は新しい固有番号にする（同時開講にしたい場合は固有番号を手で揃える）
+            let maxKno = 0;
+            (stProject.base.koma || []).concat(stProject.base.jijo || []).forEach(r => {
+              const n = Number(r.kno); if (isFinite(n) && n > maxKno) maxKno = n;
+            });
+            row.kno = maxKno + 1;
+          }
+          if (row.name) row.name = row.name + ' のコピー';
+          stProject.base[kind].splice(i + 1, 0, row);
+          stMarkDirty();
+          stRenderBaseTable();
+          stSetupViewTargets();
+          stRenderAll();
         });
       });
       table.querySelectorAll('[data-st-base-del]').forEach(b => {
@@ -9872,6 +10296,53 @@
       stMarkDirty();
       stRenderAll();
       stMsg('', '', '待機側を生成しました。コマ配置タブで配置してください。');
+    });
+
+    stEl('stPasteBtn').addEventListener('click', () => {
+      const kind = stEl('stBaseKind').value;
+      const text = stEl('stPasteArea').value;
+      if (!text.trim()) { alert('貼り付け欄が空です。Excelで範囲をコピーして貼り付けてください。'); return; }
+      const existing = (stProject.base[kind] || []).map(r => r.name).filter(Boolean);
+      const result = STCore.stPasteToBaseRows(kind, STCore.stParsePasteRows(text, kind), existing);
+      if (!result.rows.length) {
+        alert('追加できる行がありませんでした（重複・空行のみの可能性があります）。');
+        return;
+      }
+      if (kind === 'koma' || kind === 'jijo') {
+        // 固有番号が空欄の行には新しい番号を振る（空欄同士が同時開講に束ならないように）
+        let maxKno = 0;
+        (stProject.base.koma || []).concat(stProject.base.jijo || []).forEach(r => {
+          const n = Number(r.kno); if (isFinite(n) && n > maxKno) maxKno = n;
+        });
+        result.rows.forEach(r => { if (r.kno === '' || r.kno == null) r.kno = ++maxKno; });
+      }
+      stPushUndo();
+      stProject.base[kind] = (stProject.base[kind] || []).concat(result.rows);
+      stEl('stPasteArea').value = '';
+      stMarkDirty();
+      stRenderBaseTable();
+      stSetupViewTargets();
+      stRenderAll();
+      stMsg('', '', result.rows.length + '行を追加しました'
+        + (result.skipped ? '（重複・空行 ' + result.skipped + '行は飛ばしました）' : '') + '。');
+    });
+    stEl('stGenKomaBtn').addEventListener('click', () => {
+      const rows = STCore.stKomaFromCurriculum(stProject);
+      if (!rows.length) {
+        alert('生成できるコマ条件がありませんでした。カリキュラム表とクラス表を確認してください'
+          + '（同じクラス×科目のコマ条件が既にある分は作りません）。');
+        return;
+      }
+      if (!confirm('カリキュラムからコマ条件を' + rows.length + '行生成します（教員は未定）。'
+        + '生成後はコマ条件表で教員を割り当て、「コマ条件から待機側を生成」で配置を作ってください。よろしいですか？')) return;
+      stPushUndo();
+      stProject.base.koma = (stProject.base.koma || []).concat(rows);
+      stEl('stBaseKind').value = 'koma';
+      stMarkDirty();
+      stRenderBaseTable();
+      stSetupViewTargets();
+      stRenderAll();
+      stMsg('', '', 'コマ条件を' + rows.length + '行生成しました。教員欄を割り当ててください。');
     });
 
     // --- 出力 ---
@@ -9915,6 +10386,7 @@
       { id: 'viewTeacher',  label: '表示: 教員別',                   def: { code: 'Digit2' } },
       { id: 'viewRoom',     label: '表示: 教室別',                   def: { code: 'Digit3' } },
       { id: 'viewAll',      label: '表示: 全体表（全クラス⇔全教員）', def: { code: 'Digit4' } },
+      { id: 'splitView',    label: '上下2画面の切替',               def: { code: 'KeyD' } },
       { id: 'undo',         label: '元に戻す',                       def: { code: 'KeyZ', ctrl: true } },
       { id: 'redo',         label: 'やり直す',                       def: { code: 'KeyY', ctrl: true } },
       { id: 'save',         label: '保存',                           def: { code: 'KeyS', ctrl: true } }
@@ -10055,10 +10527,13 @@
         room: ['教室別', 'viewRoom'],
         allClass: ['全体表（全クラス）', 'viewAll'], allTeacher: ['全体表（全教員）', 'viewAll']
       };
-      Array.from(stEl('stViewKind').options).forEach(opt => {
-        const v = viewLabels[opt.value];
-        if (v) opt.textContent = v[0] + stKeySuffix(v[1]);
+      [0, 1].forEach(i => {
+        Array.from(stEl('stViewKind' + i).options).forEach(opt => {
+          const v = viewLabels[opt.value];
+          if (v) opt.textContent = v[0] + stKeySuffix(v[1]);
+        });
       });
+      stApplyLayoutPrefs();
       if (stProject) stRenderGrid();
     }
 
@@ -10192,7 +10667,7 @@
       stEl('stPanelPlace').classList.remove('hidden');
       stEl('stPanelBase').classList.add('hidden');
       stEl('stPanelOut').classList.add('hidden');
-      const sel = stEl('stViewKind');
+      const sel = stEl('stViewKind' + stActivePane);
       if (kind === 'all') {
         sel.value = (sel.value === 'allClass') ? 'allTeacher' : 'allClass';
       } else {
@@ -10212,6 +10687,7 @@
         case 'viewTeacher': stDoViewSwitch('teacher'); break;
         case 'viewRoom': stDoViewSwitch('room'); break;
         case 'viewAll': stDoViewSwitch('all'); break;
+        case 'splitView': if (placeVisible) stToggleSplit(); break;
         case 'toWaiting': if (placeVisible) stDoToWaiting(); break;
         case 'waitingFirst': if (placeVisible) stDoWaitingCycle(1); break;
         case 'waitingPrev': if (placeVisible) stDoWaitingCycle(-1); break;
