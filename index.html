@@ -1202,6 +1202,17 @@
       animation: serverSpin 0.8s linear infinite;
     }
     @keyframes serverSpin { to { transform: rotate(360deg); } }
+
+    /* SONTAKU */
+    .st-grid { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    .st-grid th, .st-grid td { border: 1px solid var(--border-light, #e5e7eb); padding: 5px 3px; text-align: center; font-size: 0.8rem; vertical-align: middle; }
+    .st-grid th { background: #f3f4f6; font-weight: 700; }
+    .st-grid td { height: 44px; background: #fff; cursor: pointer; }
+    .st-grid td:hover { outline: 2px solid var(--accent, #2563eb); outline-offset: -2px; }
+    .st-grid th.st-rowhead { text-align: left; white-space: nowrap; width: 110px; }
+    .st-grid td.st-cell-selected { outline: 3px solid var(--accent, #2563eb); outline-offset: -3px; background: #eff6ff; }
+    .st-grid td.st-cell-ok { background: #dcfce7; }
+    .st-grid td.st-cell-ng { background: #fee2e2; }
   </style>
 </head>
 <body>
@@ -1322,9 +1333,9 @@
         <div id="tileSontaku" class="portal-tile">
           <div>
             <div class="tile-icon">🧩</div>
-            <div class="tile-title">時間割作成ソフトSONTAKU</div>
+            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.1.0</span></div>
             <div class="tile-desc">
-              年度の時間割を作成するソフトです。現在開発中です。
+              年度の時間割を作成するソフトです（教務権限のみ）。現在開発中です。
             </div>
           </div>
           <span class="tile-badge">🚧 工事中</span>
@@ -2306,6 +2317,130 @@
   <!-- 印刷用紙（印刷時のみ表示） -->
   <div id="jwPrintArea" class="jw-print-area"></div>
 
+  <!-- 時間割作成ソフトSONTAKU -->
+  <div id="stAppView" class="container-wide hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.1.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <span style="font-size:0.8rem; color:var(--text-muted);">時間割作成補助Qを基にしています</span>
+      </div>
+      <div id="stStatus" class="status-msg"></div>
+      <div id="stError" class="error-msg"></div>
+      <div id="stSuccess" class="success-msg"></div>
+
+      <!-- プロジェクト一覧 -->
+      <div id="stListPanel">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin:12px 0;">
+          <button type="button" id="stNewBtn" class="btn-primary" style="padding:8px 16px;">＋ 新規プロジェクト</button>
+          <label class="btn-outline" style="padding:8px 16px; cursor:pointer;">📥 Qファイル取り込み
+            <input type="file" id="stImportFile" accept=".xlsx,.xls,.xlsm" style="display:none;">
+          </label>
+          <button type="button" id="stReloadBtn" class="btn-outline" style="padding:8px 16px;">🔄 再読み込み</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="std-table" id="stProjectTable">
+            <thead><tr><th>プロジェクト名（案）</th><th>更新日時</th><th>更新者</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:10px;">
+          Qファイル（.xlsm）を選ぶと、基礎データと現在の時間割を取り込んで新しいプロジェクトを作ります。取り込んだだけでは保存されません。開いて内容を確認し、「保存」してください。
+        </p>
+      </div>
+
+      <!-- エディタ -->
+      <div id="stEditorPanel" class="hidden">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0;">
+          <button type="button" id="stBackBtn" class="btn-outline" style="padding:8px 14px;">← 一覧へ</button>
+          <input id="stProjectName" style="min-width:280px; font-weight:700;" placeholder="プロジェクト名（例：2027年度 第1案）">
+          <button type="button" id="stSaveBtn" class="btn-success" style="padding:8px 18px;">💾 保存</button>
+          <span id="stDirtyMark" style="color:#c0392b; font-weight:700;"></span>
+          <button type="button" id="stUndoBtn" class="btn-outline" style="padding:8px 12px;">↩ 元に戻す</button>
+          <button type="button" id="stRedoBtn" class="btn-outline" style="padding:8px 12px;">↪ やり直す</button>
+          <span id="stStats" style="font-size:0.85rem; color:var(--text-muted);"></span>
+        </div>
+
+        <div class="sub-tabs" style="margin-top:6px;">
+          <button type="button" class="sub-tab-btn active" data-sttab="place">コマ配置</button>
+          <button type="button" class="sub-tab-btn" data-sttab="base">基礎データ</button>
+          <button type="button" class="sub-tab-btn" data-sttab="out">出力・チェック</button>
+        </div>
+
+        <!-- 配置 -->
+        <div id="stPanelPlace">
+          <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:12px 0;">
+            <div class="form-group" style="margin:0;">
+              <label for="stViewKind">表示</label>
+              <select id="stViewKind">
+                <option value="class">クラス別</option>
+                <option value="teacher">教員別</option>
+                <option value="room">教室別</option>
+                <option value="allClass">全体表（全クラス）</option>
+                <option value="allTeacher">全体表（全教員）</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0; min-width:200px;">
+              <label for="stViewTarget">対象</label>
+              <select id="stViewTarget"></select>
+            </div>
+            <span style="font-size:0.85rem; color:var(--text-muted);">コマをクリックすると置ける場所が色で表示されます。緑の場所をクリックで移動します。</span>
+          </div>
+          <div id="stSelectedBar" class="hidden" style="border:1px solid var(--accent); border-radius:8px; padding:10px 14px; margin-bottom:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <strong id="stSelectedLabel"></strong>
+            <button type="button" id="stToWaitingBtn" class="btn-outline" style="padding:6px 12px;">待機側へ退避</button>
+            <button type="button" id="stDeselectBtn" class="btn-outline" style="padding:6px 12px;">選択解除</button>
+            <span id="stMoveReason" style="font-size:0.85rem; color:#c0392b;"></span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="st-grid" id="stGrid"></table>
+          </div>
+          <p id="stGridHint" style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;"></p>
+          <h3 style="margin:18px 0 6px;">待機側（未配置コマ）<span id="stWaitingCount" style="font-size:0.85rem; color:var(--text-muted); font-weight:400;"></span></h3>
+          <div id="stWaitingList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          <h3 style="margin:18px 0 6px;">違反チェック</h3>
+          <div id="stViolations" style="font-size:0.88rem;"></div>
+        </div>
+
+        <!-- 基礎データ -->
+        <div id="stPanelBase" class="hidden">
+          <div style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:12px 0;">
+            <div class="form-group" style="margin:0;">
+              <label for="stBaseKind">表</label>
+              <select id="stBaseKind">
+                <option value="classes">クラス表</option>
+                <option value="teachers">教員表（非常勤チェック）</option>
+                <option value="rooms">教室表</option>
+                <option value="koma">コマ条件表</option>
+                <option value="jijo">教員事情表（会議等）</option>
+                <option value="curriculum">カリキュラム表</option>
+              </select>
+            </div>
+            <button type="button" id="stBaseAddBtn" class="btn-outline" style="padding:8px 14px;">＋ 行追加</button>
+            <button type="button" id="stGenWaitingBtn" class="btn-outline" style="padding:8px 14px;">コマ条件から待機側を生成（配置を初期化）</button>
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted);">セルを直接編集できます。コマ条件の固有番号（kno）が同じ行は同時開講（同時展開・合併・TT）としてまとめて動きます。基礎データを変えたら「コマ条件から待機側を生成」で配置を作り直してください（既存の配置は消えます）。</p>
+          <div style="overflow:auto; max-height:65vh; margin-top:10px;">
+            <table class="std-table" id="stBaseTable"></table>
+          </div>
+        </div>
+
+        <!-- 出力 -->
+        <div id="stPanelOut" class="hidden">
+          <h3 style="margin:14px 0 8px;">Excel出力</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="stExportAllBtn" class="btn-primary" style="padding:9px 18px;">📥 全シート出力（教科別・クラス別・学年別・非常勤動静）</button>
+            <button type="button" id="stExportOnbinBtn" class="btn-outline" style="padding:9px 18px;">📥 教科別のみ（ONBIN登録用）</button>
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-top:8px;">教科別はONBINの時間割取り込み形式です（教員2行1組・右端に名前再掲・タイトル行に版名）。</p>
+          <h3 style="margin:18px 0 6px;">違反チェック</h3>
+          <div id="stViolations2" style="font-size:0.88rem;"></div>
+          <h3 style="margin:18px 0 6px;">取り込み時の警告</h3>
+          <div id="stWarnings" style="font-size:0.88rem; color:var(--text-muted);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="usersAppView" class="container-wide hidden">
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -2969,6 +3104,7 @@
       abcAppView.classList.toggle('hidden', screenName !== 'abc');
       jwAppView.classList.toggle('hidden', screenName !== 'jw');
       usersAppView.classList.toggle('hidden', screenName !== 'users');
+      stAppView.classList.toggle('hidden', screenName !== 'st');
       backToPortalBtn.classList.toggle('hidden', screenName === 'portal');
     }
 
@@ -2991,9 +3127,7 @@
 
     tileAbc.addEventListener('click', () => openAbcApp());
     tileJw.addEventListener('click', () => openJwApp());
-    document.getElementById('tileSontaku').addEventListener('click', () => {
-      alert('時間割作成ソフトSONTAKUは現在工事中です。公開までもうしばらくお待ちください。');
-    });
+    document.getElementById('tileSontaku').addEventListener('click', () => openStApp());
     tileUsers.addEventListener('click', () => openUsersApp());
 
     logoutBtn.addEventListener('click', () => {
@@ -3020,6 +3154,7 @@
       correctionAppView.classList.add('hidden');
       abcAppView.classList.add('hidden');
       jwResetOnLogout();
+      stResetOnLogout();
       usersAppView.classList.add('hidden');
       loginView.classList.remove('hidden');
     });
@@ -8039,6 +8174,1686 @@
       jwRecordsCache = [];
       jwAppView.classList.add('hidden');
     }
+
+/*
+ * 時間割作成ソフトSONTAKU 中核ロジック（純粋JS・依存なし）
+ * 時間割作成補助Qを基にしています（作者許諾: Qを基にした旨を明記し無料・非商用）。
+ *
+ * ブラウザではグローバル STCore、node では module.exports として使える。
+ * 入力 sheets は「シート名 -> 2次元配列（行×列、空セルは '' または null）」。
+ * SheetJS の XLSX.utils.sheet_to_json(ws, {header:1, defval:''}) 相当を想定。
+ *
+ * データモデルは ~/workspace/sontaku/DESIGN.md に従う。
+ * slot = 曜日index(月0..金4)*7 + (限-1)、週35枠固定。
+ */
+(function (global) {
+  'use strict';
+
+  var WEEKDAYS = ['月', '火', '水', '木', '金'];
+
+  /* ---------- 小道具 ---------- */
+
+  function str(v) {
+    if (v === null || v === undefined) return '';
+    return String(v).trim();
+  }
+  function cell(row, col) {
+    if (!row || col >= row.length) return '';
+    var v = row[col];
+    return v === null || v === undefined ? '' : v;
+  }
+  // 全角数字・文字列混じりの数値を読む。読めなければ def を返す。
+  function parseNum(v, def) {
+    if (typeof v === 'number' && isFinite(v)) return v;
+    var s = str(v).replace(/[０-９]/g, function (c) {
+      return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
+    });
+    if (s === '') return def;
+    var n = Number(s);
+    return isFinite(n) ? n : def;
+  }
+  function splitList(v) {
+    return str(v).split(',').map(function (x) { return x.trim(); })
+      .filter(function (x) { return x !== ''; });
+  }
+  function uniq(list) {
+    var seen = {}, out = [];
+    list.forEach(function (x) {
+      if (x !== '' && x !== null && x !== undefined && !seen[x]) { seen[x] = 1; out.push(x); }
+    });
+    return out;
+  }
+  function sortedSet(list) { return uniq(list).slice().sort(); }
+  function setEq(a, b) {
+    var x = sortedSet(a), y = sortedSet(b);
+    if (x.length !== y.length) return false;
+    for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+    return true;
+  }
+  function overlapCount(a, b) {
+    var set = {};
+    a.forEach(function (x) { set[x] = 1; });
+    return uniq(b).filter(function (x) { return set[x]; }).length;
+  }
+  function slotLabel(slot) {
+    if (typeof slot !== 'number' || slot < 0 || slot > 34) return '枠' + slot;
+    return WEEKDAYS[Math.floor(slot / 7)] + (slot % 7 + 1) + '限';
+  }
+  function cloneRow(r) { return JSON.parse(JSON.stringify(r)); }
+
+  /* ---------- グループ導出（stGroups の実体） ---------- */
+
+  function matomeRooms(project, kind, kno) {
+    var roomNames = {};
+    (project.base.rooms || []).forEach(function (r) { roomNames[r.name] = 1; });
+    var out = [];
+    (project.base.matome || []).forEach(function (m) {
+      if (String(m.kno) !== String(kno)) return;
+      if (m.kind && m.kind !== kind) return;
+      splitList(m.rooms).forEach(function (t) {
+        // 確保教室欄に紛れた単独の数字（教室条件の誤記）は教室名として扱わない
+        if (/^\d+$/.test(t) && !roomNames[t]) return;
+        out.push(t);
+      });
+    });
+    return uniq(out);
+  }
+
+  function groupLabel(kind, classes, subjects, teachers) {
+    if (kind === 'jijo') {
+      var b = subjects.join(','), a = classes.join(',');
+      if (b && a) return b + '（' + a + '）';
+      if (b || a) return b || a;
+      return teachers && teachers.length ? '教員事情（' + teachers.join(',') + '）' : '教員事情';
+    }
+    var s = subjects.join(',');
+    return classes.length ? s + '（' + classes.join(',') + '）' : s;
+  }
+
+  // base の koma / jijo 行群からグループ一覧を作る。placements の長さが
+  // 単位数を上回る場合（取り込み時の超過配置）はそちらを単位数とする。
+  function buildGroups(project) {
+    var groups = [];
+    [['koma', project.base.koma || []], ['jijo', project.base.jijo || []]].forEach(function (pair) {
+      var kind = pair[0], rows = pair[1];
+      var order = [], byKno = {};
+      rows.forEach(function (r) {
+        var k = String(r.kno);
+        if (!byKno[k]) { byKno[k] = []; order.push(k); }
+        byKno[k].push(r);
+      });
+      order.forEach(function (k) {
+        var rs = byKno[k];
+        var units = 0;
+        rs.forEach(function (r) { units = Math.max(units, parseNum(r.units, 0)); });
+        var key = (kind === 'koma' ? 'k' : 'j') + k;
+        var placed = (project.placements && project.placements[key]) || [];
+        var classes, subjects;
+        if (kind === 'koma') {
+          classes = uniq(rs.map(function (r) { return str(r.className); }));
+          subjects = uniq(rs.map(function (r) { return str(r.subject); }));
+        } else {
+          classes = uniq(rs.map(function (r) { return str(r.a); }));
+          subjects = uniq(rs.map(function (r) { return str(r.b); }));
+        }
+        var teachers = uniq(rs.map(function (r) { return str(r.teacher); }));
+        var placedCount = placed.filter(function (p) { return p; }).length;
+        groups.push({
+          key: key,
+          kno: rs[0].kno,
+          kind: kind,
+          units: Math.max(units, placed.length),
+          rows: rs,
+          subjects: subjects,
+          classes: classes,
+          teachers: teachers,
+          rooms: matomeRooms(project, kind, rs[0].kno),
+          roomCond: uniq(rs.map(function (r) { return str(r.roomCond); })).join(','),
+          label: groupLabel(kind, classes, subjects, teachers),
+          placedCount: placedCount,
+          waitingCount: Math.max(units, placed.length) - placedCount
+        });
+      });
+    });
+    return groups;
+  }
+
+  function stGroups(project) {
+    return buildGroups(project).map(function (g) {
+      return {
+        key: g.key, kno: g.kno, kind: g.kind, units: g.units, rows: g.rows,
+        subjects: g.subjects, classes: g.classes, teachers: g.teachers,
+        rooms: g.rooms, label: g.label,
+        placedCount: g.placedCount, waitingCount: g.waitingCount
+      };
+    });
+  }
+
+  function eachPlacement(project, groups, cb) {
+    var byKey = {};
+    groups.forEach(function (g) { byKey[g.key] = g; });
+    Object.keys(project.placements || {}).forEach(function (key) {
+      var g = byKey[key];
+      if (!g) return;
+      (project.placements[key] || []).forEach(function (p, unitIdx) {
+        if (p && typeof p.slot === 'number') cb(g, unitIdx, p);
+      });
+    });
+  }
+
+  /* ---------- 一般教室プール ---------- */
+
+  function generalRoomSet(project) {
+    var set = {}, count = 0;
+    (project.base.rooms || []).forEach(function (r) {
+      if (r.general) { set[r.name] = 1; count++; }
+    });
+    return { set: set, count: count };
+  }
+  // rooms 配列が使う一般教室の数。'一般' は1、'一般(n)' は n と数える。
+  function countGeneralUse(rooms, generalSet) {
+    var n = 0;
+    (rooms || []).forEach(function (t) {
+      var m = /^一般\((\d+)\)$/.exec(t);
+      if (m) n += parseInt(m[1], 10);
+      else if (t === '一般' || generalSet[t]) n += 1;
+    });
+    return n;
+  }
+  function placementGeneralUse(p, group, generalSet) {
+    var rooms = (p && p.rooms && p.rooms.length) ? p.rooms : (group ? group.rooms : []);
+    return countGeneralUse(rooms, generalSet);
+  }
+
+  /* ---------- Qファイル取り込み ---------- */
+
+  function countBaseKoma(rows) {
+    var n = 0;
+    for (var i = 20; i < rows.length; i++) {
+      for (var c = 44; c <= 50; c++) {
+        if (str(cell(rows[i], c)) !== '') { n++; break; }
+      }
+    }
+    return n;
+  }
+  function countDefinitions(rows, needSubject) {
+    var n = 0;
+    rows.forEach(function (r) {
+      var id = parseNum(cell(r, 10), 0);
+      if (!(id > 0)) return;
+      if (needSubject) { if (str(cell(r, 12)) !== '') n++; }
+      else if (str(cell(r, 12)) !== '' || str(cell(r, 14)) !== '') n++;
+    });
+    return n;
+  }
+  function detectSheet(sheets, keyword, scoreFn) {
+    var best = null, bestScore = 0;
+    Object.keys(sheets).forEach(function (name) {
+      if (name.indexOf(keyword) < 0) return;
+      var rows = sheets[name] || [];
+      var score = scoreFn(rows);
+      if (score > bestScore) { bestScore = score; best = name; }
+    });
+    return best;
+  }
+
+  function projectNameFromSheets(sheets) {
+    var candidates = ['教科別', 'クラス別', '学年別', '非常勤動静'];
+    for (var i = 0; i < candidates.length; i++) {
+      var rows = sheets[candidates[i]];
+      if (!rows || !rows.length) continue;
+      var title = str(cell(rows[0], 0));
+      if (!title) continue;
+      // 例: 2026年度　中学高等学校時間割ver.教科別（10月26日改訂_最新ver.10/21）
+      //  -> 2026年度 中学高等学校（10月26日改訂）
+      var m = /^(.*?)時間割(?:ver\.[^（]*)?（([^）]*)）/.exec(title);
+      if (m) {
+        var head = m[1].replace(/[\s　]+/g, ' ').trim();
+        var tail = m[2].replace(/_最新ver\..*$/, '').trim();
+        return tail ? head + '（' + tail + '）' : head;
+      }
+      if (title.indexOf('時間割') >= 0) return title.replace(/ver\..*$/, '').trim();
+      return title;
+    }
+    return '';
+  }
+
+  function stParseQWorkbook(sheets) {
+    if (!sheets || typeof sheets !== 'object') {
+      throw new Error('シートデータがありません');
+    }
+    var warnings = [];
+    var baseName = detectSheet(sheets, '基デ', countBaseKoma);
+    if (!baseName) throw new Error('基デシート（コマ条件データのあるもの）が見つかりません');
+    var ttName = detectSheet(sheets, '時割', function (rows) {
+      return countDefinitions(rows, true) * 10000 + countDefinitions(rows, false);
+    });
+    if (!ttName) throw new Error('時割シート（コマ定義のあるもの）が見つかりません');
+
+    var brows = sheets[baseName] || [];
+    var trows = sheets[ttName] || [];
+
+    /* --- 基デ各表（データは index20 行目から、全行走査） --- */
+    var classes = [], teachers = [], rooms = [], curriculum = [],
+      koma = [], jijo = [], matome = [];
+    var seenClass = {}, seenTeacher = {}, seenRoom = {};
+
+    for (var i = 20; i < brows.length; i++) {
+      var r = brows[i] || [];
+      // クラス U-X = 20-23（学年, 科/コース, 組名, 表記）
+      var cName = str(cell(r, 23));
+      if (!cName && (str(cell(r, 20)) || str(cell(r, 22)))) {
+        cName = str(cell(r, 20)) + (str(cell(r, 21)) ? str(cell(r, 21)) : '') +
+          (str(cell(r, 22)) ? '-' + str(cell(r, 22)) : '');
+      }
+      if (cName) {
+        if (seenClass[cName]) warnings.push('クラス表に重複があります: ' + cName);
+        else {
+          seenClass[cName] = 1;
+          classes.push({
+            name: cName, grade: str(cell(r, 20)),
+            course: str(cell(r, 21)), group: str(cell(r, 22))
+          });
+        }
+      }
+      // 教員 Z-AA = 25-26（教科, 教員）
+      var tName = str(cell(r, 26));
+      if (tName) {
+        if (seenTeacher[tName]) warnings.push('教員表に重複があります: ' + tName);
+        else {
+          seenTeacher[tName] = 1;
+          teachers.push({ name: tName, partTime: false, subject: str(cell(r, 25)) });
+        }
+      }
+      // 教室 AF-AJ = 31-35（名, 種類, 一般可否, 可能人数, 可能クラス数）
+      var rName = str(cell(r, 31));
+      if (rName) {
+        if (seenRoom[rName]) warnings.push('教室表に重複があります: ' + rName);
+        else {
+          seenRoom[rName] = 1;
+          var gen = str(cell(r, 33));
+          rooms.push({
+            name: rName, kind: str(cell(r, 32)),
+            general: gen === '可' || gen === '○' || gen === '1' ||
+              gen.toLowerCase() === 'true' || str(cell(r, 32)) === '一般',
+            capacity: parseNum(cell(r, 34), ''),
+            classCount: parseNum(cell(r, 35), '')
+          });
+        }
+      }
+      // カリキュラム AM-AQ = 38-42（学年(科), 教科目, 科目表記, 単位, 必修か）
+      if (str(cell(r, 40)) || str(cell(r, 39))) {
+        curriculum.push({
+          grade: str(cell(r, 38)),
+          subject: str(cell(r, 40)) || str(cell(r, 39)),
+          category: str(cell(r, 39)),
+          units: parseNum(cell(r, 41), 0),
+          required: str(cell(r, 42))
+        });
+      }
+      // コマ条件 AS-AY = 44-50（学年, クラス, 科目, 単位, 教員, 固有番号, 教室条件）
+      if (str(cell(r, 45)) || str(cell(r, 46)) || str(cell(r, 48)) || str(cell(r, 49))) {
+        koma.push({
+          kno: parseNum(cell(r, 49), str(cell(r, 49))),
+          grade: str(cell(r, 44)),
+          className: str(cell(r, 45)),
+          subject: str(cell(r, 46)),
+          units: parseNum(cell(r, 47), 1),
+          teacher: str(cell(r, 48)),
+          roomCond: str(cell(r, 50))
+        });
+      }
+      // 教員事情 BA-BF = 52-57（事情A, 事情B, 単位, 教員, 固有番号, 教室条件）
+      if (str(cell(r, 52)) || str(cell(r, 53)) || str(cell(r, 55)) || str(cell(r, 56))) {
+        jijo.push({
+          kno: parseNum(cell(r, 56), str(cell(r, 56))),
+          a: str(cell(r, 52)),
+          b: str(cell(r, 53)),
+          units: parseNum(cell(r, 54), 1),
+          teacher: str(cell(r, 55)),
+          roomCond: str(cell(r, 57))
+        });
+      }
+      // まとめ BH-BS = 59-70
+      if (str(cell(r, 59)) !== '') {
+        var kindFlag = str(cell(r, 68));
+        var mRooms = str(cell(r, 70));
+        if (/^\d+$/.test(mRooms) && !seenRoom[mRooms]) {
+          warnings.push('まとめ表 kno=' + str(cell(r, 59)) +
+            ' の確保教室が数字「' + mRooms + '」のため教室として扱いません');
+        }
+        matome.push({
+          kno: parseNum(cell(r, 59), str(cell(r, 59))),
+          units: parseNum(cell(r, 60), 0),
+          kind: kindFlag === '1' ? 'jijo' : (kindFlag === '-1' ? 'koma' : ''),
+          dispFlag: str(cell(r, 61)).toLowerCase() === 'true',
+          dispClass: str(cell(r, 62)),
+          dispSubject: str(cell(r, 63)),
+          dispTeacher: str(cell(r, 64)),
+          targetClass: str(cell(r, 65)),
+          targetSubject: str(cell(r, 66)),
+          targetTeacher: str(cell(r, 67)),
+          roomCond: str(cell(r, 69)),
+          rooms: mRooms
+        });
+      }
+    }
+    // 固有番号が空の行には負の仮番号を振る（捨てない）
+    var autoKno = 0;
+    koma.concat(jijo).forEach(function (row) {
+      if (row.kno === '' || row.kno === null || row.kno === undefined) {
+        row.kno = --autoKno;
+        warnings.push('固有番号が空の行に仮番号 ' + row.kno + ' を振りました');
+      }
+    });
+
+    /* --- 非常勤動静シートから partTime 初期設定 --- */
+    var partSheet = null;
+    Object.keys(sheets).forEach(function (name) {
+      if (name.indexOf('非常勤') >= 0 && !partSheet) partSheet = name;
+    });
+    if (partSheet) {
+      var partNames = {};
+      (sheets[partSheet] || []).forEach(function (row) {
+        var v = str(cell(row, 0));
+        if (v && seenTeacher[v]) partNames[v] = 1;
+      });
+      teachers.forEach(function (t) { if (partNames[t.name]) t.partTime = true; });
+    }
+
+    var project = {
+      format: 'sontaku', version: 1,
+      name: projectNameFromSheets(sheets),
+      base: {
+        classes: classes, teachers: teachers, rooms: rooms,
+        curriculum: curriculum, koma: koma, jijo: jijo, matome: matome
+      },
+      placements: {},
+      blockers: [],
+      _warnings: warnings,
+      _source: { baseSheet: baseName, timetableSheet: ttName }
+    };
+
+    /* --- 時割シート内部定義 A-AA ---
+       K=ID(10), M=科目(12), N=クラス(13), O=教員(14),
+       U=単位(20), V=種別(21: -1授業/1事情), Z=教室条件(25), AA=確保教室(26) */
+    var defs = {}, defList = [];
+    trows.forEach(function (r) {
+      var id = parseNum(cell(r, 10), 0);
+      if (!(id > 0)) return;
+      var subject = str(cell(r, 12)), className = str(cell(r, 13)),
+        teacher = str(cell(r, 14)), kindFlag = parseNum(cell(r, 21), 0);
+      if (!subject && !className && !teacher && kindFlag !== -1 && kindFlag !== 1) return;
+      if (defs[id]) {
+        warnings.push('時割定義ID ' + id + ' が重複しているため後の行を無視しました');
+        return;
+      }
+      var def = {
+        id: id, subject: subject, className: className, teacher: teacher,
+        units: parseNum(cell(r, 20), 0), kindFlag: kindFlag,
+        roomCond: str(cell(r, 25)), roomsStr: str(cell(r, 26)),
+        slots: {}, roomOcc: {}, poolOcc: {}, teacherOcc: []
+      };
+      defs[id] = def;
+      defList.push(def);
+    });
+
+    /* --- グリッド列 -> slot 対応 ---
+       曜日行（AV列=47 の右、AX列=49 から曜日が並ぶ行）と翌行の限から作る。
+       配布版サンプルのような35枠未満（月3・水2・金2 等）でも
+       月〜金×7 の slot に写像できる。見出しが無ければ AX-CF を 0-34 とみなす。 */
+    var colSlot = {};
+    for (var hi = 0; hi < trows.length && !Object.keys(colSlot).length; hi++) {
+      var hrow = trows[hi] || [];
+      var weekdayCells = 0;
+      for (var c = 49; c <= 83; c++) {
+        if (WEEKDAYS.indexOf(str(cell(hrow, c))) >= 0) weekdayCells++;
+      }
+      if (weekdayCells < 3) continue;
+      var prow = trows[hi + 1] || [];
+      var map = {};
+      for (var c2 = 49; c2 <= 83; c2++) {
+        var wd = WEEKDAYS.indexOf(str(cell(hrow, c2)));
+        var period = parseNum(cell(prow, c2), 0);
+        if (wd >= 0 && period >= 1 && period <= 7) map[c2] = wd * 7 + (period - 1);
+      }
+      if (Object.keys(map).length >= 3) colSlot = map;
+    }
+    if (!Object.keys(colSlot).length) {
+      for (var c3 = 49; c3 <= 83; c3++) colSlot[c3] = c3 - 49;
+    }
+    var gridCols = Object.keys(colSlot).map(Number);
+
+    /* --- グリッド走査: AV列ラベルで段を判別、表示行+2 が定義ID行 ---
+       クラス名と教室名が重なる（クラス教室）ため、段の出現順
+       （クラス→教員→教室→一般プール）も併用する。 */
+    var classSet = {}, teacherSet = {}, roomSet = {};
+    classes.forEach(function (x) { classSet[x.name] = 1; });
+    teachers.forEach(function (x) { teacherSet[x.name] = 1; });
+    rooms.forEach(function (x) { roomSet[x.name] = 1; });
+    var seenClassLabel = {}, phase = 'pre', unknownIds = {};
+    trows.forEach(function (r, idx) {
+      var label = str(cell(r, 47));
+      if (!label || label === '（一般）' || label.indexOf('メニュー') >= 0) return;
+      var seg = null;
+      if ((phase === 'room' || phase === 'pool') && roomSet[label]) seg = 'room';
+      else if (teacherSet[label] && phase !== 'room' && phase !== 'pool') seg = 'teacher';
+      else if (classSet[label] && !seenClassLabel[label]) seg = 'class';
+      else if (roomSet[label]) seg = 'room';
+      else if (/^\d+$/.test(label)) seg = 'pool';
+      else if (phase === 'teacher') seg = 'teacher'; // 教員表に無い教員（名簿ずれ）
+      else if (phase === 'class' && classSet[label]) seg = 'class';
+      if (!seg) return;
+      phase = seg;
+      if (seg === 'class') seenClassLabel[label] = 1;
+      var idRow = trows[idx + 2] || [];
+      gridCols.forEach(function (col) {
+        var id = parseNum(cell(idRow, col), 0);
+        if (!(id > 0)) return;
+        var def = defs[id];
+        if (!def) { unknownIds[id] = 1; return; }
+        var slot = colSlot[col];
+        def.slots[slot] = 1;
+        if (seg === 'room') {
+          (def.roomOcc[slot] = def.roomOcc[slot] || []).push(label);
+        } else if (seg === 'pool') {
+          def.poolOcc[slot] = (def.poolOcc[slot] || 0) + 1;
+        } else if (seg === 'teacher') {
+          def.teacherOcc.push({ teacher: label, slot: slot });
+        }
+      });
+    });
+    Object.keys(unknownIds).forEach(function (id) {
+      warnings.push('グリッドに定義の無いコマID ' + id + ' があります');
+    });
+
+    /* --- 定義の配置枠と教室 --- */
+    function defSlots(def) {
+      return Object.keys(def.slots).map(Number).sort(function (a, b) { return a - b; });
+    }
+    function defRoomsAt(def, slot) {
+      var out = uniq(def.roomOcc[slot] || []);
+      var pool = def.poolOcc[slot] || 0;
+      for (var i = 0; i < pool; i++) out.push('一般');
+      if (out.length) return out;
+      // 教室段に現れない場合は定義の確保教室（AA列）を使う。
+      // 会議名など教室でないもの・単独数字は除き、一般(n) は「一般」×n に展開。
+      splitList(def.roomsStr).forEach(function (t) {
+        var m = /^一般\((\d+)\)$/.exec(t);
+        if (m) { for (var j = 0; j < parseInt(m[1], 10); j++) out.push('一般'); }
+        else if (t !== def.className && t !== def.subject && !/^\d+$/.test(t)) out.push(t);
+      });
+      return out;
+    }
+
+    /* --- グループへの多重集合マッチング ---
+       定義（クラス集合, 科目集合, 教員集合）とグループ（行群の集合）を照合する。
+       まず完全一致、次にクラス・科目一致で教員だけ違うもの（基デと時割の
+       教員ずれ）を、残り容量のあるグループへ割り当てる。 */
+    function makeMatchGroups(kind) {
+      var rows = kind === 'koma' ? koma : jijo;
+      var order = [], byKno = {};
+      rows.forEach(function (r) {
+        var k = String(r.kno);
+        if (!byKno[k]) {
+          byKno[k] = {
+            kind: kind, kno: r.kno, key: (kind === 'koma' ? 'k' : 'j') + k,
+            rows: [], units: 0, assigned: [], matchedDefs: {}
+          };
+          order.push(byKno[k]);
+        }
+        byKno[k].rows.push(r);
+        byKno[k].units = Math.max(byKno[k].units, parseNum(r.units, 0));
+      });
+      order.forEach(function (g) { refreshSignature(g); });
+      return order;
+    }
+    function refreshSignature(g) {
+      if (g.kind === 'koma') {
+        g.classes = uniq(g.rows.map(function (r) { return str(r.className); }));
+        g.subjects = uniq(g.rows.map(function (r) { return str(r.subject); }));
+      } else {
+        g.classes = uniq(g.rows.map(function (r) { return str(r.a); }));
+        g.subjects = uniq(g.rows.map(function (r) { return str(r.b); }));
+      }
+      g.teachers = uniq(g.rows.map(function (r) { return str(r.teacher); }));
+    }
+    function defSignature(kind, def) {
+      if (kind === 'koma') {
+        return {
+          classes: splitList(def.className),
+          subjects: splitList(def.subject),
+          teachers: splitList(def.teacher)
+        };
+      }
+      return {
+        classes: def.className ? [def.className] : [],
+        subjects: def.subject ? [def.subject] : [],
+        teachers: splitList(def.teacher)
+      };
+    }
+    function assignDefs(kind, groups, list) {
+      var unmatched = [];
+      [true, false].forEach(function (exact) {
+        var rest = [];
+        list.forEach(function (def) {
+          var sig = defSignature(kind, def);
+          var slots = defSlots(def);
+          var cand = groups.filter(function (g) {
+            if (!setEq(g.classes, sig.classes) || !setEq(g.subjects, sig.subjects)) return false;
+            return exact ? setEq(g.teachers, sig.teachers) : !setEq(g.teachers, sig.teachers);
+          });
+          if (!cand.length) { rest.push(def); return; }
+          // 残り容量で足りる候補を優先（足りる中では小さい方＝ベストフィット、
+          // 教員の重なりが多い方を優先）。足りなければ残り最大の候補へ超過配置。
+          cand.sort(function (a, b) {
+            var ra = a.units - a.assigned.length, rb = b.units - b.assigned.length;
+            var fa = ra >= slots.length ? 0 : 1, fb = rb >= slots.length ? 0 : 1;
+            if (fa !== fb) return fa - fb;
+            // 定義の単位数とグループ単位数が一致するものを優先し、
+            // 同じ署名のグループが複数ある場合は未マッチのものを優先する
+            var ua = a.units === def.units ? 0 : 1, ub = b.units === def.units ? 0 : 1;
+            if (ua !== ub) return ua - ub;
+            var ma = Object.keys(a.matchedDefs).length, mb = Object.keys(b.matchedDefs).length;
+            if (ma !== mb) return ma - mb;
+            var oa = overlapCount(a.teachers, sig.teachers),
+              ob = overlapCount(b.teachers, sig.teachers);
+            if (oa !== ob) return ob - oa;
+            return fa === 0 ? ra - rb : rb - ra;
+          });
+          var g = cand[0];
+          g.matchedDefs[def.id] = 1;
+          slots.forEach(function (slot) {
+            g.assigned.push({
+              slot: slot, rooms: defRoomsAt(def, slot),
+              defId: def.id, teacherSet: sortedSet(sig.teachers), exact: exact
+            });
+          });
+          if (slots.length && g.assigned.length > g.units) {
+            warnings.push('定義ID ' + def.id + '（' + (def.subject || def.className) +
+              '）の配置数がグループ kno=' + g.kno + ' の単位数を上回ります');
+          }
+        });
+        list = rest;
+      });
+      unmatched = list;
+      return unmatched;
+    }
+
+    function allocKno(kind) {
+      var rows = kind === 'koma' ? koma : jijo;
+      var max = 0;
+      rows.forEach(function (r) {
+        var n = parseNum(r.kno, 0);
+        if (n > max) max = n;
+      });
+      return max + 1;
+    }
+    // 行群の教員を新しい教員集合へ書き換える。対応付けできない場合は false。
+    function retargetTeachers(rows, newTeachers) {
+      var oldTeachers = uniq(rows.map(function (r) { return str(r.teacher); }));
+      if (setEq(oldTeachers, newTeachers)) return true;
+      if (newTeachers.length === 1) {
+        rows.forEach(function (r) { r.teacher = newTeachers[0]; });
+        return true;
+      }
+      if (oldTeachers.length === newTeachers.length) {
+        var map = {};
+        oldTeachers.forEach(function (t, idx) { map[t] = newTeachers[idx]; });
+        rows.forEach(function (r) { if (map[str(r.teacher)]) r.teacher = map[str(r.teacher)]; });
+        return true;
+      }
+      if (rows.length === newTeachers.length) {
+        rows.forEach(function (r, idx) { r.teacher = newTeachers[idx]; });
+        return true;
+      }
+      return false;
+    }
+
+    /* 教員ずれの吸収:
+       グループの配置が単一の教員集合で基デと違う場合は行の教員を時割側へ
+       合わせる。複数の教員集合が混ざる場合はグループを分割する。
+       これにより教員ビュー・違反判定が時割の実態と一致する。 */
+    function reconcileTeachers(kind, groups) {
+      var extra = [];
+      groups.forEach(function (g) {
+        if (!g.assigned.length) return;
+        var segMap = {}, segOrder = [];
+        g.assigned.forEach(function (a) {
+          var k = a.teacherSet.join(',');
+          if (!segMap[k]) { segMap[k] = { teachers: a.teacherSet, items: [] }; segOrder.push(segMap[k]); }
+          segMap[k].items.push(a);
+        });
+        if (segOrder.length === 1 && setEq(segOrder[0].teachers, g.teachers)) return;
+        var label = groupLabel(kind, g.classes, g.subjects, g.teachers);
+        if (segOrder.length === 1) {
+          if (retargetTeachers(g.rows, segOrder[0].teachers)) {
+            warnings.push('教員不一致: ' + label + ' は基デ「' + g.teachers.join(',') +
+              '」→時割「' + segOrder[0].teachers.join(',') + '」に合わせて修正しました');
+            refreshSignature(g);
+          } else {
+            warnings.push('教員不一致: ' + label + ' の教員を時割側へ対応付けできませんでした');
+          }
+          return;
+        }
+        // 分割: 基デの教員集合の区間を本体に残し、他を新グループへ
+        var mainSeg = null;
+        segOrder.forEach(function (s) { if (setEq(s.teachers, g.teachers)) mainSeg = s; });
+        if (!mainSeg) mainSeg = segOrder[0];
+        segOrder.forEach(function (seg) {
+          if (seg === mainSeg) return;
+          var newKno = allocKno(kind);
+          var newRows = g.rows.map(cloneRow);
+          newRows.forEach(function (r) { r.kno = newKno; r.units = seg.items.length; });
+          retargetTeachers(newRows, seg.teachers);
+          var baseRows = kind === 'koma' ? koma : jijo;
+          var insertAt = baseRows.indexOf(g.rows[g.rows.length - 1]) + 1;
+          newRows.forEach(function (r, idx) { baseRows.splice(insertAt + idx, 0, r); });
+          var ng = {
+            kind: kind, kno: newKno, key: (kind === 'koma' ? 'k' : 'j') + newKno,
+            rows: newRows, units: seg.items.length,
+            assigned: seg.items, matchedDefs: {}
+          };
+          refreshSignature(ng);
+          extra.push(ng);
+          g.units -= seg.items.length;
+          g.rows.forEach(function (r) { r.units = g.units; });
+          warnings.push('教員不一致: ' + label + ' の一部（' + seg.items.length +
+            '単位、教員「' + seg.teachers.join(',') + '」）を新グループ kno=' +
+            newKno + ' に分割しました');
+        });
+        g.assigned = mainSeg.items;
+        if (!setEq(mainSeg.teachers, g.teachers)) {
+          retargetTeachers(g.rows, mainSeg.teachers);
+          refreshSignature(g);
+        }
+      });
+      return groups.concat(extra);
+    }
+
+    var komaGroups = makeMatchGroups('koma');
+    var jijoGroups = makeMatchGroups('jijo');
+    var komaDefs = defList.filter(function (d) { return d.kindFlag !== 1; });
+    var jijoDefs = defList.filter(function (d) { return d.kindFlag === 1; });
+
+    var unmatchedKoma = assignDefs('koma', komaGroups, komaDefs);
+    var unmatchedJijo = assignDefs('jijo', jijoGroups, jijoDefs);
+
+    komaGroups = reconcileTeachers('koma', komaGroups);
+    jijoGroups = reconcileTeachers('jijo', jijoGroups);
+
+    /* --- マッチしなかった定義を捨てない ---
+       授業定義・科目のある事情定義は合成グループとして残し（配置済みは配置、
+       未配置は待機側）、科目空の事情定義は blockers（∴勤務不可）にする。
+       教員事情表に一致する事情定義は上で配置済みなので、ここに来る科目空は
+       基デに無い事情コマである。 */
+    unmatchedKoma.forEach(function (def) {
+      var sig = defSignature('koma', def);
+      var slots = defSlots(def);
+      var newKno = allocKno('koma');
+      var units = Math.max(def.units, slots.length, 1);
+      var newRows = [];
+      (sig.classes.length ? sig.classes : ['']).forEach(function (cn) {
+        (sig.subjects.length ? sig.subjects : ['']).forEach(function (sb) {
+          (sig.teachers.length ? sig.teachers : ['']).forEach(function (tc) {
+            newRows.push({
+              kno: newKno, grade: '', className: cn, subject: sb,
+              units: units, teacher: tc, roomCond: def.roomCond
+            });
+          });
+        });
+      });
+      newRows.forEach(function (r) { koma.push(r); });
+      var g = {
+        kind: 'koma', kno: newKno, key: 'k' + newKno, rows: newRows,
+        units: units, assigned: [], matchedDefs: {}
+      };
+      g.matchedDefs[def.id] = 1;
+      slots.forEach(function (slot) {
+        g.assigned.push({
+          slot: slot, rooms: defRoomsAt(def, slot), defId: def.id,
+          teacherSet: sortedSet(sig.teachers), exact: false
+        });
+      });
+      refreshSignature(g);
+      komaGroups.push(g);
+      warnings.push('コマ条件に無い授業定義ID ' + def.id + '（' +
+        [def.className, def.subject, def.teacher].filter(Boolean).join(' / ') +
+        '）を新グループ kno=' + newKno + ' として取り込みました');
+    });
+
+    var blockerSeen = {};
+    unmatchedJijo.forEach(function (def) {
+      var slots = defSlots(def);
+      if (!def.subject) {
+        // 事情コマ（∴）: 教員段の出現を教員ごとに展開する
+        var occ = def.teacherOcc.length ? def.teacherOcc :
+          splitList(def.teacher).reduce(function (acc, t) {
+            slots.forEach(function (slot) { acc.push({ teacher: t, slot: slot }); });
+            return acc;
+          }, []);
+        occ.forEach(function (o) {
+          var k = o.teacher + '|' + o.slot;
+          if (blockerSeen[k]) return;
+          blockerSeen[k] = 1;
+          project.blockers.push({
+            teacher: o.teacher, slot: o.slot, label: def.className || '∴'
+          });
+        });
+        if (!occ.length) {
+          warnings.push('未配置の事情コマ定義ID ' + def.id + '（教員「' +
+            def.teacher + '」）は配置先が無いため取り込めませんでした');
+        }
+        return;
+      }
+      var sig = defSignature('jijo', def);
+      var newKno = allocKno('jijo');
+      var units = Math.max(def.units, slots.length, 1);
+      var newRows = (sig.teachers.length ? sig.teachers : ['']).map(function (tc) {
+        return {
+          kno: newKno, a: def.className, b: def.subject,
+          units: units, teacher: tc, roomCond: def.roomCond
+        };
+      });
+      newRows.forEach(function (r) { jijo.push(r); });
+      var g = {
+        kind: 'jijo', kno: newKno, key: 'j' + newKno, rows: newRows,
+        units: units, assigned: [], matchedDefs: {}
+      };
+      g.matchedDefs[def.id] = 1;
+      slots.forEach(function (slot) {
+        g.assigned.push({
+          slot: slot, rooms: defRoomsAt(def, slot), defId: def.id,
+          teacherSet: sortedSet(sig.teachers), exact: false
+        });
+      });
+      refreshSignature(g);
+      jijoGroups.push(g);
+      warnings.push('教員事情に無い事情定義ID ' + def.id + '（' +
+        [def.className, def.subject, def.teacher].filter(Boolean).join(' / ') +
+        '）を新グループ kno=' + newKno + ' として取り込みました');
+    });
+    project.blockers.sort(function (a, b) {
+      return a.slot - b.slot || (a.teacher < b.teacher ? -1 : 1);
+    });
+
+    /* --- placements 構築と未マッチグループの警告 --- */
+    komaGroups.concat(jijoGroups).forEach(function (g) {
+      var assigned = g.assigned.slice().sort(function (a, b) { return a.slot - b.slot; });
+      var len = Math.max(g.units, assigned.length);
+      var arr = [];
+      for (var i = 0; i < len; i++) arr.push(null);
+      assigned.forEach(function (a, idx) {
+        arr[idx] = { slot: a.slot, rooms: a.rooms };
+      });
+      project.placements[g.key] = arr;
+      if (!Object.keys(g.matchedDefs).length && !assigned.length) {
+        warnings.push((g.kind === 'koma' ? 'コマ条件' : '教員事情') + ' kno=' + g.kno +
+          '（' + groupLabel(g.kind, g.classes, g.subjects, g.teachers) +
+          '）に対応する時割定義がありません（待機側に残します）');
+      }
+    });
+
+    return project;
+  }
+
+  /* ---------- 配置可否チェック ---------- */
+
+  // groupKey の unitIdx 番目の単位を slot へ置けるか。
+  // 戻り値 {ok, warning, reasons[]}。一般教室プール超過は warning=true で
+  // reasons に含めるが ok は落とさない。移動元自身は衝突判定から除く。
+  function stCheckPlacement(project, groupKey, unitIdx, slot) {
+    var reasons = [];
+    var groups = buildGroups(project);
+    var group = null;
+    groups.forEach(function (g) { if (g.key === groupKey) group = g; });
+    if (!group) return { ok: false, warning: false, reasons: ['グループが見つかりません: ' + groupKey] };
+    if (typeof slot !== 'number' || slot % 1 !== 0 || slot < 0 || slot > 34) {
+      return { ok: false, warning: false, reasons: ['枠が不正です: ' + slot] };
+    }
+    var placements = (project.placements && project.placements[groupKey]) || [];
+    if (typeof unitIdx !== 'number' || unitIdx < 0 || unitIdx >= Math.max(group.units, placements.length)) {
+      return { ok: false, warning: false, reasons: ['単位番号が不正です: ' + unitIdx] };
+    }
+    var current = placements[unitIdx] || null;
+    var candRooms = (current && current.rooms && current.rooms.length)
+      ? current.rooms : group.rooms;
+    var label = slotLabel(slot);
+
+    var general = generalRoomSet(project);
+    var poolUse = countGeneralUse(candRooms, general.set);
+
+    eachPlacement(project, groups, function (g, ui, p) {
+      if (p.slot !== slot) return;
+      if (g.key === groupKey && ui === unitIdx) return; // 移動元自身
+      poolUse += placementGeneralUse(p, g, general.set);
+      if (g.key === groupKey) {
+        reasons.push(label + ': 同じグループの別の単位が既にあります');
+        return;
+      }
+      overlapCount(group.teachers, g.teachers) && group.teachers.forEach(function (t) {
+        if (g.teachers.indexOf(t) >= 0) {
+          reasons.push(label + ': 教員「' + t + '」が「' + g.label + '」と重複します');
+        }
+      });
+      if (group.kind === 'koma' && g.kind === 'koma') {
+        group.classes.forEach(function (cn) {
+          if (g.classes.indexOf(cn) >= 0) {
+            reasons.push(label + ': クラス「' + cn + '」が「' + g.label + '」と重複します');
+          }
+        });
+      }
+      candRooms.forEach(function (rm) {
+        if (rm === '一般' || /^一般\(\d+\)$/.test(rm)) return;
+        if ((p.rooms || []).indexOf(rm) >= 0) {
+          reasons.push(label + ': 教室「' + rm + '」が「' + g.label + '」と重複します');
+        }
+      });
+    });
+
+    (project.blockers || []).forEach(function (b) {
+      if (b.slot === slot && group.teachers.indexOf(b.teacher) >= 0) {
+        reasons.push(label + ': 教員「' + b.teacher + '」は事情コマ（' +
+          (b.label || '∴') + '）で置けません');
+      }
+    });
+
+    var warning = false;
+    if (poolUse > general.count) {
+      warning = true;
+      reasons.push(label + ': 一般教室プール超過（使用' + poolUse +
+        ' > 一般可教室' + general.count + '）');
+    }
+    var hard = reasons.length - (warning ? 1 : 0);
+    return { ok: hard === 0, warning: warning, reasons: uniq(reasons) };
+  }
+
+  /* ---------- 違反一覧・統計 ---------- */
+
+  // type: 'teacher' | 'class' | 'room' | 'pool' | 'blocker'
+  function stViolations(project) {
+    var groups = buildGroups(project);
+    var general = generalRoomSet(project);
+    var byTeacher = {}, byClass = {}, byRoom = {}, poolUse = {};
+    function add(map, name, slot, g) {
+      var k = name + '|' + slot;
+      (map[k] = map[k] || { name: name, slot: slot, groups: [] }).groups.push(g);
+    }
+    eachPlacement(project, groups, function (g, ui, p) {
+      g.teachers.forEach(function (t) { add(byTeacher, t, p.slot, g); });
+      if (g.kind === 'koma') g.classes.forEach(function (cn) { add(byClass, cn, p.slot, g); });
+      uniq(p.rooms || []).forEach(function (rm) {
+        if (rm !== '一般' && !/^一般\(\d+\)$/.test(rm)) add(byRoom, rm, p.slot, g);
+      });
+      poolUse[p.slot] = (poolUse[p.slot] || 0) + placementGeneralUse(p, g, general.set);
+    });
+    var out = [];
+    [['teacher', byTeacher, '教員'], ['class', byClass, 'クラス'], ['room', byRoom, '教室']]
+      .forEach(function (triple) {
+        Object.keys(triple[1]).forEach(function (k) {
+          var e = triple[1][k];
+          if (e.groups.length < 2) return;
+          out.push({
+            type: triple[0], slot: e.slot,
+            message: slotLabel(e.slot) + ': ' + triple[2] + '「' + e.name + '」が重複（' +
+              e.groups.map(function (g) { return g.label; }).join(' / ') + '）'
+          });
+        });
+      });
+    Object.keys(poolUse).forEach(function (slot) {
+      if (poolUse[slot] > general.count) {
+        out.push({
+          type: 'pool', slot: Number(slot),
+          message: slotLabel(Number(slot)) + ': 一般教室プール超過（使用' +
+            poolUse[slot] + ' > 一般可教室' + general.count + '）'
+        });
+      }
+    });
+    var blockerSet = {};
+    (project.blockers || []).forEach(function (b) {
+      blockerSet[b.teacher + '|' + b.slot] = b.label || '∴';
+    });
+    eachPlacement(project, groups, function (g, ui, p) {
+      g.teachers.forEach(function (t) {
+        var bl = blockerSet[t + '|' + p.slot];
+        if (bl) {
+          out.push({
+            type: 'blocker', slot: p.slot,
+            message: slotLabel(p.slot) + ': 教員「' + t + '」の「' + g.label +
+              '」が事情コマ（' + bl + '）と重なっています'
+          });
+        }
+      });
+    });
+    out.sort(function (a, b) {
+      return a.slot - b.slot || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0);
+    });
+    return out;
+  }
+
+  function stStats(project) {
+    var groups = buildGroups(project);
+    var stats = { totalUnits: 0, placedUnits: 0, waitingUnits: 0, blockers: (project.blockers || []).length };
+    var byKind = {
+      koma: { totalUnits: 0, placedUnits: 0, waitingUnits: 0 },
+      jijo: { totalUnits: 0, placedUnits: 0, waitingUnits: 0 }
+    };
+    groups.forEach(function (g) {
+      stats.totalUnits += g.units;
+      stats.placedUnits += g.placedCount;
+      byKind[g.kind].totalUnits += g.units;
+      byKind[g.kind].placedUnits += g.placedCount;
+    });
+    stats.waitingUnits = stats.totalUnits - stats.placedUnits;
+    ['koma', 'jijo'].forEach(function (k) {
+      byKind[k].waitingUnits = byKind[k].totalUnits - byKind[k].placedUnits;
+    });
+    stats.byKind = byKind;
+    return stats;
+  }
+
+  /* ---------- ビュー構築 ---------- */
+
+  function cellSubjectPartner(group, viewKind) {
+    var subject, partner;
+    if (group.kind === 'jijo') {
+      subject = group.subjects.join(',') || group.classes.join(',');
+      partner = group.subjects.length ? group.classes.join(',') : '';
+      if (viewKind === 'teacher') return { subject: subject, partner: partner };
+      return { subject: subject, partner: group.teachers.join(',') };
+    }
+    subject = group.subjects.join(',');
+    partner = viewKind === 'class' || viewKind === 'room'
+      ? group.teachers.join(',') : group.classes.join(',');
+    return { subject: subject, partner: partner };
+  }
+  function makeCell(group, unitIdx, viewKind) {
+    var sp = cellSubjectPartner(group, viewKind);
+    return {
+      groupKey: group.key, unitIdx: unitIdx,
+      subject: sp.subject, partner: sp.partner,
+      label: sp.partner ? sp.subject + ' / ' + sp.partner : sp.subject
+    };
+  }
+  function emptySlots() {
+    var a = [];
+    for (var i = 0; i < 35; i++) a.push(null);
+    return a;
+  }
+
+  // 会議等の教員事情は教員ビューにのみ表示（クラスビューには出さない）。
+  // blockers は教員ビューの空き枠に ∴、配置と重なる場合は blocker フラグを付ける。
+  function stBuildViews(project) {
+    var groups = buildGroups(project);
+    var byClass = {}, byTeacher = {}, byRoom = {};
+    (project.base.classes || []).forEach(function (c) { byClass[c.name] = emptySlots(); });
+    (project.base.teachers || []).forEach(function (t) { byTeacher[t.name] = emptySlots(); });
+    (project.base.rooms || []).forEach(function (r) { byRoom[r.name] = emptySlots(); });
+    groups.forEach(function (g) {
+      if (g.kind === 'koma') g.classes.forEach(function (cn) {
+        if (!byClass[cn]) byClass[cn] = emptySlots();
+      });
+      g.teachers.forEach(function (t) {
+        if (!byTeacher[t]) byTeacher[t] = emptySlots();
+      });
+    });
+    (project.blockers || []).forEach(function (b) {
+      if (!byTeacher[b.teacher]) byTeacher[b.teacher] = emptySlots();
+    });
+
+    function put(view, name, slot, cellObj) {
+      if (!view[name]) view[name] = emptySlots();
+      if (!view[name][slot]) view[name][slot] = cellObj;
+      else view[name][slot].conflict = true;
+    }
+    eachPlacement(project, groups, function (g, ui, p) {
+      if (g.kind === 'koma') {
+        g.classes.forEach(function (cn) { put(byClass, cn, p.slot, makeCell(g, ui, 'class')); });
+      }
+      g.teachers.forEach(function (t) { put(byTeacher, t, p.slot, makeCell(g, ui, 'teacher')); });
+      uniq(p.rooms || []).forEach(function (rm) {
+        put(byRoom, rm, p.slot, makeCell(g, ui, 'room'));
+      });
+    });
+    (project.blockers || []).forEach(function (b) {
+      var view = byTeacher[b.teacher];
+      if (!view) return;
+      if (!view[b.slot]) {
+        view[b.slot] = {
+          groupKey: null, unitIdx: -1, subject: '∴', partner: '',
+          label: b.label && b.label !== '∴' ? b.label : '∴', blocker: true
+        };
+      } else {
+        view[b.slot].blocker = true;
+      }
+    });
+    return { byClass: byClass, byTeacher: byTeacher, byRoom: byRoom };
+  }
+
+  /* ---------- Excel出力用シート ---------- */
+
+  function weekdayRow() {
+    var row = [''];
+    WEEKDAYS.forEach(function (d) { for (var i = 0; i < 7; i++) row.push(d); });
+    row.push('');
+    return row;
+  }
+  function periodRow() {
+    var row = [''];
+    for (var d = 0; d < 5; d++) for (var i = 1; i <= 7; i++) row.push(i);
+    row.push('');
+    return row;
+  }
+  // 2行1組（上=科目、下=相手）、A列名前・右端名前再掲（ONBIN形式）
+  function appendTwoRowEntries(aoa, entries, view) {
+    entries.forEach(function (name) {
+      var cells = view[name] || emptySlots();
+      var top = [name], bottom = [''];
+      cells.forEach(function (c) {
+        top.push(c ? c.subject : '');
+        bottom.push(c ? c.partner : '');
+      });
+      top.push(name);
+      bottom.push('');
+      aoa.push(top, bottom);
+    });
+  }
+  function sheetTitle(project, kindLabel) {
+    return (project.name ? project.name + ' ' : '') + '時間割（' + kindLabel + '）';
+  }
+
+  function stExportSheets(project) {
+    var views = stBuildViews(project);
+    var teacherNames = uniq(
+      (project.base.teachers || []).map(function (t) { return t.name; })
+        .concat(Object.keys(views.byTeacher)));
+    var classNames = uniq(
+      (project.base.classes || []).map(function (c) { return c.name; })
+        .concat(Object.keys(views.byClass)));
+    var partTimeNames = (project.base.teachers || [])
+      .filter(function (t) { return t.partTime; })
+      .map(function (t) { return t.name; });
+
+    function simpleSheet(kindLabel, entries, view) {
+      var aoa = [[sheetTitle(project, kindLabel)], weekdayRow(), periodRow()];
+      appendTwoRowEntries(aoa, entries, view);
+      return { name: kindLabel, aoa: aoa };
+    }
+
+    // 学年別: 学年ごとに見出し行＋曜日/限行＋クラス2行1組
+    var gradeOf = {};
+    (project.base.classes || []).forEach(function (c) { gradeOf[c.name] = c.grade || 'その他'; });
+    var gradeOrder = [], gradeClasses = {};
+    classNames.forEach(function (cn) {
+      var gr = gradeOf[cn] || 'その他';
+      if (!gradeClasses[gr]) { gradeClasses[gr] = []; gradeOrder.push(gr); }
+      gradeClasses[gr].push(cn);
+    });
+    var gakunenAoa = [[sheetTitle(project, '学年別')]];
+    gradeOrder.forEach(function (gr, idx) {
+      if (idx > 0) gakunenAoa.push([]);
+      gakunenAoa.push([gr], weekdayRow(), periodRow());
+      appendTwoRowEntries(gakunenAoa, gradeClasses[gr], views.byClass);
+    });
+
+    return [
+      simpleSheet('教科別', teacherNames, views.byTeacher),
+      simpleSheet('クラス別', classNames, views.byClass),
+      { name: '学年別', aoa: gakunenAoa },
+      simpleSheet('非常勤動静', partTimeNames, views.byTeacher)
+    ];
+  }
+
+  var STCore = {
+    stParseQWorkbook: stParseQWorkbook,
+    stGroups: stGroups,
+    stCheckPlacement: stCheckPlacement,
+    stViolations: stViolations,
+    stStats: stStats,
+    stBuildViews: stBuildViews,
+    stExportSheets: stExportSheets,
+    slotLabel: slotLabel
+  };
+
+  global.STCore = STCore;
+  if (typeof module !== 'undefined' && module.exports) module.exports = STCore;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+    // ==========================================
+    // 時間割作成ソフトSONTAKU v0.1.0（時間割作成補助Qを基にしています）
+    // ==========================================
+    const stAppView = document.getElementById('stAppView');
+    const ST_DAYS = ['月', '火', '水', '木', '金'];
+    let stProjects = [];
+    let stProject = null;       // 編集中プロジェクト
+    let stProjectId = null;     // 保存先ID（新規・取り込み直後はnull）
+    let stDirty = false;
+    let stSelected = null;      // {groupKey, unitIdx}
+    let stUndoStack = [];
+    let stRedoStack = [];
+
+    function stEl(id) { return document.getElementById(id); }
+    function stAuth() { return { userId: sessionAuth.userId, password: sessionAuth.password }; }
+    function stCanUse() {
+      const p = sessionAuth.permissions || {};
+      return Boolean(p.isAdmin || p.jikanwariEdit);
+    }
+    function stMsg(status, error, success) {
+      stEl('stStatus').textContent = status || '';
+      stEl('stError').textContent = error || '';
+      stEl('stSuccess').textContent = success || '';
+    }
+    function stSlotLabel(slot) { return ST_DAYS[Math.floor(slot / 7)] + (slot % 7 + 1) + '限'; }
+
+    async function openStApp() {
+      if (!stCanUse()) {
+        alert('時間割作成ソフトSONTAKUは現在工事中です。公開までもうしばらくお待ちください。');
+        return;
+      }
+      showScreen('st');
+      stShowList();
+      await stLoadList();
+    }
+    function stShowList() {
+      stEl('stListPanel').classList.remove('hidden');
+      stEl('stEditorPanel').classList.add('hidden');
+    }
+    async function stLoadList() {
+      stMsg('プロジェクト一覧を読み込んでいます...');
+      try {
+        const res = await callGas(Object.assign({ action: 'stListProjects' }, stAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '読み込みに失敗しました。');
+        stProjects = res.projects || [];
+        stMsg('');
+        stRenderList();
+      } catch (err) {
+        stMsg('', 'エラー: ' + err.message);
+      }
+    }
+    function stRenderList() {
+      const tbody = stEl('stProjectTable').querySelector('tbody');
+      if (!stProjects.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">プロジェクトはまだありません。「新規プロジェクト」か「Qファイル取り込み」から始めてください。</td></tr>';
+        return;
+      }
+      tbody.innerHTML = stProjects.map(p =>
+        '<tr><td><strong>' + escapeHtml(p.name) + '</strong></td>'
+        + '<td>' + escapeHtml(p.updatedAt || '') + '</td>'
+        + '<td>' + escapeHtml(p.updatedBy || '') + '</td>'
+        + '<td style="white-space:nowrap;">'
+        + '<button type="button" class="btn-primary" style="padding:5px 12px;" data-st-open="' + escapeHtml(p.id) + '">開く</button> '
+        + '<button type="button" class="btn-outline" style="padding:5px 12px;" data-st-copy="' + escapeHtml(p.id) + '">複製</button> '
+        + '<button type="button" class="btn-danger" style="padding:5px 12px;" data-st-del="' + escapeHtml(p.id) + '">削除</button>'
+        + '</td></tr>'
+      ).join('');
+      tbody.querySelectorAll('[data-st-open]').forEach(b => b.addEventListener('click', () => stOpenProject(b.dataset.stOpen, false)));
+      tbody.querySelectorAll('[data-st-copy]').forEach(b => b.addEventListener('click', () => stOpenProject(b.dataset.stCopy, true)));
+      tbody.querySelectorAll('[data-st-del]').forEach(b => b.addEventListener('click', () => stDeleteProject(b.dataset.stDel)));
+    }
+    async function stOpenProject(id, asCopy) {
+      stMsg('プロジェクトを読み込んでいます...');
+      try {
+        const res = await callGas(Object.assign({ action: 'stLoadProject', id }, stAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '読み込みに失敗しました。');
+        const project = JSON.parse(res.json);
+        if (asCopy) project.name = (project.name || res.name || '') + ' のコピー';
+        stStartEditor(project, asCopy ? null : id);
+        stMsg('', '', asCopy ? '複製しました。保存すると新しいプロジェクトとして登録されます。' : '');
+      } catch (err) {
+        stMsg('', 'エラー: ' + err.message);
+      }
+    }
+    async function stDeleteProject(id) {
+      const p = stProjects.find(x => x.id === id);
+      if (!confirm('プロジェクト「' + (p ? p.name : id) + '」を削除しますか？この操作は取り消せません。')) return;
+      try {
+        const res = await callGas(Object.assign({ action: 'stDeleteProject', id }, stAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '削除に失敗しました。');
+        stMsg('', '', '削除しました。');
+        await stLoadList();
+      } catch (err) {
+        stMsg('', 'エラー: ' + err.message);
+      }
+    }
+    stEl('stReloadBtn').addEventListener('click', stLoadList);
+    stEl('stNewBtn').addEventListener('click', () => {
+      stStartEditor({
+        format: 'sontaku', version: 1, name: '',
+        base: { classes: [], teachers: [], rooms: [], curriculum: [], koma: [], jijo: [], matome: [] },
+        placements: {}, blockers: []
+      }, null);
+      stMsg('', '', '新規プロジェクトです。基礎データを入力するか、Qファイルを取り込んでください。');
+    });
+    stEl('stImportFile').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (typeof XLSX === 'undefined') { stMsg('', 'Excel読み込みライブラリが利用できません。'); return; }
+      stMsg('Qファイルを読み込んでいます...');
+      try {
+        const data = await file.arrayBuffer();
+        const wb = XLSX.read(data, { type: 'array' });
+        const sheets = {};
+        wb.SheetNames.forEach(n => {
+          sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' });
+        });
+        const project = STCore.stParseQWorkbook(sheets);
+        if (!project.name) project.name = file.name.replace(/\.[^.]+$/, '');
+        stStartEditor(project, null);
+        const s = STCore.stStats(project);
+        stMsg('', '', '取り込みました（配置済み ' + s.placedUnits + ' / ' + s.totalUnits + ' コマ、待機 ' + s.waitingUnits + '）。内容を確認して保存してください。');
+      } catch (err) {
+        stMsg('', '取り込みエラー: ' + err.message);
+      }
+    });
+
+    // --- エディタ ---
+    function stStartEditor(project, id) {
+      stProject = project;
+      stProjectId = id;
+      stDirty = !id;
+      stSelected = null;
+      stUndoStack = [];
+      stRedoStack = [];
+      stEl('stListPanel').classList.add('hidden');
+      stEl('stEditorPanel').classList.remove('hidden');
+      stEl('stProjectName').value = project.name || '';
+      stSetupViewTargets();
+      stRenderAll();
+    }
+    stEl('stBackBtn').addEventListener('click', async () => {
+      if (stDirty && !confirm('未保存の変更があります。保存せずに一覧へ戻りますか？')) return;
+      stProject = null;
+      stShowList();
+      await stLoadList();
+    });
+    stEl('stProjectName').addEventListener('change', () => {
+      stProject.name = stEl('stProjectName').value.trim();
+      stMarkDirty();
+    });
+    function stMarkDirty() {
+      stDirty = true;
+      stEl('stDirtyMark').textContent = '● 未保存';
+    }
+    stEl('stSaveBtn').addEventListener('click', async () => {
+      if (!stProject) return;
+      stProject.name = stEl('stProjectName').value.trim();
+      if (!stProject.name) { alert('プロジェクト名を入力してください。'); return; }
+      stEl('stSaveBtn').disabled = true;
+      stMsg('保存しています...');
+      try {
+        const res = await callGas(Object.assign({
+          action: 'stSaveProject', id: stProjectId || '', name: stProject.name,
+          json: JSON.stringify(stProject)
+        }, stAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '保存に失敗しました。');
+        stProjectId = res.id;
+        stDirty = false;
+        stEl('stDirtyMark').textContent = '';
+        stMsg('', '', '保存しました（' + (res.updatedAt || '') + '）。');
+      } catch (err) {
+        stMsg('', '保存エラー: ' + err.message);
+      } finally {
+        stEl('stSaveBtn').disabled = false;
+      }
+    });
+    window.addEventListener('beforeunload', (e) => {
+      if (stProject && stDirty) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    // Undo/Redo（プロジェクト全体のスナップショット、最大50）
+    function stPushUndo() {
+      stUndoStack.push(JSON.stringify(stProject));
+      if (stUndoStack.length > 50) stUndoStack.shift();
+      stRedoStack = [];
+      stUpdateUndoBtns();
+    }
+    function stUpdateUndoBtns() {
+      stEl('stUndoBtn').disabled = !stUndoStack.length;
+      stEl('stRedoBtn').disabled = !stRedoStack.length;
+    }
+    stEl('stUndoBtn').addEventListener('click', () => {
+      if (!stUndoStack.length) return;
+      stRedoStack.push(JSON.stringify(stProject));
+      stProject = JSON.parse(stUndoStack.pop());
+      stSelected = null;
+      stMarkDirty();
+      stSetupViewTargets();
+      stRenderAll();
+      stUpdateUndoBtns();
+    });
+    stEl('stRedoBtn').addEventListener('click', () => {
+      if (!stRedoStack.length) return;
+      stUndoStack.push(JSON.stringify(stProject));
+      stProject = JSON.parse(stRedoStack.pop());
+      stSelected = null;
+      stMarkDirty();
+      stSetupViewTargets();
+      stRenderAll();
+      stUpdateUndoBtns();
+    });
+
+    // タブ
+    document.querySelectorAll('[data-sttab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-sttab]').forEach(b => b.classList.toggle('active', b === btn));
+        stEl('stPanelPlace').classList.toggle('hidden', btn.dataset.sttab !== 'place');
+        stEl('stPanelBase').classList.toggle('hidden', btn.dataset.sttab !== 'base');
+        stEl('stPanelOut').classList.toggle('hidden', btn.dataset.sttab !== 'out');
+        if (btn.dataset.sttab === 'base') stRenderBaseTable();
+        if (btn.dataset.sttab === 'out') stRenderOut();
+      });
+    });
+
+    // --- 配置画面 ---
+    function stSetupViewTargets() {
+      const kind = stEl('stViewKind').value;
+      const sel = stEl('stViewTarget');
+      const prev = sel.value;
+      let names = [];
+      if (kind === 'class') names = stProject.base.classes.map(c => c.name);
+      else if (kind === 'teacher') names = stProject.base.teachers.map(t => t.name);
+      else if (kind === 'room') names = stProject.base.rooms.map(r => r.name);
+      sel.innerHTML = names.map(n => '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>').join('');
+      if (names.includes(prev)) sel.value = prev;
+      sel.disabled = kind.startsWith('all');
+    }
+    stEl('stViewKind').addEventListener('change', () => { stSetupViewTargets(); stRenderGrid(); });
+    stEl('stViewTarget').addEventListener('change', stRenderGrid);
+
+    function stGroupLabel(g) {
+      const subj = (g.subjects || []).join('・');
+      const cls = (g.classes || []).join('・');
+      const tch = (g.teachers || []).join('・');
+      return subj + (cls ? '（' + cls + '）' : '') + (tch ? ' ' + tch : '');
+    }
+    function stRenderAll() {
+      stRenderGrid();
+      stRenderWaiting();
+      stRenderViolations();
+      const s = STCore.stStats(stProject);
+      stEl('stStats').textContent = '配置済み ' + s.placedUnits + ' / ' + s.totalUnits + ' コマ（待機 ' + s.waitingUnits + '）';
+      stEl('stDirtyMark').textContent = stDirty ? '● 未保存' : '';
+      stUpdateUndoBtns();
+    }
+    function stCellHtml(cell) {
+      if (!cell) return '';
+      if (cell.blocker) return '<span style="color:#7d5ba6;">∴</span>';
+      return '<div style="font-weight:700;">' + escapeHtml(cell.subject || '') + '</div>'
+        + '<div style="font-size:0.78rem; color:var(--text-muted);">' + escapeHtml(cell.partner || '') + '</div>';
+    }
+    function stRenderGrid() {
+      if (!stProject) return;
+      const kind = stEl('stViewKind').value;
+      const views = STCore.stBuildViews(stProject);
+      const table = stEl('stGrid');
+      // 選択中コマの置ける場所を判定
+      let placeable = null;
+      if (stSelected) {
+        placeable = [];
+        for (let slot = 0; slot < 35; slot++) {
+          placeable.push(STCore.stCheckPlacement(stProject, stSelected.groupKey, stSelected.unitIdx, slot));
+        }
+      }
+      const cellAttrs = (cell, slot) => {
+        let cls = 'st-cell';
+        let title = '';
+        if (cell && stSelected && cell.groupKey === stSelected.groupKey && cell.unitIdx === stSelected.unitIdx) cls += ' st-cell-selected';
+        if (placeable) {
+          const chk = placeable[slot];
+          const cur = (stProject.placements[stSelected.groupKey] || [])[stSelected.unitIdx];
+          if (cur && cur.slot === slot) { /* 現在地 */ }
+          else if (chk.ok) cls += ' st-cell-ok';
+          else { cls += ' st-cell-ng'; title = (chk.reasons || []).join('／'); }
+          if (chk.warning && chk.ok) title = (chk.reasons || []).join('／');
+        }
+        return ' class="' + cls + '" data-st-slot="' + slot + '"'
+          + (cell && cell.groupKey ? ' data-st-group="' + escapeHtml(cell.groupKey) + '" data-st-unit="' + cell.unitIdx + '"' : '')
+          + (cell && cell.blocker ? ' data-st-blocker="1"' : '')
+          + (title ? ' title="' + escapeHtml(title) + '"' : '');
+      };
+      let html = '';
+      if (kind.startsWith('all')) {
+        const src = kind === 'allClass' ? views.byClass : views.byTeacher;
+        const names = kind === 'allClass'
+          ? stProject.base.classes.map(c => c.name)
+          : stProject.base.teachers.map(t => t.name);
+        html += '<tr><th class="st-rowhead"></th>' + ST_DAYS.map(d => '<th colspan="7">' + d + '</th>').join('') + '</tr>';
+        html += '<tr><th class="st-rowhead"></th>' + ST_DAYS.map(() => [1,2,3,4,5,6,7].map(p => '<th>' + p + '</th>').join('')).join('') + '</tr>';
+        names.forEach(name => {
+          const cells = src[name] || [];
+          html += '<tr><th class="st-rowhead">' + escapeHtml(name) + '</th>'
+            + cells.map((cell, slot) => '<td' + cellAttrs(cell, slot) + ' data-st-target="' + escapeHtml(name) + '">' + stCellHtml(cell) + '</td>').join('')
+            + '</tr>';
+        });
+        stEl('stGridHint').textContent = '全体表でもコマをクリックして選択・移動できます。';
+      } else {
+        const target = stEl('stViewTarget').value;
+        const src = kind === 'class' ? views.byClass : kind === 'teacher' ? views.byTeacher : views.byRoom;
+        const cells = src[target] || [];
+        html += '<tr><th class="st-rowhead">' + escapeHtml(target) + '</th>' + [1,2,3,4,5,6,7].map(p => '<th>' + p + '限</th>').join('') + '</tr>';
+        ST_DAYS.forEach((d, di) => {
+          html += '<tr><th class="st-rowhead">' + d + '</th>';
+          for (let p = 0; p < 7; p++) {
+            const slot = di * 7 + p;
+            html += '<td' + cellAttrs(cells[slot], slot) + ' data-st-target="' + escapeHtml(target) + '">' + stCellHtml(cells[slot]) + '</td>';
+          }
+          html += '</tr>';
+        });
+        stEl('stGridHint').textContent = kind === 'teacher'
+          ? '空きセルをクリックすると事情コマ（∴ 勤務不可）を作れます。∴をクリックすると削除できます。'
+          : '';
+      }
+      table.innerHTML = html;
+      table.querySelectorAll('td[data-st-slot]').forEach(td => {
+        td.addEventListener('click', () => stCellClick(td));
+      });
+      stRenderSelectedBar();
+    }
+    function stRenderSelectedBar() {
+      const bar = stEl('stSelectedBar');
+      if (!stSelected) { bar.classList.add('hidden'); return; }
+      const g = STCore.stGroups(stProject).find(x => x.key === stSelected.groupKey);
+      const cur = (stProject.placements[stSelected.groupKey] || [])[stSelected.unitIdx];
+      stEl('stSelectedLabel').textContent = '選択中: ' + (g ? stGroupLabel(g) : stSelected.groupKey)
+        + '（' + (cur ? stSlotLabel(cur.slot) : '待機側') + '）';
+      bar.classList.remove('hidden');
+    }
+    function stSelect(groupKey, unitIdx) {
+      stSelected = { groupKey, unitIdx };
+      stEl('stMoveReason').textContent = '';
+      stRenderGrid();
+    }
+    stEl('stDeselectBtn').addEventListener('click', () => { stSelected = null; stRenderGrid(); });
+    stEl('stToWaitingBtn').addEventListener('click', () => {
+      if (!stSelected) return;
+      stPushUndo();
+      stProject.placements[stSelected.groupKey][stSelected.unitIdx] = null;
+      stMarkDirty();
+      stRenderAll();
+    });
+    function stCellClick(td) {
+      const slot = Number(td.dataset.stSlot);
+      const kind = stEl('stViewKind').value;
+      // 選択中コマの移動先クリック
+      if (stSelected) {
+        const cur = (stProject.placements[stSelected.groupKey] || [])[stSelected.unitIdx];
+        if (cur && cur.slot === slot) { stSelected = null; stRenderGrid(); return; }
+        const chk = STCore.stCheckPlacement(stProject, stSelected.groupKey, stSelected.unitIdx, slot);
+        if (!chk.ok) {
+          stEl('stMoveReason').textContent = stSlotLabel(slot) + ' には置けません: ' + (chk.reasons || []).join('／');
+          return;
+        }
+        stPushUndo();
+        const prevRooms = cur ? (cur.rooms || []) : [];
+        stProject.placements[stSelected.groupKey][stSelected.unitIdx] = { slot, rooms: prevRooms };
+        stMarkDirty();
+        stEl('stMoveReason').textContent = chk.warning ? '注意: ' + (chk.reasons || []).join('／') : '';
+        stRenderAll();
+        return;
+      }
+      // コマ選択
+      if (td.dataset.stGroup) {
+        stSelect(td.dataset.stGroup, Number(td.dataset.stUnit));
+        return;
+      }
+      // 事情コマの作成・削除（教員ビュー/全体表教員）
+      const teacherName = (kind === 'teacher') ? stEl('stViewTarget').value
+        : (kind === 'allTeacher') ? td.dataset.stTarget : null;
+      if (!teacherName) return;
+      if (td.dataset.stBlocker) {
+        if (!confirm(teacherName + '先生の ' + stSlotLabel(slot) + ' の事情コマ（∴）を削除しますか？')) return;
+        stPushUndo();
+        stProject.blockers = stProject.blockers.filter(b => !(b.teacher === teacherName && b.slot === slot));
+      } else {
+        if (!confirm(teacherName + '先生の ' + stSlotLabel(slot) + ' に事情コマ（∴ 勤務不可）を作りますか？')) return;
+        stPushUndo();
+        stProject.blockers.push({ teacher: teacherName, slot, label: '∴' });
+      }
+      stMarkDirty();
+      stRenderAll();
+    }
+    function stRenderWaiting() {
+      const groups = STCore.stGroups(stProject);
+      const chips = [];
+      groups.forEach(g => {
+        const arr = stProject.placements[g.key] || [];
+        arr.forEach((pl, unitIdx) => {
+          if (!pl) chips.push({ g, unitIdx });
+        });
+      });
+      stEl('stWaitingCount').textContent = '（' + chips.length + 'コマ）';
+      const box = stEl('stWaitingList');
+      if (!chips.length) {
+        box.innerHTML = '<span style="color:var(--text-muted); font-size:0.88rem;">未配置コマはありません。</span>';
+        return;
+      }
+      box.innerHTML = chips.map(c =>
+        '<button type="button" class="btn-outline" style="padding:5px 10px; font-size:0.82rem;'
+        + (stSelected && stSelected.groupKey === c.g.key && stSelected.unitIdx === c.unitIdx ? ' border-color:var(--accent); font-weight:700;' : '')
+        + '" data-st-wait="' + escapeHtml(c.g.key) + '" data-st-unit="' + c.unitIdx + '">'
+        + escapeHtml(stGroupLabel(c.g)) + '</button>'
+      ).join('');
+      box.querySelectorAll('[data-st-wait]').forEach(b => {
+        b.addEventListener('click', () => stSelect(b.dataset.stWait, Number(b.dataset.stUnit)));
+      });
+    }
+    function stViolationsHtml() {
+      const vs = STCore.stViolations(stProject);
+      if (!vs.length) return '<span style="color:#1e7d32;">違反はありません。</span>';
+      return '<ul style="margin:0; padding-left:20px; color:#c0392b;">'
+        + vs.map(v => '<li>' + escapeHtml(v.message) + '</li>').join('') + '</ul>';
+    }
+    function stRenderViolations() {
+      stEl('stViolations').innerHTML = stViolationsHtml();
+    }
+
+    // --- 基礎データ ---
+    const ST_BASE_COLS = {
+      classes: [['name', '表記'], ['grade', '学年'], ['course', '科・コース']],
+      teachers: [['name', '教員名'], ['partTime', '非常勤']],
+      rooms: [['name', '教室名'], ['kind', '種類'], ['general', '一般可']],
+      koma: [['kno', '固有番号'], ['grade', '学年'], ['className', 'クラス'], ['subject', '科目'], ['units', '単位'], ['teacher', '教員'], ['roomCond', '教室条件']],
+      jijo: [['kno', '固有番号'], ['a', '事情A（会議名等）'], ['b', '事情B'], ['units', '単位'], ['teacher', '教員']],
+      curriculum: [['grade', '学年(科)'], ['subject', '科目'], ['units', '単位'], ['required', '必修か']]
+    };
+    stEl('stBaseKind').addEventListener('change', stRenderBaseTable);
+    function stRenderBaseTable() {
+      const kind = stEl('stBaseKind').value;
+      const cols = ST_BASE_COLS[kind];
+      const rows = stProject.base[kind] || [];
+      let html = '<thead><tr>' + cols.map(c => '<th>' + c[1] + '</th>').join('') + '<th>削除</th></tr></thead><tbody>';
+      rows.forEach((r, i) => {
+        html += '<tr>' + cols.map(([field]) => {
+          if (field === 'partTime' || field === 'general') {
+            return '<td style="text-align:center;"><input type="checkbox" data-st-base="' + i + '" data-field="' + field + '"' + (r[field] ? ' checked' : '') + '></td>';
+          }
+          return '<td><input type="text" style="width:100%; min-width:70px;" data-st-base="' + i + '" data-field="' + field + '" value="' + escapeHtml(r[field] == null ? '' : r[field]) + '"></td>';
+        }).join('')
+        + '<td><button type="button" class="btn-danger" data-st-base-del="' + i + '">削除</button></td></tr>';
+      });
+      html += '</tbody>';
+      const table = stEl('stBaseTable');
+      table.innerHTML = html;
+      table.querySelectorAll('input[data-st-base]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const i = Number(inp.dataset.stBase);
+          const field = inp.dataset.field;
+          if (inp.type === 'checkbox') stProject.base[kind][i][field] = inp.checked;
+          else if (field === 'units' || field === 'kno') stProject.base[kind][i][field] = Number(inp.value) || inp.value;
+          else stProject.base[kind][i][field] = inp.value.trim();
+          stMarkDirty();
+          stSetupViewTargets();
+        });
+      });
+      table.querySelectorAll('[data-st-base-del]').forEach(b => {
+        b.addEventListener('click', () => {
+          stPushUndo();
+          stProject.base[kind].splice(Number(b.dataset.stBaseDel), 1);
+          stMarkDirty();
+          stRenderBaseTable();
+          stSetupViewTargets();
+          stRenderAll();
+        });
+      });
+    }
+    stEl('stBaseAddBtn').addEventListener('click', () => {
+      const kind = stEl('stBaseKind').value;
+      const row = {};
+      ST_BASE_COLS[kind].forEach(([f]) => { row[f] = (f === 'partTime' || f === 'general') ? false : ''; });
+      stPushUndo();
+      stProject.base[kind].push(row);
+      stMarkDirty();
+      stRenderBaseTable();
+    });
+    stEl('stGenWaitingBtn').addEventListener('click', () => {
+      if (!confirm('コマ条件・教員事情から待機側を生成します。現在の配置はすべて初期化されます。よろしいですか？')) return;
+      stPushUndo();
+      stProject.placements = {};
+      STCore.stGroups(stProject).forEach(g => {
+        stProject.placements[g.key] = Array.from({ length: g.units }, () => null);
+      });
+      stSelected = null;
+      stMarkDirty();
+      stRenderAll();
+      stMsg('', '', '待機側を生成しました。コマ配置タブで配置してください。');
+    });
+
+    // --- 出力 ---
+    function stRenderOut() {
+      stEl('stViolations2').innerHTML = stViolationsHtml();
+      const w = stProject._warnings || [];
+      stEl('stWarnings').innerHTML = w.length
+        ? '<ul style="margin:0; padding-left:20px;">' + w.map(x => '<li>' + escapeHtml(String(x)) + '</li>').join('') + '</ul>'
+        : '警告はありません。';
+    }
+    function stDownload(sheets, filename) {
+      if (typeof XLSX === 'undefined') { alert('Excelライブラリが利用できません。'); return; }
+      const wb = XLSX.utils.book_new();
+      sheets.forEach(s => {
+        const ws = XLSX.utils.aoa_to_sheet(s.aoa);
+        ws['!cols'] = [{ wch: 18 }].concat(Array.from({ length: 36 }, () => ({ wch: 11 })));
+        XLSX.utils.book_append_sheet(wb, ws, s.name);
+      });
+      XLSX.writeFile(wb, filename);
+    }
+    stEl('stExportAllBtn').addEventListener('click', () => {
+      const sheets = STCore.stExportSheets(stProject);
+      stDownload(sheets, 'SONTAKU_' + (stProject.name || '時間割') + '.xlsx');
+    });
+    stEl('stExportOnbinBtn').addEventListener('click', () => {
+      const sheets = STCore.stExportSheets(stProject).filter(s => s.name === '教科別');
+      stDownload(sheets, '教科別_' + (stProject.name || '時間割') + '.xlsx');
+    });
+
+    function stResetOnLogout() {
+      stProject = null;
+      stProjectId = null;
+      stDirty = false;
+      stSelected = null;
+      stAppView.classList.add('hidden');
+    }
+
   </script>
 </body>
 </html>
