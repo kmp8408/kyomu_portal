@@ -1333,7 +1333,7 @@
         <div id="tileSontaku" class="portal-tile">
           <div>
             <div class="tile-icon">🧩</div>
-            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.6.0</span></div>
+            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.7.0</span></div>
             <div class="tile-desc">
               年度の時間割を作成するソフトです（教務権限のみ）。現在開発中です。
             </div>
@@ -2321,7 +2321,7 @@
   <div id="stAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.6.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.7.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
         <span style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <button type="button" id="stShortcutBtn" class="btn-outline" style="padding:6px 12px; font-size:0.85rem;">⌨ ショートカット設定</button>
           <span style="font-size:0.8rem; color:var(--text-muted);">時間割作成補助Qを基にしています</span>
@@ -2404,12 +2404,32 @@
               outline:3px solid var(--accent,#2563eb);
               box-shadow:inset 0 0 0 5px #fbbf24;
             }
+            /* 曜日境界の太線（v0.7.0）: 全体表は曜日の境目の縦線、
+               クラス別/教員別/教室別は曜日行の境目の横線を太く濃くする */
+            .st-grid th.st-day-end, .st-grid td.st-day-end {
+              border-right:3px solid #6b7280;
+            }
+            .st-grid th.st-rowhead {
+              border-right:3px solid #6b7280;
+            }
+            .st-grid tr.st-day-row-end > th, .st-grid tr.st-day-row-end > td {
+              border-bottom:3px solid #6b7280;
+            }
           </style>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 4px;">
             <button type="button" id="stSplitBtn" class="btn-outline" style="padding:7px 14px;">⧉ 上下2画面</button>
             <button type="button" id="stSyncScrollBtn" class="btn-outline" style="padding:7px 14px;" title="上下2画面でコマを選んだとき、もう一方の画面を関係する先生・クラス・教室の行へ自動でスクロールします">⇅ 連動スクロール: ON</button>
             <button type="button" id="stWaitingPosBtn" class="btn-outline" style="padding:7px 14px;">待機側: 下</button>
             <button type="button" id="stAutoFillBtn" class="btn-primary" style="padding:7px 14px;">🤖 自動で埋める</button>
+            <button type="button" id="stSameDayAlertBtn" class="btn-outline" style="padding:7px 14px;" title="同じ授業のコマが既に同じ曜日にある場所へ配置・移動しようとしたとき、確認アラートを出します（禁止はしません）">⚠ 同日重複アラート: ON</button>
+            <label style="font-size:0.88rem;">事情コマ（∴）作成:
+              <select id="stBlockerSpan" title="教員別／全体表（全教員）で空きセルをクリックしたときに作る事情コマの範囲">
+                <option value="one">1コマ</option>
+                <option value="am">午前4連続（1〜4限）</option>
+                <option value="pm">午後3連続（5〜7限）</option>
+                <option value="day">丸一日7連続（1〜7限）</option>
+              </select>
+            </label>
             <span style="font-size:0.85rem; color:var(--text-muted);">コマをクリックすると置ける場所が色で表示されます。緑の場所をクリックで移動します。</span>
           </div>
           <div id="stSelectedBar" class="hidden" style="border:1px solid var(--accent); border-radius:8px; padding:10px 14px; margin:8px 0 10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -10122,10 +10142,106 @@
     };
   }
 
+  /* ---------- 同日重複チェック（v0.7.0） ---------- */
+
+  // groupKey の unitIdx 番目の単位を slot へ置いたとき、同じグループの
+  // 別の単位が既に同じ曜日に配置されていれば、その単位一覧
+  // [{unitIdx, slot}] を返す（無ければ空配列）。配置・移動時の
+  // 確認アラート用で、禁止判定ではない（同日に2回以上入る授業もある）。
+  // 移動元自身は数えないので、同じ曜日内での移動だけでは引っかからない。
+  function stSameDayUnits(project, groupKey, unitIdx, slot) {
+    var out = [];
+    if (typeof slot !== 'number' || slot < 0 || slot > 34) return out;
+    var day = Math.floor(slot / 7);
+    var placements = (project.placements && project.placements[groupKey]) || [];
+    placements.forEach(function (p, ui) {
+      if (!p || ui === unitIdx) return;
+      if (Math.floor(p.slot / 7) === day) out.push({ unitIdx: ui, slot: p.slot });
+    });
+    out.sort(function (a, b) { return a.slot - b.slot; });
+    return out;
+  }
+
+  /* ---------- 事情コマの連続作成・削除（v0.7.0） ---------- */
+
+  // span: 'one'=その枠だけ / 'am'=午前1〜4限 / 'pm'=午後5〜7限 /
+  //       'day'=丸一日1〜7限。slot の属する曜日の枠一覧を返す。
+  // データ形式は従来どおり1枠1件の blockers（{teacher, slot, label}）で、
+  // 連続分は複数件として保持する（自動埋め・違反チェックは従来のまま）。
+  function stBlockerSpanSlots(slot, span) {
+    if (typeof slot !== 'number' || slot < 0 || slot > 34) return [];
+    var base = Math.floor(slot / 7) * 7;
+    var periods = span === 'am' ? [0, 1, 2, 3]
+      : span === 'pm' ? [4, 5, 6]
+      : span === 'day' ? [0, 1, 2, 3, 4, 5, 6]
+      : null;
+    if (!periods) return [slot];
+    return periods.map(function (p) { return base + p; });
+  }
+
+  // teacher の slots へ事情コマを追加する。既に事情コマがある枠と、
+  // その先生のコマが配置されている枠は飛ばす。
+  // 戻り値 {added:[slot], skippedExisting:[slot], skippedOccupied:[slot]}
+  function stAddBlockers(project, teacher, slots) {
+    project.blockers = project.blockers || [];
+    var existing = {};
+    project.blockers.forEach(function (b) {
+      if (b.teacher === teacher) existing[b.slot] = true;
+    });
+    var occupied = {};
+    eachPlacement(project, buildGroups(project), function (g, ui, p) {
+      if (g.teachers.indexOf(teacher) >= 0) occupied[p.slot] = true;
+    });
+    var added = [], skippedExisting = [], skippedOccupied = [];
+    (slots || []).forEach(function (slot) {
+      if (existing[slot]) { skippedExisting.push(slot); return; }
+      if (occupied[slot]) { skippedOccupied.push(slot); return; }
+      project.blockers.push({ teacher: teacher, slot: slot, label: '∴' });
+      existing[slot] = true;
+      added.push(slot);
+    });
+    return { added: added, skippedExisting: skippedExisting, skippedOccupied: skippedOccupied };
+  }
+
+  // teacher の slots の事情コマを削除し、削除した枠一覧を返す。
+  function stRemoveBlockers(project, teacher, slots) {
+    var target = {};
+    (slots || []).forEach(function (slot) { target[slot] = true; });
+    var removed = [];
+    project.blockers = (project.blockers || []).filter(function (b) {
+      if (b.teacher === teacher && target[b.slot]) { removed.push(b.slot); return false; }
+      return true;
+    });
+    removed.sort(function (a, b) { return a - b; });
+    return removed;
+  }
+
+  // slot の事情コマを含む、同じ曜日の連続した事情コマの枠一覧を返す
+  // （まとめて削除の対象判定用）。その枠に事情コマが無ければ空配列。
+  function stBlockerRun(project, teacher, slot) {
+    var set = {};
+    (project.blockers || []).forEach(function (b) {
+      if (b.teacher === teacher) set[b.slot] = true;
+    });
+    if (!set[slot]) return [];
+    var base = Math.floor(slot / 7) * 7;
+    var lo = slot, hi = slot;
+    while (lo > base && set[lo - 1]) lo--;
+    while (hi < base + 6 && set[hi + 1]) hi++;
+    var out = [];
+    for (var s = lo; s <= hi; s++) out.push(s);
+    return out;
+  }
+
   var STCore = {
     stParseQWorkbook: stParseQWorkbook,
     stGroups: stGroups,
     stCheckPlacement: stCheckPlacement,
+    stSameDayUnits: stSameDayUnits,
+    stBlockerSpanSlots: stBlockerSpanSlots,
+    stAddBlockers: stAddBlockers,
+    stRemoveBlockers: stRemoveBlockers,
+    stBlockerRun: stBlockerRun,
     stViolations: stViolations,
     stStats: stStats,
     stBuildViews: stBuildViews,
@@ -10152,7 +10268,7 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
     // ==========================================
-    // 時間割作成ソフトSONTAKU v0.6.0（時間割作成補助Qを基にしています）
+    // 時間割作成ソフトSONTAKU v0.7.0（時間割作成補助Qを基にしています）
     // ==========================================
     const stAppView = document.getElementById('stAppView');
     const ST_DAYS = ['月', '火', '水', '木', '金'];
@@ -10168,6 +10284,8 @@
     let stSplitRatio = 0.5;          // 上ペインの割合
     let stWaitingPos = 'bottom';     // 'bottom' | 'right'
     let stSyncScroll = true;         // v0.6.0: ペイン間連動スクロール（既定ON）
+    let stSameDayAlert = true;       // v0.7.0: 同日重複アラート（既定ON、禁止はしない）
+    let stBlockerSpan = 'one';       // v0.7.0: 事情コマ作成範囲 one/am/pm/day
     let stSyncNotes = ['', ''];      // 関係行が表示外などの控えめな案内（ペイン別）
     let stSyncScrollToken = 0;       // 連続選択時に古いスクロール予約を捨てる
     let stActivePane = 0;
@@ -10181,13 +10299,16 @@
         if (prefs.splitRatio > 0.15 && prefs.splitRatio < 0.85) stSplitRatio = prefs.splitRatio;
         stWaitingPos = prefs.waitingPos === 'right' ? 'right' : 'bottom';
         stSyncScroll = prefs.syncScroll !== false;
+        stSameDayAlert = prefs.sameDayAlert !== false;
+        if (['one', 'am', 'pm', 'day'].includes(prefs.blockerSpan)) stBlockerSpan = prefs.blockerSpan;
       } catch (err) { /* 読めなくても既定値で動く */ }
     }
     function stSavePrefs() {
       try {
         localStorage.setItem(stPrefsKey(), JSON.stringify({
           split: stSplit, splitRatio: stSplitRatio, waitingPos: stWaitingPos,
-          syncScroll: stSyncScroll
+          syncScroll: stSyncScroll, sameDayAlert: stSameDayAlert,
+          blockerSpan: stBlockerSpan
         }));
       } catch (err) { /* 保存できなくても動作は続ける */ }
     }
@@ -10204,6 +10325,8 @@
         + stKeySuffix('splitView');
       stEl('stSyncScrollBtn').textContent = '⇅ 連動スクロール: ' + (stSyncScroll ? 'ON' : 'OFF')
         + stKeySuffix('syncScroll');
+      stEl('stSameDayAlertBtn').textContent = '⚠ 同日重複アラート: ' + (stSameDayAlert ? 'ON' : 'OFF');
+      stEl('stBlockerSpan').value = stBlockerSpan;
       [0, 1].forEach(i => {
         stEl('stPane' + i).classList.toggle('st-pane-active', stSplit && stActivePane === i);
         const wrap = stEl('stPaneWrap' + i);
@@ -10549,6 +10672,15 @@
       stSavePrefs();
       stApplyLayoutPrefs();
     });
+    stEl('stSameDayAlertBtn').addEventListener('click', () => {
+      stSameDayAlert = !stSameDayAlert;
+      stSavePrefs();
+      stApplyLayoutPrefs();
+    });
+    stEl('stBlockerSpan').addEventListener('change', () => {
+      stBlockerSpan = stEl('stBlockerSpan').value;
+      stSavePrefs();
+    });
     // 分割比率のドラッグ調整
     stEl('stSplitDivider').addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -10792,6 +10924,8 @@
       const selectedSlot = selectedPlacement ? selectedPlacement.slot : null;
       const cellAttrs = (cell, slot, rowName) => {
         let cls = 'st-cell';
+        // 全体表では曜日の境目（月|火など）の縦線を太くする
+        if (kind.startsWith('all') && slot % 7 === 6 && slot < 34) cls += ' st-day-end';
         let title = '';
         if (cell && stSelected && cell.groupKey === stSelected.groupKey && cell.unitIdx === stSelected.unitIdx) cls += ' st-cell-selected';
         if (relatedSet.has(rowName) && slot === selectedSlot) cls += ' st-cell-related';
@@ -10817,8 +10951,8 @@
         const checked = stChecked[i][kind] || {};
         const checkedCount = names.filter(n => checked[n]).length;
         if (stOnlyChecked[i]) names = names.filter(n => checked[n]);
-        html += '<tr><th class="st-rowhead"></th>' + ST_DAYS.map(d => '<th colspan="7">' + d + '</th>').join('') + '</tr>';
-        html += '<tr><th class="st-rowhead"></th>' + ST_DAYS.map(() => [1,2,3,4,5,6,7].map(p => '<th>' + p + '</th>').join('')).join('') + '</tr>';
+        html += '<tr><th class="st-rowhead"></th>' + ST_DAYS.map((d, di) => '<th colspan="7"' + (di < 4 ? ' class="st-day-end"' : '') + '>' + d + '</th>').join('') + '</tr>';
+        html += '<tr><th class="st-rowhead"></th>' + ST_DAYS.map((d, di) => [1,2,3,4,5,6,7].map(p => '<th' + (p === 7 && di < 4 ? ' class="st-day-end"' : '') + '>' + p + '</th>').join('')).join('') + '</tr>';
         if (!names.length) {
           html += '<tr><td colspan="36" style="color:var(--text-muted);">チェックした行がありません。行頭のチェックボックスで表示したい行を選んでください。</td></tr>';
         }
@@ -10836,6 +10970,7 @@
             + '</tr>';
         });
         stEl('stGridHint' + i).textContent = '全体表でもコマをクリックして選択・移動できます。'
+          + (kind === 'allTeacher' ? '空きセルをクリックすると事情コマ（∴）を作れます（範囲は上の「事情コマ（∴）作成」で選択）。∴をクリックすると削除できます。' : '')
           + '行頭チェック ' + checkedCount + ' 件'
           + (stOnlyChecked[i] ? '（チェックした行だけ表示中）' : '（「チェックした行だけ表示」で絞り込めます）') + '。'
           + (stSyncNotes[i] ? ' ' + stSyncNotes[i] : '');
@@ -10847,7 +10982,8 @@
         html += '<tr><th class="st-rowhead' + (isRelated ? ' st-rowhead-related' : '') + '">'
           + escapeHtml(target) + '</th>' + [1,2,3,4,5,6,7].map(p => '<th>' + p + '限</th>').join('') + '</tr>';
         ST_DAYS.forEach((d, di) => {
-          html += '<tr><th class="st-rowhead">' + d + '</th>';
+          // 曜日が縦に並ぶ表示では、曜日行の境目の横線を太くする
+          html += '<tr' + (di < 4 ? ' class="st-day-row-end"' : '') + '><th class="st-rowhead">' + d + '</th>';
           for (let p = 0; p < 7; p++) {
             const slot = di * 7 + p;
             html += '<td' + cellAttrs(cells[slot], slot, target) + ' data-st-target="' + escapeHtml(target) + '">' + stCellHtml(cells[slot]) + '</td>';
@@ -10855,7 +10991,7 @@
           html += '</tr>';
         });
         stEl('stGridHint' + i).textContent = (kind === 'teacher'
-          ? '空きセルをクリックすると事情コマ（∴ 勤務不可）を作れます。∴をクリックすると削除できます。セルを選んで' + stKeySuffix('blocker') + 'キーでも作成・削除できます。'
+          ? '空きセルをクリックすると事情コマ（∴ 勤務不可）を作れます（範囲は上の「事情コマ（∴）作成」で、午前・午後・丸一日も選べます）。∴をクリックすると削除できます（連続分はまとめて削除も選べます）。セルを選んで' + stKeySuffix('blocker') + 'キーでも1コマずつ作成・削除できます。'
           : '') + (stSyncNotes[i] ? ' ' + stSyncNotes[i] : '');
       }
       table.innerHTML = html;
@@ -10921,6 +11057,23 @@
           stEl('stMoveReason').textContent = stSlotLabel(slot) + ' には置けません: ' + (chk.reasons || []).join('／');
           return;
         }
+        // 同日重複アラート（v0.7.0）: 同じ授業が既に同じ曜日にある場合は
+        // 確認だけ出す。同じ曜日に2回以上入る授業もあるので禁止はしない。
+        // 配置はこの経路（クリック）に一本化されているため、ショートカットで
+        // 選択して配置した場合も同じ確認を通る。自動埋めは対象外。
+        if (stSameDayAlert) {
+          const dup = STCore.stSameDayUnits(stProject, stSelected.groupKey, stSelected.unitIdx, slot);
+          if (dup.length) {
+            const g = STCore.stGroups(stProject).find(x => x.key === stSelected.groupKey);
+            const day = ST_DAYS[Math.floor(slot / 7)];
+            if (!confirm('同じ授業「' + (g ? stGroupLabel(g) : stSelected.groupKey) + '」が既に'
+              + day + '曜日に配置されています（' + dup.map(d => (d.slot % 7 + 1) + '限').join('・') + '）。\n'
+              + stSlotLabel(slot) + ' に置くと、同じ曜日に複数回入ります。それでも配置しますか？')) {
+              stEl('stMoveReason').textContent = '配置をやめました（同じ授業が既に' + day + '曜日にあります）。';
+              return;
+            }
+          }
+        }
         const wasWaiting = !cur;
         const waitIdxBefore = wasWaiting
           ? stWaitingChips().findIndex(c => c.groupKey === stSelected.groupKey && c.unitIdx === stSelected.unitIdx)
@@ -10961,13 +11114,51 @@
         : (kind === 'allTeacher') ? td.dataset.stTarget : null;
       if (!teacherName) return;
       if (td.dataset.stBlocker) {
-        if (!confirm(teacherName + '先生の ' + stSlotLabel(slot) + ' の事情コマ（∴）を削除しますか？')) return;
+        // 連続した事情コマはまとめて削除できる（1コマだけも選べる）
+        const run = STCore.stBlockerRun(stProject, teacherName, slot);
+        let targets = [slot];
+        if (run.length > 1) {
+          const day = ST_DAYS[Math.floor(slot / 7)];
+          if (confirm(teacherName + '先生の' + day + '曜日の事情コマ（∴）が '
+            + (run[0] % 7 + 1) + '〜' + (run[run.length - 1] % 7 + 1) + '限まで '
+            + run.length + 'コマ連続しています。まとめて削除しますか？\n'
+            + '（キャンセルすると、この1コマだけ削除するか確認します）')) {
+            targets = run;
+          } else if (!confirm(teacherName + '先生の ' + stSlotLabel(slot)
+            + ' の事情コマ（∴）だけを削除しますか？')) {
+            return;
+          }
+        } else if (!confirm(teacherName + '先生の ' + stSlotLabel(slot) + ' の事情コマ（∴）を削除しますか？')) {
+          return;
+        }
         stPushUndo();
-        stProject.blockers = stProject.blockers.filter(b => !(b.teacher === teacherName && b.slot === slot));
+        STCore.stRemoveBlockers(stProject, teacherName, targets);
       } else {
-        if (!confirm(teacherName + '先生の ' + stSlotLabel(slot) + ' に事情コマ（∴ 勤務不可）を作りますか？')) return;
+        // 作成範囲（1コマ／午前4連続／午後3連続／丸一日7連続）は
+        // ツールバーの「事情コマ（∴）作成」セレクトで選ぶ
+        const slots = STCore.stBlockerSpanSlots(slot, stBlockerSpan);
+        const spanLabel = { one: stSlotLabel(slot),
+          am: ST_DAYS[Math.floor(slot / 7)] + '曜日 午前（1〜4限）',
+          pm: ST_DAYS[Math.floor(slot / 7)] + '曜日 午後（5〜7限）',
+          day: ST_DAYS[Math.floor(slot / 7)] + '曜日 丸一日（1〜7限）' }[stBlockerSpan];
+        // 作れる枠が1つも無ければ確認を出さずに知らせる
+        const teacherCells = STCore.stBuildViews(stProject).byTeacher[teacherName] || [];
+        const addable = slots.filter(s => !teacherCells[s]);
+        if (!addable.length) {
+          stMsg('', '', teacherName + '先生の ' + spanLabel + ' には事情コマを作れる空き枠がありませんでした。');
+          return;
+        }
+        if (!confirm(teacherName + '先生の ' + spanLabel + ' に事情コマ（∴ 勤務不可）を作りますか？'
+          + (slots.length > 1 ? '\nコマが入っている枠と、既に∴のある枠は飛ばします。' : ''))) return;
         stPushUndo();
-        stProject.blockers.push({ teacher: teacherName, slot, label: '∴' });
+        const res = STCore.stAddBlockers(stProject, teacherName, slots);
+        const skipped = res.skippedOccupied.length + res.skippedExisting.length;
+        stMarkDirty();
+        stRenderAll();
+        stMsg('', '', teacherName + '先生の ' + spanLabel + ' に事情コマ（∴）を '
+          + res.added.length + 'コマ作りました。'
+          + (skipped ? '（コマ・既存の∴がある ' + skipped + '枠は飛ばしました）' : ''));
+        return;
       }
       stMarkDirty();
       stRenderAll();
