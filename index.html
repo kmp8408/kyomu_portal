@@ -1414,6 +1414,19 @@
           <span class="tile-badge">全教員利用可</span>
         </div>
 
+
+        <!-- タイル：でじたる採点くんPro（外部リンク） -->
+        <div id="tileSaitenPro" class="portal-tile">
+          <div>
+            <div class="tile-icon">✏️</div>
+            <div class="tile-title">でじたる採点くんPro <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span></div>
+            <div class="tile-desc">
+              模範解答・答案をクラウドに保存して採点します（別サイトが開きます）。
+            </div>
+          </div>
+          <span class="tile-badge">全教員利用可</span>
+        </div>
+
         <!-- タイル5：ユーザー一覧管理（admin・管理職のみ表示） -->
         <div id="tileUsers" class="portal-tile hidden">
           <div>
@@ -3335,7 +3348,7 @@
       return labels.join('・');
     }
 
-    const TILE_IDS = ['tileSurvey', 'tileExam', 'tileCorrection', 'tileAbc', 'tileJw', 'tileSontaku', 'tileYuzuriai', 'tileUsers'];
+    const TILE_IDS = ['tileSurvey', 'tileExam', 'tileCorrection', 'tileAbc', 'tileJw', 'tileSontaku', 'tileYuzuriai', 'tileSaitenPro', 'tileUsers'];
     let tileOrderEditMode = false;
     function currentTileOrder() {
       const saved = (sessionAuth.tileOrder || []).filter(id => TILE_IDS.includes(id));
@@ -3718,6 +3731,7 @@
     tileAbc.addEventListener('click', () => openAbcApp());
     tileJw.addEventListener('click', () => openJwApp());
     document.getElementById('tileSontaku').addEventListener('click', () => openStApp());
+    document.getElementById('tileSaitenPro').addEventListener('click', () => window.open('https://kmp8408.github.io/DigitalSaitenkunPRO/', '_blank'));
     document.getElementById('tileYuzuriai').addEventListener('click', () => openYrApp());
     tileUsers.addEventListener('click', () => openUsersApp());
 
