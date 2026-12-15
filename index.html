@@ -1171,11 +1171,11 @@
     .jw-all-table th { background: #f3f4f6; position: sticky; top: 0; }
     .jw-all-table td.jw-name, .jw-all-table th.jw-name { position: sticky; left: 0; background: #f9fafb; font-weight: 700; min-width: 76px; text-align: left; }
     .jw-all-table tr.jw-mine td { background: #fef9c3; }
-    .jw-print-area { display: none; }
+    .jw-print-area, .yr-print-area { display: none; }
     @media print {
       body * { visibility: hidden; }
-      .jw-print-area, .jw-print-area * { visibility: visible; }
-      .jw-print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; }
+      .jw-print-area, .jw-print-area *, .yr-print-area, .yr-print-area * { visibility: visible; }
+      .jw-print-area, .yr-print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; }
       .jw-slip { border: 1px solid #333; padding: 14px 18px; margin-bottom: 18px; page-break-inside: avoid; font-size: 13pt; }
       .jw-slip h3 { margin: 0 0 10px; font-size: 15pt; border-bottom: 2px solid #333; padding-bottom: 4px; }
       .jw-slip table { border-collapse: collapse; width: 100%; }
@@ -1213,6 +1213,67 @@
     .st-grid td.st-cell-selected { outline: 3px solid var(--accent, #2563eb); outline-offset: -3px; background: #eff6ff; }
     .st-grid td.st-cell-ok { background: #dcfce7; }
     .st-grid td.st-cell-ng { background: #fee2e2; }
+
+    /* 教室予約ソフトYUZURIAI(仮) */
+    .yr-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+    .yr-toolbar input[type="date"], .yr-toolbar select, .yr-form input, .yr-form select, .yr-form textarea {
+      padding: 7px; border: 1px solid var(--border-light, #d1d5db); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box;
+    }
+    .yr-mode-btn.active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .yr-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-muted, #6b7280); margin: 4px 0 10px; }
+    .yr-legend .yr-swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--border-light, #d1d5db); border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+    .yr-table-wrap { overflow-x: auto; border: 1px solid var(--border-light, #e5e7eb); border-radius: 8px; }
+    .yr-grid { border-collapse: collapse; width: 100%; min-width: 1100px; }
+    .yr-grid th, .yr-grid td { border: 1px solid var(--border-light, #e5e7eb); padding: 4px 5px; font-size: 0.78rem; vertical-align: middle; }
+    .yr-grid thead th { background: #f3f4f6; text-align: center; white-space: nowrap; position: sticky; top: 0; z-index: 2; }
+    .yr-grid thead th .yr-slot-time { display: block; font-size: 0.68rem; font-weight: normal; color: var(--text-muted, #6b7280); }
+    .yr-grid th.yr-group-early, .yr-grid td.yr-group-early { background-color: #fffbeb; }
+    .yr-grid th.yr-group-after, .yr-grid td.yr-group-after { background-color: #eef2ff; }
+    .yr-grid th.yr-room-head, .yr-grid td.yr-room-head {
+      position: sticky; left: 0; z-index: 3; background: #f9fafb; font-weight: 700; white-space: nowrap; text-align: left; min-width: 110px;
+    }
+    .yr-grid thead th.yr-room-head { z-index: 4; }
+    .yr-grid td.yr-cell { height: 44px; min-width: 62px; text-align: center; }
+    .yr-grid td.yr-free { cursor: pointer; color: #9ca3af; }
+    .yr-grid td.yr-free:hover { outline: 2px solid var(--accent, #2563eb); outline-offset: -2px; background-color: #eff6ff; color: var(--accent, #2563eb); }
+    .yr-grid td.yr-reserved { cursor: pointer; background-color: #dbeafe; }
+    .yr-grid td.yr-reserved:hover { outline: 2px solid var(--accent, #2563eb); outline-offset: -2px; }
+    .yr-grid td.yr-mine { background-color: #fef9c3; }
+    .yr-grid td.yr-blocked { background-color: #e5e7eb; color: #6b7280; cursor: not-allowed; }
+    .yr-grid .yr-purpose { display: block; font-weight: 700; line-height: 1.25; word-break: break-all; }
+    .yr-grid .yr-person { display: block; font-size: 0.7rem; color: var(--text-muted, #6b7280); line-height: 1.25; word-break: break-all; }
+    .yr-grid .yr-block-reason { display: block; font-size: 0.7rem; line-height: 1.25; word-break: break-all; }
+    .yr-week-grid { min-width: 760px; }
+    .yr-week-grid td.yr-cell { min-width: 96px; }
+    .yr-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
+    .yr-form label { display: block; font-size: 0.75rem; color: var(--text-muted, #6b7280); margin-bottom: 2px; }
+    .yr-form input, .yr-form select { width: 100%; }
+    .yr-check-group { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; margin: 6px 0 12px; }
+    .yr-check-group .yr-check-title { font-weight: 700; font-size: 0.85rem; min-width: 64px; }
+    .yr-check-group label { font-size: 0.88rem; cursor: pointer; }
+    .yr-section { border: 1px solid var(--border-light, #e5e7eb); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+    .yr-section h3 { margin: 0 0 8px; font-size: 1rem; }
+    .yr-note { font-size: 0.85rem; color: var(--text-muted, #6b7280); margin: 6px 0; }
+    .yr-result-list { margin: 8px 0; padding-left: 20px; font-size: 0.88rem; line-height: 1.8; }
+    .yr-free-room-btn { margin: 0 8px 8px 0; }
+    .yr-manual { font-size: 0.9rem; line-height: 1.75; }
+    .yr-manual h4 { margin: 14px 0 4px; font-size: 0.95rem; }
+    .yr-manual ul { margin: 4px 0; padding-left: 20px; }
+    .yr-print-area { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      .yr-print-area, .yr-print-area * { visibility: visible; }
+      .yr-print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; }
+      .yr-print-area h3 { margin: 0 0 8px; font-size: 13pt; }
+      .yr-print-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+      .yr-print-table th, .yr-print-table td { border: 1px solid #666; padding: 2px 3px; font-size: 7.5pt; text-align: center; vertical-align: middle; word-break: break-all; }
+      .yr-print-table th { background: #eee; }
+      .yr-print-table td.yr-print-room { font-weight: 700; text-align: left; }
+      .yr-print-table .yr-purpose { display: block; font-weight: 700; }
+      .yr-print-table .yr-person { display: block; font-size: 6.5pt; }
+      .yr-print-table td.yr-blocked { background: #ddd; }
+      @page { size: A4 landscape; margin: 10mm; }
+    }
   </style>
 </head>
 <body>
@@ -1339,6 +1400,18 @@
             </div>
           </div>
           <span class="tile-badge">🚧 工事中</span>
+        </div>
+
+        <!-- タイル：教室予約ソフトYUZURIAI(仮) -->
+        <div id="tileYuzuriai" class="portal-tile">
+          <div>
+            <div class="tile-icon">🔑</div>
+            <div class="tile-title">教室予約ソフトYUZURIAI(仮) <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span></div>
+            <div class="tile-desc">
+              特別教室の予約・空き確認・取消変更ができます。
+            </div>
+          </div>
+          <span class="tile-badge">全教員利用可</span>
         </div>
 
         <!-- タイル5：ユーザー一覧管理（admin・管理職のみ表示） -->
@@ -2640,6 +2713,323 @@
     </div>
   </div>
 
+  <!-- 教室予約ソフトYUZURIAI(仮) -->
+  <div id="yrAppView" class="container-wide hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin-bottom:6px;">🔑 教室予約ソフトYUZURIAI(仮) <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span></h2>
+        <button type="button" id="yrManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
+      </div>
+      <div id="yrStatus" class="status-msg"></div>
+      <div id="yrError" class="error-msg"></div>
+      <div id="yrSuccess" class="success-msg"></div>
+
+      <div class="sub-tabs" style="margin-top:10px;">
+        <button type="button" class="sub-tab-btn active" data-yrtab="main">予約・空き一覧</button>
+        <button type="button" class="sub-tab-btn" data-yrtab="search">空き検索</button>
+        <button type="button" class="sub-tab-btn" data-yrtab="my">自分の予約</button>
+        <button type="button" class="sub-tab-btn hidden" data-yrtab="bulk" id="yrTabBulkBtn">一括登録</button>
+        <button type="button" class="sub-tab-btn hidden" data-yrtab="manage" id="yrTabManageBtn">管理</button>
+      </div>
+
+      <!-- 予約・空き一覧 -->
+      <div id="yrPanelMain">
+        <div class="yr-toolbar">
+          <button type="button" id="yrModeDayBtn" class="btn-outline yr-mode-btn active" style="padding:7px 16px;">日表示</button>
+          <button type="button" id="yrModeWeekBtn" class="btn-outline yr-mode-btn" style="padding:7px 16px;">週表示</button>
+          <span style="flex:1;"></span>
+          <button type="button" id="yrReloadBtn" class="btn-outline" style="padding:7px 14px;">🔄 再読み込み</button>
+          <button type="button" id="yrPrintBtn" class="btn-outline" style="padding:7px 14px;">🖨 この日を印刷</button>
+        </div>
+
+        <div id="yrDayControls" class="yr-toolbar">
+          <button type="button" id="yrDayPrevBtn" class="btn-outline" style="padding:7px 14px;">◀ 前日</button>
+          <input type="date" id="yrDayDate">
+          <strong id="yrDayLabel"></strong>
+          <button type="button" id="yrDayTodayBtn" class="btn-outline" style="padding:7px 14px;">今日</button>
+          <button type="button" id="yrDayNextBtn" class="btn-outline" style="padding:7px 14px;">翌日 ▶</button>
+        </div>
+
+        <div id="yrWeekControls" class="yr-toolbar hidden">
+          <label style="font-size:0.85rem;">教室
+            <select id="yrWeekRoom"></select>
+          </label>
+          <button type="button" id="yrWeekPrevBtn" class="btn-outline" style="padding:7px 14px;">◀ 前週</button>
+          <strong id="yrWeekLabel"></strong>
+          <button type="button" id="yrWeekThisBtn" class="btn-outline" style="padding:7px 14px;">今週</button>
+          <button type="button" id="yrWeekNextBtn" class="btn-outline" style="padding:7px 14px;">次週 ▶</button>
+        </div>
+
+        <div class="yr-legend">
+          <span><span class="yr-swatch" style="background:#ffffff;"></span>空き（クリックで予約）</span>
+          <span><span class="yr-swatch" style="background:#dbeafe;"></span>予約済み（クリックで詳細）</span>
+          <span><span class="yr-swatch" style="background:#fef9c3;"></span>自分の予約</span>
+          <span><span class="yr-swatch" style="background:#e5e7eb;"></span>利用不可</span>
+          <span><span class="yr-swatch" style="background:#fffbeb;"></span>早朝</span>
+          <span><span class="yr-swatch" style="background:#eef2ff;"></span>放課後</span>
+        </div>
+        <div id="yrMainTableWrap" class="yr-table-wrap"></div>
+        <p class="yr-note">体育館・図書室・5F学習室は、施設予約から予約してください（この画面では予約できません）。</p>
+      </div>
+
+      <!-- 空き検索 -->
+      <div id="yrPanelSearch" class="hidden">
+        <div class="yr-section">
+          <h3>① 日付とコマ範囲から、空いている教室を探す</h3>
+          <div class="yr-toolbar">
+            <input type="date" id="yrSearchDate">
+            <select id="yrSearchSlotFrom"></select>
+            <span>〜</span>
+            <select id="yrSearchSlotTo"></select>
+            <button type="button" id="yrSearchRoomsBtn" class="btn-primary" style="padding:8px 18px;">🔍 空き教室を検索</button>
+          </div>
+          <div id="yrSearchRoomsResult"></div>
+        </div>
+        <div class="yr-section">
+          <h3>② 教室と週から、その週の空きコマを探す</h3>
+          <div class="yr-toolbar">
+            <label style="font-size:0.85rem;">教室
+              <select id="yrSearchRoom"></select>
+            </label>
+            <label style="font-size:0.85rem;">週（その週の任意の日）
+              <input type="date" id="yrSearchWeekDate">
+            </label>
+            <strong id="yrSearchWeekLabel"></strong>
+            <button type="button" id="yrSearchWeekBtn" class="btn-primary" style="padding:8px 18px;">🔍 空きコマを検索</button>
+          </div>
+          <div id="yrSearchWeekResult"></div>
+        </div>
+      </div>
+
+      <!-- 自分の予約 -->
+      <div id="yrPanelMy" class="hidden">
+        <div class="yr-toolbar">
+          <strong>今日以降の自分の予約</strong>
+          <button type="button" id="yrMyReloadBtn" class="btn-outline" style="padding:7px 14px;">🔄 再読み込み</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="std-table" id="yrMyTable">
+            <thead><tr><th>日付</th><th>曜日</th><th>コマ</th><th>教室</th><th>目的</th><th>責任者</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 一括登録（教務のみ） -->
+      <div id="yrPanelBulk" class="hidden">
+        <p class="yr-note">定期講座・補習などの予約をまとめて登録します（教務のみ）。すでに予約済み・利用不可のコマはスキップされ、結果に一覧表示されます。</p>
+        <div class="yr-form">
+          <div>
+            <label for="yrBulkRoom">教室</label>
+            <select id="yrBulkRoom"></select>
+          </div>
+          <div>
+            <label for="yrBulkFrom">期間（開始）</label>
+            <input type="date" id="yrBulkFrom">
+          </div>
+          <div>
+            <label for="yrBulkTo">期間（終了）</label>
+            <input type="date" id="yrBulkTo">
+          </div>
+          <div>
+            <label for="yrBulkPurpose">目的</label>
+            <input type="text" id="yrBulkPurpose" placeholder="例：英語放課後講座">
+          </div>
+          <div>
+            <label for="yrBulkPerson">責任者</label>
+            <input type="text" id="yrBulkPerson">
+          </div>
+        </div>
+        <div class="yr-check-group">
+          <span class="yr-check-title">登録方法</span>
+          <label><input type="radio" name="yrBulkMode" value="weekly" checked> 毎週（指定曜日）</label>
+          <label><input type="radio" name="yrBulkMode" value="daily"> 連日（毎日）</label>
+        </div>
+        <div class="yr-check-group" id="yrBulkWeekdays">
+          <span class="yr-check-title">曜日</span>
+        </div>
+        <div id="yrBulkSlots"></div>
+        <div id="yrBulkPreview" class="status-msg" style="margin:10px 0;"></div>
+        <button type="button" id="yrBulkRunBtn" class="btn-primary" style="padding:9px 22px;">一括登録を実行する</button>
+        <div id="yrBulkResult" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- 管理（教務のみ） -->
+      <div id="yrPanelManage" class="hidden">
+        <div class="yr-section">
+          <h3>教室マスタ</h3>
+          <p class="yr-note">教室名・並び順・有効／無効を編集して「保存」してください。無効にした教室は予約画面に表示されなくなります（過去の予約データは消えません）。</p>
+          <div style="overflow-x:auto;">
+            <table class="std-table" id="yrRoomsTable">
+              <thead><tr><th>教室名</th><th style="width:110px;">並び順</th><th style="width:90px;">有効</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="yr-toolbar">
+            <button type="button" id="yrRoomAddBtn" class="btn-outline" style="padding:8px 16px;">＋ 教室を追加</button>
+            <button type="button" id="yrRoomsSaveBtn" class="btn-success" style="padding:8px 20px;">💾 教室マスタを保存する</button>
+          </div>
+        </div>
+
+        <div class="yr-section">
+          <h3>利用不可設定</h3>
+          <p class="yr-note">工事・行事などで使えない期間を設定します。設定したコマは予約できません（既存の予約は自動では消えません）。</p>
+          <div class="yr-form">
+            <div>
+              <label for="yrBlockRoom">教室</label>
+              <select id="yrBlockRoom"></select>
+            </div>
+            <div>
+              <label for="yrBlockFrom">期間（開始）</label>
+              <input type="date" id="yrBlockFrom">
+            </div>
+            <div>
+              <label for="yrBlockTo">期間（終了）</label>
+              <input type="date" id="yrBlockTo">
+            </div>
+            <div>
+              <label for="yrBlockSlotFrom">コマ（開始）</label>
+              <select id="yrBlockSlotFrom"></select>
+            </div>
+            <div>
+              <label for="yrBlockSlotTo">コマ（終了）</label>
+              <select id="yrBlockSlotTo"></select>
+            </div>
+            <div>
+              <label for="yrBlockReason">理由</label>
+              <input type="text" id="yrBlockReason" placeholder="例：空調工事のため">
+            </div>
+          </div>
+          <div class="yr-check-group">
+            <label><input type="checkbox" id="yrBlockAllDay"> 終日（全コマ）</label>
+          </div>
+          <button type="button" id="yrBlockAddBtn" class="btn-primary" style="padding:8px 20px;">利用不可を追加する</button>
+          <div style="overflow-x:auto; margin-top:10px;">
+            <table class="std-table" id="yrBlocksTable">
+              <thead><tr><th>教室</th><th>期間</th><th>コマ</th><th>理由</th><th>操作</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="yr-section">
+          <h3>履歴</h3>
+          <div class="yr-toolbar">
+            <span class="yr-note" style="margin:0;">直近200件の登録・変更・取消などの履歴です。</span>
+            <button type="button" id="yrHistoryReloadBtn" class="btn-outline" style="padding:7px 14px;">🔄 再読み込み</button>
+          </div>
+          <div style="overflow-x:auto; max-height:420px; overflow-y:auto;">
+            <table class="std-table" id="yrHistoryTable">
+              <thead><tr><th>日時</th><th>操作</th><th>教室</th><th>日付</th><th>コマ</th><th>目的</th><th>責任者</th><th>実行者</th><th>詳細</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="yr-section">
+          <h3>データ整理</h3>
+          <p class="yr-note">指定日より前の予約を削除します。年度の切り替え時などに使ってください（削除した予約は戻せません）。</p>
+          <div class="yr-toolbar">
+            <label style="font-size:0.85rem;">この日より前を削除
+              <input type="date" id="yrCleanupBefore">
+            </label>
+            <button type="button" id="yrCleanupBtn" class="btn-danger" style="padding:8px 18px;">古い予約を削除する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 予約登録・変更モーダル -->
+    <div id="yrEditModal" class="modal-backdrop hidden">
+      <div class="modal-card" style="max-width:480px;">
+        <h3 id="yrEditTitle" style="margin-bottom:12px;">教室を予約する</h3>
+        <div class="form-group">
+          <label for="yrEditRoom">教室</label>
+          <select id="yrEditRoom" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:6px;"></select>
+        </div>
+        <div class="form-group">
+          <label for="yrEditDate">日付</label>
+          <input type="date" id="yrEditDate" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:6px; box-sizing:border-box;">
+        </div>
+        <div class="form-group">
+          <label for="yrEditSlot">コマ</label>
+          <select id="yrEditSlot" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:6px;"></select>
+        </div>
+        <div class="form-group">
+          <label for="yrEditPurpose">目的</label>
+          <input type="text" id="yrEditPurpose" placeholder="例：H2古文補習" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:6px; box-sizing:border-box;">
+        </div>
+        <div class="form-group">
+          <label for="yrEditPerson">責任者</label>
+          <input type="text" id="yrEditPerson" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:6px; box-sizing:border-box;">
+        </div>
+        <div id="yrEditError" class="error-msg"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+          <button type="button" id="yrEditCloseBtn" class="btn-outline" style="padding:8px 18px;">閉じる</button>
+          <button type="button" id="yrEditSaveBtn" class="btn-primary" style="padding:8px 22px;">予約する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 予約詳細モーダル -->
+    <div id="yrDetailModal" class="modal-backdrop hidden">
+      <div class="modal-card" style="max-width:480px;">
+        <h3 style="margin-bottom:12px;">予約の詳細</h3>
+        <div id="yrDetailBody" style="font-size:0.92rem; line-height:1.9;"></div>
+        <div id="yrDetailError" class="error-msg"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
+          <button type="button" id="yrDetailDeleteBtn" class="btn-danger hidden" style="padding:8px 18px;">この予約を取り消す</button>
+          <button type="button" id="yrDetailEditBtn" class="btn-primary hidden" style="padding:8px 18px;">変更する</button>
+          <button type="button" id="yrDetailCloseBtn" class="btn-outline" style="padding:8px 18px;">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- マニュアルモーダル -->
+    <div id="yrManualModal" class="modal-backdrop hidden">
+      <div class="modal-card" style="max-width:640px; max-height:88vh; overflow-y:auto;">
+        <h3 style="margin-bottom:6px;">📖 教室予約ソフトYUZURIAI(仮) マニュアル</h3>
+        <div class="yr-manual">
+          <p>特別教室の予約・空き確認・取消変更ができるソフトです。予約は先着順で、すでに予約済みのコマは上書きできません。</p>
+          <h4>予約の仕方</h4>
+          <ul>
+            <li>「予約・空き一覧」タブで日付を選び、空いているコマ（白いセル）をクリックします。</li>
+            <li>目的と責任者を入力して「予約する」を押してください。責任者には最初に自分の氏名が入ります。</li>
+            <li>「週表示」に切り替えると、1つの教室の1週間分（月〜日）を見ながら予約できます。</li>
+            <li>「🖨 この日を印刷」で、その日の全教室の予約表を印刷できます（週表示ではその教室の週を印刷）。</li>
+          </ul>
+          <h4>取消・変更</h4>
+          <ul>
+            <li>予約済みのコマをクリックすると詳細が表示されます。自分の予約は「変更する」「この予約を取り消す」が使えます。</li>
+            <li>「自分の予約」タブでは、今日以降の自分の予約を一覧で確認し、変更・取消やその日への移動ができます。</li>
+            <li>他の先生の予約は変更・取消できません。必要な場合は教務までお知らせください。</li>
+          </ul>
+          <h4>空き検索</h4>
+          <ul>
+            <li>「空き検索」タブの①では、日付とコマ範囲を指定すると、その範囲が全部空いている教室が分かります。教室名をクリックするとその日の一覧へ移動します。</li>
+            <li>②では、教室と週を指定すると、その週の空きコマが一覧表示されます。空きコマをクリックするとそのまま予約できます。</li>
+          </ul>
+          <h4>教務のみの機能</h4>
+          <ul>
+            <li>「一括登録」（毎週・連日のまとめ登録）と「管理」（教室マスタ・利用不可設定・履歴・データ整理）は教務権限のある先生だけに表示されます。</li>
+            <li>旧Excel版から移行した予約データは、登録者が教務扱いのため、変更・取消は教務のみ可能です。</li>
+          </ul>
+          <h4>注意</h4>
+          <ul>
+            <li>体育館・図書室・5F学習室は、施設予約から予約してください。このソフトでは予約できません。</li>
+            <li>グレーの「利用不可」コマは、工事・行事などのため予約できません。</li>
+          </ul>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+          <button type="button" id="yrManualCloseBtn" class="btn-primary" style="padding:8px 22px;">閉じる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 印刷用紙（印刷時のみ表示） -->
+  <div id="yrPrintArea" class="yr-print-area"></div>
+
   <div id="usersAppView" class="container-wide hidden">
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -2945,7 +3335,7 @@
       return labels.join('・');
     }
 
-    const TILE_IDS = ['tileSurvey', 'tileExam', 'tileCorrection', 'tileAbc', 'tileJw', 'tileSontaku', 'tileUsers'];
+    const TILE_IDS = ['tileSurvey', 'tileExam', 'tileCorrection', 'tileAbc', 'tileJw', 'tileSontaku', 'tileYuzuriai', 'tileUsers'];
     let tileOrderEditMode = false;
     function currentTileOrder() {
       const saved = (sessionAuth.tileOrder || []).filter(id => TILE_IDS.includes(id));
@@ -3304,6 +3694,7 @@
       jwAppView.classList.toggle('hidden', screenName !== 'jw');
       usersAppView.classList.toggle('hidden', screenName !== 'users');
       stAppView.classList.toggle('hidden', screenName !== 'st');
+      yrAppView.classList.toggle('hidden', screenName !== 'yr');
       backToPortalBtn.classList.toggle('hidden', screenName === 'portal');
     }
 
@@ -3327,6 +3718,7 @@
     tileAbc.addEventListener('click', () => openAbcApp());
     tileJw.addEventListener('click', () => openJwApp());
     document.getElementById('tileSontaku').addEventListener('click', () => openStApp());
+    document.getElementById('tileYuzuriai').addEventListener('click', () => openYrApp());
     tileUsers.addEventListener('click', () => openUsersApp());
 
     logoutBtn.addEventListener('click', () => {
@@ -3354,6 +3746,7 @@
       abcAppView.classList.add('hidden');
       jwResetOnLogout();
       stResetOnLogout();
+      yrResetOnLogout();
       usersAppView.classList.add('hidden');
       loginView.classList.remove('hidden');
     });
@@ -12024,6 +12417,1191 @@
       stSyncScrollToken++;
       stAppView.classList.add('hidden');
     }
+
+
+    // ==========================================
+    // 教室予約ソフトYUZURIAI(仮) 中核ロジック（純粋JS・依存なし）
+    // ==========================================
+    const YRCore = (function () {
+      // コマ定義（17コマ）。group: early=早朝 / class=授業中 / after=放課後
+      const YR_SLOTS = [
+        { slot: 1, name: '早朝1', time: '~7:30', group: 'early' },
+        { slot: 2, name: '早朝2', time: '7:30~8:00', group: 'early' },
+        { slot: 3, name: '早朝3', time: '8:00~8:30', group: 'early' },
+        { slot: 4, name: '早朝4', time: '8:30~', group: 'early' },
+        { slot: 5, name: '1限', time: '8:50～9:35', group: 'class' },
+        { slot: 6, name: '2限', time: '9:45～10:30', group: 'class' },
+        { slot: 7, name: '3限', time: '10:40～11:25', group: 'class' },
+        { slot: 8, name: '4限', time: '11:35～12:20', group: 'class' },
+        { slot: 9, name: '昼休み', time: '12:20～13:05', group: 'class' },
+        { slot: 10, name: '5限', time: '13:05～13:50', group: 'class' },
+        { slot: 11, name: '6限', time: '14:00～14:45', group: 'class' },
+        { slot: 12, name: '7限', time: '14:55～15:40', group: 'class' },
+        { slot: 13, name: '放課後1', time: '~17:30', group: 'after' },
+        { slot: 14, name: '放課後2', time: '17:30~18:00', group: 'after' },
+        { slot: 15, name: '放課後3', time: '18:00~18:30', group: 'after' },
+        { slot: 16, name: '放課後4', time: '18:30~19:00', group: 'after' },
+        { slot: 17, name: '放課後5', time: '19:00~', group: 'after' }
+      ];
+      const YR_WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+      const YR_GROUPS = [
+        { key: 'early', label: '早朝' },
+        { key: 'class', label: '授業中' },
+        { key: 'after', label: '放課後' }
+      ];
+
+      function slotInfo(slot) {
+        const n = Number(slot);
+        for (let i = 0; i < YR_SLOTS.length; i++) {
+          if (YR_SLOTS[i].slot === n) return YR_SLOTS[i];
+        }
+        return null;
+      }
+      function slotLabel(slot) {
+        const info = slotInfo(slot);
+        return info ? info.name + '（' + info.time + '）' : 'コマ' + slot;
+      }
+      function slotGroup(slot) {
+        const info = slotInfo(slot);
+        return info ? info.group : '';
+      }
+
+      // --- 日付（すべて 'YYYY-MM-DD' 文字列・ローカル時刻基準） ---
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function toYmd(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+      function parseYmd(ymd) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+        if (!m) return null;
+        const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        // 2026-02-31 のような繰り上がりを弾く
+        if (d.getFullYear() !== Number(m[1]) || d.getMonth() !== Number(m[2]) - 1 || d.getDate() !== Number(m[3])) return null;
+        return d;
+      }
+      function isValidYmd(ymd) { return parseYmd(ymd) !== null; }
+      function addDays(ymd, days) {
+        const d = parseYmd(ymd);
+        if (!d) return '';
+        d.setDate(d.getDate() + Number(days || 0));
+        return toYmd(d);
+      }
+      function weekdayOf(ymd) {
+        const d = parseYmd(ymd);
+        return d ? d.getDay() : -1;
+      }
+      function weekdayLabel(ymd) {
+        const w = weekdayOf(ymd);
+        return w >= 0 ? YR_WEEKDAYS[w] : '';
+      }
+      // その週の月曜（月曜始まり。日曜は前週の月曜に属する）
+      function mondayOf(ymd) {
+        const d = parseYmd(ymd);
+        if (!d) return '';
+        const diff = (d.getDay() + 6) % 7; // 月=0 ... 日=6
+        d.setDate(d.getDate() - diff);
+        return toYmd(d);
+      }
+      function weekDates(mondayYmd) {
+        const out = [];
+        for (let i = 0; i < 7; i++) out.push(addDays(mondayYmd, i));
+        return out;
+      }
+      function dateLabel(ymd) {
+        const d = parseYmd(ymd);
+        if (!d) return String(ymd || '');
+        return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + YR_WEEKDAYS[d.getDay()] + '）';
+      }
+      function dateLabelShort(ymd) {
+        const d = parseYmd(ymd);
+        if (!d) return String(ymd || '');
+        return (d.getMonth() + 1) + '/' + d.getDate() + '（' + YR_WEEKDAYS[d.getDay()] + '）';
+      }
+      // from〜to の日付一覧（両端含む）。不正・逆転・上限超過は null
+      function dateRange(from, to, maxDays) {
+        if (!isValidYmd(from) || !isValidYmd(to) || from > to) return null;
+        const limit = maxDays || 366;
+        const out = [];
+        let cur = from;
+        while (cur <= to) {
+          out.push(cur);
+          if (out.length > limit) return null;
+          cur = addDays(cur, 1);
+        }
+        return out;
+      }
+
+      // --- 予約・利用不可の判定 ---
+      function cellKey(roomId, date, slot) {
+        return String(roomId) + '|' + String(date) + '|' + Number(slot);
+      }
+      // 利用不可ブロックがそのセルにかかるか（roomId 'ALL' は全教室）
+      function blockHits(block, roomId, date, slot) {
+        if (!block) return false;
+        if (block.roomId !== 'ALL' && String(block.roomId) !== String(roomId)) return false;
+        if (String(date) < String(block.from) || String(date) > String(block.to)) return false;
+        const s = Number(slot);
+        return s >= Number(block.slotFrom) && s <= Number(block.slotTo);
+      }
+      function findBlock(blocks, roomId, date, slot) {
+        const list = blocks || [];
+        for (let i = 0; i < list.length; i++) {
+          if (blockHits(list[i], roomId, date, slot)) return list[i];
+        }
+        return null;
+      }
+      // セルの状態: {kind:'free'|'reserved'|'blocked', reservation?, block?}
+      // 予約と利用不可が重なった場合は予約を優先表示する（登録済みを隠さない）
+      function cellState(reservations, blocks, roomId, date, slot) {
+        const list = reservations || [];
+        for (let i = 0; i < list.length; i++) {
+          const r = list[i];
+          if (String(r.roomId) === String(roomId) && String(r.date) === String(date) && Number(r.slot) === Number(slot)) {
+            return { kind: 'reserved', reservation: r, block: findBlock(blocks, roomId, date, slot) };
+          }
+        }
+        const block = findBlock(blocks, roomId, date, slot);
+        if (block) return { kind: 'blocked', block: block };
+        return { kind: 'free' };
+      }
+      function isFree(reservations, blocks, roomId, date, slot) {
+        return cellState(reservations, blocks, roomId, date, slot).kind === 'free';
+      }
+      // 指定日・コマ範囲（開始〜終了）が全部空いている教室一覧
+      function freeRooms(rooms, reservations, blocks, date, slotFrom, slotTo) {
+        const from = Math.min(Number(slotFrom), Number(slotTo));
+        const to = Math.max(Number(slotFrom), Number(slotTo));
+        return (rooms || []).filter(function (room) {
+          for (let s = from; s <= to; s++) {
+            if (!isFree(reservations, blocks, room.id, date, s)) return false;
+          }
+          return true;
+        });
+      }
+      // 1教室×1週間の空きコマ一覧 [{date, slot}]
+      function freeSlotsInWeek(reservations, blocks, roomId, mondayYmd) {
+        const out = [];
+        weekDates(mondayYmd).forEach(function (date) {
+          YR_SLOTS.forEach(function (info) {
+            if (isFree(reservations, blocks, roomId, date, info.slot)) {
+              out.push({ date: date, slot: info.slot });
+            }
+          });
+        });
+        return out;
+      }
+
+      // --- 一括登録の対象計算 ---
+      // mode 'weekly': 期間内の指定曜日のみ / 'daily': 期間内の毎日
+      // 戻り値 {dates:[...], count} 不正な入力は null
+      function bulkTargets(mode, weekdays, from, to, slots) {
+        const dates = dateRange(from, to, 366);
+        if (!dates) return null;
+        const slotList = (slots || []).map(Number).filter(function (s) { return s >= 1 && s <= 17; });
+        if (!slotList.length) return null;
+        let targetDates = dates;
+        if (mode === 'weekly') {
+          const wd = (weekdays || []).map(Number);
+          if (!wd.length) return null;
+          targetDates = dates.filter(function (d) { return wd.indexOf(weekdayOf(d)) >= 0; });
+        } else if (mode !== 'daily') {
+          return null;
+        }
+        return { dates: targetDates, slots: slotList, count: targetDates.length * slotList.length };
+      }
+
+      // 教室の並び順（order昇順、同順は名前順）。activeOnly で有効のみ
+      function sortRooms(rooms, activeOnly) {
+        return (rooms || [])
+          .filter(function (r) { return !activeOnly || r.active !== false; })
+          .slice()
+          .sort(function (a, b) {
+            const oa = Number(a.order) || 0;
+            const ob = Number(b.order) || 0;
+            if (oa !== ob) return oa - ob;
+            return String(a.name || '').localeCompare(String(b.name || ''), 'ja');
+          });
+      }
+
+      return {
+        YR_SLOTS: YR_SLOTS,
+        YR_WEEKDAYS: YR_WEEKDAYS,
+        YR_GROUPS: YR_GROUPS,
+        slotInfo: slotInfo,
+        slotLabel: slotLabel,
+        slotGroup: slotGroup,
+        toYmd: toYmd,
+        parseYmd: parseYmd,
+        isValidYmd: isValidYmd,
+        addDays: addDays,
+        weekdayOf: weekdayOf,
+        weekdayLabel: weekdayLabel,
+        mondayOf: mondayOf,
+        weekDates: weekDates,
+        dateLabel: dateLabel,
+        dateLabelShort: dateLabelShort,
+        dateRange: dateRange,
+        cellKey: cellKey,
+        blockHits: blockHits,
+        findBlock: findBlock,
+        cellState: cellState,
+        isFree: isFree,
+        freeRooms: freeRooms,
+        freeSlotsInWeek: freeSlotsInWeek,
+        bulkTargets: bulkTargets,
+        sortRooms: sortRooms
+      };
+    })();
+    if (typeof module !== 'undefined' && module.exports) module.exports = YRCore;
+
+    // ==========================================
+    // 教室予約ソフトYUZURIAI(仮) v1.0.0
+    // ==========================================
+    const yrAppView = document.getElementById('yrAppView');
+    let yrRooms = [];
+    let yrCanManage = false;
+    let yrMyUserId = '';
+    let yrMyName = '';
+    let yrLoaded = false;
+    let yrTab = 'main';
+    let yrMode = 'day'; // 'day' | 'week'
+    let yrDay = ''; // 日表示の日付
+    let yrWeekMonday = ''; // 週表示の月曜
+    let yrMainData = { reservations: [], blocks: [] };
+    let yrReservationById = {};
+    let yrEditingId = null; // null=新規登録、それ以外=変更対象の予約ID
+    let yrDetailReservation = null;
+    let yrEditReturn = 'main'; // 保存後に再描画する画面
+
+    function yrEl(id) { return document.getElementById(id); }
+    function yrAuth() { return { userId: sessionAuth.userId, password: sessionAuth.password }; }
+    function yrMsg(status, error, success) {
+      yrEl('yrStatus').textContent = status || '';
+      yrEl('yrError').textContent = error || '';
+      yrEl('yrSuccess').textContent = success || '';
+    }
+    function yrSetStatus(status) { yrEl('yrStatus').textContent = status || ''; }
+    async function yrCall(action, extra) {
+      const res = await callGas(Object.assign({ action: action }, yrAuth(), extra || {}));
+      if (!res || res.status !== 'success') {
+        throw new Error((res && res.message) || 'サーバー処理に失敗しました。');
+      }
+      return res;
+    }
+    function yrToday() { return YRCore.toYmd(new Date()); }
+    function yrNormalizeRoom(r) {
+      return {
+        id: String(r.id == null ? '' : r.id),
+        name: String(r.name || ''),
+        order: Number(r.order) || 0,
+        active: !(r.active === false || r.active === 'false' || r.active === 0 || r.active === '0')
+      };
+    }
+    function yrNormalizeReservation(r) {
+      return Object.assign({}, r, {
+        id: String(r.id == null ? '' : r.id),
+        roomId: String(r.roomId == null ? '' : r.roomId),
+        slot: Number(r.slot)
+      });
+    }
+    function yrNormalizeBlock(b) {
+      return Object.assign({}, b, {
+        id: String(b.id == null ? '' : b.id),
+        roomId: String(b.roomId == null ? '' : b.roomId),
+        slotFrom: Number(b.slotFrom),
+        slotTo: Number(b.slotTo)
+      });
+    }
+    function yrActiveRooms() { return YRCore.sortRooms(yrRooms, true); }
+    function yrRoomName(roomId, fallback) {
+      const room = yrRooms.find(r => String(r.id) === String(roomId));
+      return room ? room.name : (fallback || String(roomId || ''));
+    }
+    function yrRememberReservations(list) {
+      (list || []).forEach(r => { if (r.id) yrReservationById[r.id] = r; });
+    }
+    function yrCanEditReservation(r) {
+      return Boolean(yrCanManage || (r && yrMyUserId && String(r.ownerId) === String(yrMyUserId)));
+    }
+    function yrIsMine(r) {
+      return Boolean(r && yrMyUserId && String(r.ownerId) === String(yrMyUserId));
+    }
+
+    async function openYrApp() {
+      showScreen('yr');
+      yrMsg('教室予約データを読み込んでいます...');
+      try {
+        const res = await yrCall('yrGetInit');
+        yrRooms = (res.rooms || []).map(yrNormalizeRoom);
+        yrCanManage = Boolean(res.canManage);
+        yrMyUserId = String(res.myUserId || sessionAuth.userId || '');
+        yrMyName = String(res.myName || sessionAuth.teacherName || '');
+        yrLoaded = true;
+        yrSetupAfterInit();
+        yrMsg('');
+        await yrLoadMain();
+        if (yrTab === 'my') await yrLoadMyList();
+        if (yrTab === 'manage' && yrCanManage) await yrLoadManage();
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      }
+    }
+
+    function yrSetupAfterInit() {
+      if (!yrDay) yrDay = yrToday();
+      if (!yrWeekMonday) yrWeekMonday = YRCore.mondayOf(yrToday());
+      yrEl('yrDayDate').value = yrDay;
+      if (!yrEl('yrSearchDate').value) yrEl('yrSearchDate').value = yrToday();
+      if (!yrEl('yrSearchWeekDate').value) yrEl('yrSearchWeekDate').value = yrToday();
+      if (!yrEl('yrBulkFrom').value) yrEl('yrBulkFrom').value = yrToday();
+      if (!yrEl('yrBulkTo').value) yrEl('yrBulkTo').value = YRCore.addDays(yrToday(), 30);
+      if (!yrEl('yrBulkPerson').value) yrEl('yrBulkPerson').value = yrMyName;
+      if (!yrEl('yrBlockFrom').value) yrEl('yrBlockFrom').value = yrToday();
+      if (!yrEl('yrBlockTo').value) yrEl('yrBlockTo').value = yrToday();
+      if (!yrEl('yrCleanupBefore').value) yrEl('yrCleanupBefore').value = yrToday();
+      yrEl('yrTabBulkBtn').classList.toggle('hidden', !yrCanManage);
+      yrEl('yrTabManageBtn').classList.toggle('hidden', !yrCanManage);
+      if (!yrCanManage && (yrTab === 'bulk' || yrTab === 'manage')) yrSwitchTab('main');
+      yrFillRoomSelects();
+      yrUpdateWeekLabels();
+      yrUpdateBulkPreview();
+    }
+
+    function yrRoomOptionsHtml(includeAll) {
+      let html = includeAll ? '<option value="ALL">全教室</option>' : '';
+      html += yrActiveRooms().map(r =>
+        '<option value="' + escapeHtml(r.id) + '">' + escapeHtml(r.name) + '</option>').join('');
+      return html;
+    }
+    function yrFillRoomSelects() {
+      ['yrWeekRoom', 'yrSearchRoom', 'yrBulkRoom', 'yrEditRoom'].forEach(id => {
+        const el = yrEl(id);
+        const prev = el.value;
+        el.innerHTML = yrRoomOptionsHtml(false);
+        if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+      });
+      const blockEl = yrEl('yrBlockRoom');
+      const prevBlock = blockEl.value;
+      blockEl.innerHTML = yrRoomOptionsHtml(true);
+      if (prevBlock && Array.from(blockEl.options).some(o => o.value === prevBlock)) blockEl.value = prevBlock;
+    }
+    function yrSlotOptionsHtml() {
+      return YRCore.YR_SLOTS.map(s =>
+        '<option value="' + s.slot + '">' + escapeHtml(s.name + '（' + s.time + '）') + '</option>').join('');
+    }
+    function yrUpdateWeekLabels() {
+      yrEl('yrWeekLabel').textContent = yrWeekMonday
+        ? YRCore.dateLabelShort(yrWeekMonday) + ' 〜 ' + YRCore.dateLabelShort(YRCore.addDays(yrWeekMonday, 6))
+        : '';
+      const searchDate = yrEl('yrSearchWeekDate').value;
+      if (YRCore.isValidYmd(searchDate)) {
+        const monday = YRCore.mondayOf(searchDate);
+        yrEl('yrSearchWeekLabel').textContent =
+          YRCore.dateLabelShort(monday) + ' 〜 ' + YRCore.dateLabelShort(YRCore.addDays(monday, 6));
+      } else {
+        yrEl('yrSearchWeekLabel').textContent = '';
+      }
+    }
+
+    function yrSwitchTab(tab) {
+      yrTab = tab;
+      document.querySelectorAll('[data-yrtab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.yrtab === tab);
+      });
+      yrEl('yrPanelMain').classList.toggle('hidden', tab !== 'main');
+      yrEl('yrPanelSearch').classList.toggle('hidden', tab !== 'search');
+      yrEl('yrPanelMy').classList.toggle('hidden', tab !== 'my');
+      yrEl('yrPanelBulk').classList.toggle('hidden', tab !== 'bulk');
+      yrEl('yrPanelManage').classList.toggle('hidden', tab !== 'manage');
+      if (!yrLoaded) return;
+      if (tab === 'my') yrLoadMyList();
+      if (tab === 'bulk') yrUpdateBulkPreview();
+      if (tab === 'manage' && yrCanManage) yrLoadManage();
+    }
+
+    function yrSetMode(mode) {
+      yrMode = mode;
+      yrEl('yrModeDayBtn').classList.toggle('active', mode === 'day');
+      yrEl('yrModeWeekBtn').classList.toggle('active', mode === 'week');
+      yrEl('yrDayControls').classList.toggle('hidden', mode !== 'day');
+      yrEl('yrWeekControls').classList.toggle('hidden', mode !== 'week');
+      yrEl('yrPrintBtn').textContent = mode === 'day' ? '🖨 この日を印刷' : '🖨 この教室の週を印刷';
+    }
+
+    async function yrLoadMain() {
+      if (!yrLoaded) return;
+      yrSetStatus('予約データを読み込んでいます...');
+      try {
+        let res;
+        if (yrMode === 'day') {
+          yrEl('yrDayLabel').textContent = YRCore.dateLabel(yrDay);
+          res = await yrCall('yrGetRange', { from: yrDay, to: yrDay });
+        } else {
+          const roomId = yrEl('yrWeekRoom').value;
+          yrUpdateWeekLabels();
+          res = await yrCall('yrGetRange', {
+            from: yrWeekMonday, to: YRCore.addDays(yrWeekMonday, 6), roomId: roomId
+          });
+        }
+        yrMainData = {
+          reservations: (res.reservations || []).map(yrNormalizeReservation),
+          blocks: (res.blocks || []).map(yrNormalizeBlock)
+        };
+        yrRememberReservations(yrMainData.reservations);
+        yrSetStatus('');
+        yrRenderMain();
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      }
+    }
+
+    function yrCellHtml(roomId, date, slot, data) {
+      const info = YRCore.slotInfo(slot);
+      const state = YRCore.cellState(data.reservations, data.blocks, roomId, date, slot);
+      const groupClass = ' yr-group-' + info.group;
+      const attrs = ' data-yr-room="' + escapeHtml(roomId) + '" data-yr-date="' + escapeHtml(date)
+        + '" data-yr-slot="' + slot + '" data-yr-kind="' + state.kind + '"';
+      if (state.kind === 'reserved') {
+        const r = state.reservation;
+        const mine = yrIsMine(r);
+        return '<td class="yr-cell yr-reserved' + (mine ? ' yr-mine' : '') + groupClass + '"' + attrs
+          + ' data-yr-id="' + escapeHtml(r.id) + '" title="クリックで詳細">'
+          + '<span class="yr-purpose">' + escapeHtml(r.purpose || '') + '</span>'
+          + '<span class="yr-person">' + escapeHtml(r.person || '') + '</span></td>';
+      }
+      if (state.kind === 'blocked') {
+        return '<td class="yr-cell yr-blocked' + groupClass + '"' + attrs + ' title="利用不可">'
+          + '<span class="yr-block-reason">🚫 ' + escapeHtml(state.block.reason || '利用不可') + '</span></td>';
+      }
+      return '<td class="yr-cell yr-free' + groupClass + '"' + attrs + ' title="クリックで予約">＋</td>';
+    }
+
+    function yrRenderMain() {
+      const wrap = yrEl('yrMainTableWrap');
+      const rooms = yrActiveRooms();
+      if (!rooms.length) {
+        wrap.innerHTML = '<p class="yr-note" style="padding:12px;">表示できる教室がありません。教務に教室マスタの設定を確認してください。</p>';
+        return;
+      }
+      if (yrMode === 'day') {
+        let html = '<table class="yr-grid"><thead><tr><th class="yr-room-head">教室＼コマ</th>';
+        YRCore.YR_SLOTS.forEach(s => {
+          html += '<th class="yr-group-' + s.group + '">' + escapeHtml(s.name)
+            + '<span class="yr-slot-time">' + escapeHtml(s.time) + '</span></th>';
+        });
+        html += '</tr></thead><tbody>';
+        rooms.forEach(room => {
+          html += '<tr><td class="yr-room-head">' + escapeHtml(room.name) + '</td>';
+          YRCore.YR_SLOTS.forEach(s => { html += yrCellHtml(room.id, yrDay, s.slot, yrMainData); });
+          html += '</tr>';
+        });
+        html += '</tbody></table>';
+        wrap.innerHTML = html;
+      } else {
+        const roomId = yrEl('yrWeekRoom').value;
+        const dates = YRCore.weekDates(yrWeekMonday);
+        let html = '<table class="yr-grid yr-week-grid"><thead><tr><th class="yr-room-head">コマ＼日付</th>';
+        dates.forEach(date => {
+          html += '<th>' + escapeHtml(YRCore.dateLabelShort(date)) + '</th>';
+        });
+        html += '</tr></thead><tbody>';
+        YRCore.YR_SLOTS.forEach(s => {
+          html += '<tr><td class="yr-room-head yr-group-' + s.group + '">' + escapeHtml(s.name)
+            + '<span class="yr-slot-time" style="display:block; font-size:0.68rem; font-weight:normal; color:var(--text-muted);">'
+            + escapeHtml(s.time) + '</span></td>';
+          dates.forEach(date => { html += yrCellHtml(roomId, date, s.slot, yrMainData); });
+          html += '</tr>';
+        });
+        html += '</tbody></table>';
+        wrap.innerHTML = html;
+      }
+    }
+
+    function yrJumpToDay(date) {
+      yrDay = date;
+      yrEl('yrDayDate').value = date;
+      yrSetMode('day');
+      yrSwitchTab('main');
+      yrLoadMain();
+    }
+
+    // --- 予約登録・変更モーダル ---
+    function yrOpenEdit(opts) {
+      yrEditingId = opts.id || null;
+      yrEditReturn = opts.returnTo || 'main';
+      yrEl('yrEditTitle').textContent = yrEditingId ? '予約を変更する' : '教室を予約する';
+      yrEl('yrEditSaveBtn').textContent = yrEditingId ? '変更を保存する' : '予約する';
+      const roomEl = yrEl('yrEditRoom');
+      yrFillRoomSelects();
+      if (opts.roomId && !Array.from(roomEl.options).some(o => o.value === String(opts.roomId))) {
+        const opt = document.createElement('option');
+        opt.value = String(opts.roomId);
+        opt.textContent = yrRoomName(opts.roomId, opts.roomName) + '（現在は無効）';
+        roomEl.appendChild(opt);
+      }
+      roomEl.value = String(opts.roomId || (yrActiveRooms()[0] && yrActiveRooms()[0].id) || '');
+      yrEl('yrEditDate').value = opts.date || yrToday();
+      yrEl('yrEditSlot').value = String(opts.slot || 5);
+      yrEl('yrEditPurpose').value = opts.purpose || '';
+      yrEl('yrEditPerson').value = opts.person || yrMyName || '';
+      yrEl('yrEditError').textContent = '';
+      yrEl('yrEditModal').classList.remove('hidden');
+      yrEl('yrEditPurpose').focus();
+    }
+    function yrCloseEdit() { yrEl('yrEditModal').classList.add('hidden'); }
+
+    async function yrSaveEdit() {
+      const roomId = yrEl('yrEditRoom').value;
+      const date = yrEl('yrEditDate').value;
+      const slot = Number(yrEl('yrEditSlot').value);
+      const purpose = yrEl('yrEditPurpose').value.trim();
+      const person = yrEl('yrEditPerson').value.trim();
+      const errEl = yrEl('yrEditError');
+      if (!roomId) { errEl.textContent = '教室を選択してください。'; return; }
+      if (!YRCore.isValidYmd(date)) { errEl.textContent = '日付を入力してください。'; return; }
+      if (!purpose) { errEl.textContent = '目的を入力してください。'; return; }
+      if (!person) { errEl.textContent = '責任者を入力してください。'; return; }
+      const saveBtn = yrEl('yrEditSaveBtn');
+      saveBtn.disabled = true;
+      errEl.textContent = '';
+      try {
+        if (yrEditingId) {
+          await yrCall('yrUpdate', { id: yrEditingId, roomId, date, slot, purpose, person });
+          yrMsg('', '', '予約を変更しました（' + yrRoomName(roomId) + ' ' + YRCore.dateLabel(date) + ' ' + YRCore.slotLabel(slot) + '）。');
+        } else {
+          await yrCall('yrRegister', { roomId, date, slot, purpose, person });
+          yrMsg('', '', '予約しました（' + yrRoomName(roomId) + ' ' + YRCore.dateLabel(date) + ' ' + YRCore.slotLabel(slot) + '）。');
+        }
+        yrCloseEdit();
+        await yrRefreshAfterChange();
+      } catch (err) {
+        errEl.textContent = 'エラー: ' + err.message;
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function yrRefreshAfterChange() {
+      await yrLoadMain();
+      if (yrEditReturn === 'my' || yrTab === 'my') await yrLoadMyList();
+      if (yrEditReturn === 'searchWeek') await yrSearchWeek();
+      if (yrEditReturn === 'searchRooms') await yrSearchRooms();
+    }
+
+    // --- 予約詳細モーダル ---
+    function yrOpenDetail(reservation) {
+      yrDetailReservation = reservation;
+      const r = reservation;
+      const rows = [
+        ['教室', yrRoomName(r.roomId, r.roomName)],
+        ['日付', YRCore.dateLabel(r.date)],
+        ['コマ', YRCore.slotLabel(r.slot)],
+        ['目的', r.purpose || ''],
+        ['責任者', r.person || ''],
+        ['登録者', r.ownerName || ''],
+        ['登録日時', r.createdAt || '']
+      ];
+      yrEl('yrDetailBody').innerHTML = rows.map(row =>
+        '<div><strong>' + escapeHtml(row[0]) + '：</strong>' + escapeHtml(row[1]) + '</div>').join('')
+        + (yrCanEditReservation(r) ? '' : '<div class="yr-note">この予約の変更・取消は、登録した先生か教務のみ可能です。</div>');
+      yrEl('yrDetailError').textContent = '';
+      yrEl('yrDetailEditBtn').classList.toggle('hidden', !yrCanEditReservation(r));
+      yrEl('yrDetailDeleteBtn').classList.toggle('hidden', !yrCanEditReservation(r));
+      yrEl('yrDetailModal').classList.remove('hidden');
+    }
+    function yrCloseDetail() { yrEl('yrDetailModal').classList.add('hidden'); }
+
+    async function yrCancelReservation(reservation, returnTo) {
+      const label = yrRoomName(reservation.roomId, reservation.roomName) + ' '
+        + YRCore.dateLabel(reservation.date) + ' ' + YRCore.slotLabel(reservation.slot)
+        + '「' + (reservation.purpose || '') + '」';
+      if (!confirm(label + ' の予約を取り消しますか？')) return false;
+      yrEditReturn = returnTo || 'main';
+      try {
+        await yrCall('yrCancel', { id: reservation.id });
+        yrMsg('', '', '予約を取り消しました（' + label + '）。');
+        yrCloseDetail();
+        await yrRefreshAfterChange();
+        return true;
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+        return false;
+      }
+    }
+
+    // --- 空き検索 ---
+    async function yrSearchRooms() {
+      const date = yrEl('yrSearchDate').value;
+      const slotFrom = Number(yrEl('yrSearchSlotFrom').value);
+      const slotTo = Number(yrEl('yrSearchSlotTo').value);
+      const resultEl = yrEl('yrSearchRoomsResult');
+      if (!YRCore.isValidYmd(date)) { resultEl.innerHTML = '<p class="error-msg">日付を入力してください。</p>'; return; }
+      if (slotFrom > slotTo) { resultEl.innerHTML = '<p class="error-msg">コマ範囲は開始〜終了の順に指定してください。</p>'; return; }
+      yrSetStatus('空き教室を検索しています...');
+      try {
+        const res = await yrCall('yrGetRange', { from: date, to: date });
+        const reservations = (res.reservations || []).map(yrNormalizeReservation);
+        const blocks = (res.blocks || []).map(yrNormalizeBlock);
+        yrRememberReservations(reservations);
+        const free = YRCore.freeRooms(yrActiveRooms(), reservations, blocks, date, slotFrom, slotTo);
+        yrSetStatus('');
+        const rangeLabel = slotFrom === slotTo
+          ? YRCore.slotLabel(slotFrom)
+          : YRCore.slotLabel(slotFrom) + ' 〜 ' + YRCore.slotLabel(slotTo);
+        if (!free.length) {
+          resultEl.innerHTML = '<p class="yr-note">' + escapeHtml(YRCore.dateLabel(date) + ' ' + rangeLabel)
+            + ' に全部空いている教室はありません。</p>';
+          return;
+        }
+        resultEl.innerHTML = '<p class="yr-note">' + escapeHtml(YRCore.dateLabel(date) + ' ' + rangeLabel)
+          + ' に空いている教室（クリックでその日の一覧へ）：</p>'
+          + free.map(room => '<button type="button" class="btn-outline yr-free-room-btn" data-yr-jump-room="'
+            + escapeHtml(room.id) + '" data-yr-jump-date="' + escapeHtml(date) + '">'
+            + escapeHtml(room.name) + '</button>').join('');
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      }
+    }
+
+    async function yrSearchWeek() {
+      const roomId = yrEl('yrSearchRoom').value;
+      const anyDate = yrEl('yrSearchWeekDate').value;
+      const resultEl = yrEl('yrSearchWeekResult');
+      if (!roomId) { resultEl.innerHTML = '<p class="error-msg">教室を選択してください。</p>'; return; }
+      if (!YRCore.isValidYmd(anyDate)) { resultEl.innerHTML = '<p class="error-msg">日付を入力してください。</p>'; return; }
+      const monday = YRCore.mondayOf(anyDate);
+      yrUpdateWeekLabels();
+      yrSetStatus('空きコマを検索しています...');
+      try {
+        const res = await yrCall('yrGetRange', { from: monday, to: YRCore.addDays(monday, 6), roomId });
+        const reservations = (res.reservations || []).map(yrNormalizeReservation);
+        const blocks = (res.blocks || []).map(yrNormalizeBlock);
+        yrRememberReservations(reservations);
+        const free = YRCore.freeSlotsInWeek(reservations, blocks, roomId, monday);
+        yrSetStatus('');
+        if (!free.length) {
+          resultEl.innerHTML = '<p class="yr-note">' + escapeHtml(yrRoomName(roomId) + '（'
+            + YRCore.dateLabelShort(monday) + '〜' + YRCore.dateLabelShort(YRCore.addDays(monday, 6))
+            + '）に空きコマはありません。</p>');
+          return;
+        }
+        let html = '<p class="yr-note">' + escapeHtml(yrRoomName(roomId) + '（'
+          + YRCore.dateLabelShort(monday) + '〜' + YRCore.dateLabelShort(YRCore.addDays(monday, 6))
+          + '）の空きコマ ' + free.length + '件（クリックで予約）：') + '</p>'
+          + '<div style="overflow-x:auto;"><table class="std-table"><thead><tr><th>日付</th><th>空きコマ</th></tr></thead><tbody>';
+        YRCore.weekDates(monday).forEach(date => {
+          const slots = free.filter(f => f.date === date);
+          html += '<tr><td style="white-space:nowrap;">' + escapeHtml(YRCore.dateLabel(date)) + '</td><td>'
+            + (slots.length
+              ? slots.map(f => '<button type="button" class="btn-outline yr-free-room-btn" data-yr-search-free="1"'
+                + ' data-yr-room="' + escapeHtml(roomId) + '" data-yr-date="' + escapeHtml(f.date)
+                + '" data-yr-slot="' + f.slot + '">' + escapeHtml(YRCore.slotLabel(f.slot)) + '</button>').join('')
+              : '<span class="yr-note">空きなし</span>')
+            + '</td></tr>';
+        });
+        html += '</tbody></table></div>';
+        resultEl.innerHTML = html;
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      }
+    }
+
+    // --- 自分の予約 ---
+    async function yrLoadMyList() {
+      const tbody = yrEl('yrMyTable').querySelector('tbody');
+      yrSetStatus('自分の予約を読み込んでいます...');
+      try {
+        const res = await yrCall('yrMyList', { from: yrToday() });
+        const list = (res.reservations || []).map(yrNormalizeReservation)
+          .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.slot - b.slot));
+        yrRememberReservations(list);
+        yrSetStatus('');
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);">今日以降の自分の予約はありません。</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(r =>
+          '<tr><td style="white-space:nowrap;">' + escapeHtml(r.date) + '</td>'
+          + '<td>' + escapeHtml(YRCore.weekdayLabel(r.date)) + '</td>'
+          + '<td style="white-space:nowrap;">' + escapeHtml(YRCore.slotLabel(r.slot)) + '</td>'
+          + '<td>' + escapeHtml(yrRoomName(r.roomId, r.roomName)) + '</td>'
+          + '<td>' + escapeHtml(r.purpose || '') + '</td>'
+          + '<td>' + escapeHtml(r.person || '') + '</td>'
+          + '<td style="white-space:nowrap;">'
+          + '<button type="button" class="btn-outline" style="padding:5px 12px;" data-yr-my-jump="' + escapeHtml(r.id) + '">日表示へ</button> '
+          + '<button type="button" class="btn-primary" style="padding:5px 12px;" data-yr-my-edit="' + escapeHtml(r.id) + '">変更</button> '
+          + '<button type="button" class="btn-danger" style="padding:5px 12px;" data-yr-my-cancel="' + escapeHtml(r.id) + '">取消</button>'
+          + '</td></tr>').join('');
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      }
+    }
+
+    // --- 一括登録（教務のみ） ---
+    function yrBulkSettings() {
+      const modeEl = document.querySelector('input[name="yrBulkMode"]:checked');
+      const weekdays = Array.from(document.querySelectorAll('.yr-bulk-weekday:checked')).map(el => Number(el.value));
+      const slots = Array.from(document.querySelectorAll('.yr-bulk-slot:checked')).map(el => Number(el.value));
+      return {
+        roomId: yrEl('yrBulkRoom').value,
+        mode: modeEl ? modeEl.value : 'weekly',
+        weekdays,
+        slots,
+        from: yrEl('yrBulkFrom').value,
+        to: yrEl('yrBulkTo').value,
+        purpose: yrEl('yrBulkPurpose').value.trim(),
+        person: yrEl('yrBulkPerson').value.trim()
+      };
+    }
+    function yrUpdateBulkPreview() {
+      const previewEl = yrEl('yrBulkPreview');
+      if (!previewEl) return;
+      const s = yrBulkSettings();
+      yrEl('yrBulkWeekdays').style.opacity = s.mode === 'weekly' ? '1' : '0.4';
+      document.querySelectorAll('.yr-bulk-weekday').forEach(el => { el.disabled = s.mode !== 'weekly'; });
+      const targets = YRCore.bulkTargets(s.mode, s.weekdays, s.from, s.to, s.slots);
+      if (!targets) {
+        previewEl.textContent = '対象件数：期間・曜日・コマを指定してください。';
+        return;
+      }
+      previewEl.textContent = '対象件数：' + targets.dates.length + '日 × ' + targets.slots.length
+        + 'コマ ＝ ' + targets.count + '件（すでに予約済み・利用不可のコマはスキップされます）';
+    }
+    async function yrRunBulk() {
+      const s = yrBulkSettings();
+      const resultEl = yrEl('yrBulkResult');
+      if (!s.roomId) { alert('教室を選択してください。'); return; }
+      if (!YRCore.isValidYmd(s.from) || !YRCore.isValidYmd(s.to) || s.from > s.to) {
+        alert('期間を正しく入力してください。'); return;
+      }
+      if (s.mode === 'weekly' && !s.weekdays.length) { alert('曜日を1つ以上選んでください。'); return; }
+      if (!s.slots.length) { alert('コマを1つ以上選んでください。'); return; }
+      if (!s.purpose) { alert('目的を入力してください。'); return; }
+      if (!s.person) { alert('責任者を入力してください。'); return; }
+      const targets = YRCore.bulkTargets(s.mode, s.weekdays, s.from, s.to, s.slots);
+      const modeLabel = s.mode === 'weekly'
+        ? '毎週（' + s.weekdays.slice().sort().map(w => YRCore.YR_WEEKDAYS[w]).join('・') + '）'
+        : '連日';
+      if (!confirm(yrRoomName(s.roomId) + ' に ' + modeLabel + ' ' + s.from + '〜' + s.to + '、'
+        + (targets ? targets.count : 0) + '件を一括登録しますか？\nすでに予約済み・利用不可のコマはスキップされます。')) return;
+      const runBtn = yrEl('yrBulkRunBtn');
+      runBtn.disabled = true;
+      yrMsg('一括登録しています...');
+      try {
+        const res = await yrCall('yrBulk', s);
+        const registered = res.registered || [];
+        const skipped = res.skipped || [];
+        yrMsg('', '', '一括登録が完了しました（登録 ' + registered.length + '件、スキップ ' + skipped.length + '件）。');
+        let html = '<p><strong>登録：' + registered.length + '件</strong>／スキップ：' + skipped.length + '件</p>';
+        if (skipped.length) {
+          html += '<div style="overflow-x:auto; max-height:320px; overflow-y:auto;">'
+            + '<table class="std-table"><thead><tr><th>日付</th><th>コマ</th><th>スキップ理由</th></tr></thead><tbody>'
+            + skipped.map(sk => '<tr><td style="white-space:nowrap;">' + escapeHtml(sk.date) + '（'
+              + escapeHtml(YRCore.weekdayLabel(sk.date)) + '）</td>'
+              + '<td style="white-space:nowrap;">' + escapeHtml(YRCore.slotLabel(sk.slot)) + '</td>'
+              + '<td>' + escapeHtml(sk.reason || '') + '</td></tr>').join('')
+            + '</tbody></table></div>';
+        }
+        resultEl.innerHTML = html;
+        await yrLoadMain();
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    // --- 管理（教務のみ） ---
+    async function yrLoadManage() {
+      yrRenderRoomsEditor(yrRooms);
+      await Promise.all([yrLoadBlocks(), yrLoadHistory()]);
+    }
+    function yrRenderRoomsEditor(rooms) {
+      const tbody = yrEl('yrRoomsTable').querySelector('tbody');
+      const list = YRCore.sortRooms(rooms, false);
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="color:var(--text-muted);">教室が登録されていません。「＋ 教室を追加」から登録してください。</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(r =>
+        '<tr data-yr-room-row data-yr-room-id="' + escapeHtml(r.id) + '">'
+        + '<td><input type="text" class="yr-room-name" value="' + escapeHtml(r.name) + '" style="width:100%; padding:7px; border:1px solid var(--border-light); border-radius:6px; box-sizing:border-box;"></td>'
+        + '<td><input type="number" class="yr-room-order" value="' + escapeHtml(r.order) + '" style="width:90px; padding:7px; border:1px solid var(--border-light); border-radius:6px; box-sizing:border-box;"></td>'
+        + '<td style="text-align:center;"><input type="checkbox" class="yr-room-active"' + (r.active ? ' checked' : '') + '></td>'
+        + '</tr>').join('');
+    }
+    function yrCollectRoomsEditor() {
+      return Array.from(document.querySelectorAll('[data-yr-room-row]')).map(row => ({
+        id: row.dataset.yrRoomId || '',
+        name: row.querySelector('.yr-room-name').value.trim(),
+        order: Number(row.querySelector('.yr-room-order').value) || 0,
+        active: row.querySelector('.yr-room-active').checked
+      }));
+    }
+    async function yrSaveRooms() {
+      const rooms = yrCollectRoomsEditor();
+      if (rooms.some(r => !r.name)) { alert('教室名が空欄の行があります。入力するか、有効のチェックを外してください。'); return; }
+      const saveBtn = yrEl('yrRoomsSaveBtn');
+      saveBtn.disabled = true;
+      yrMsg('教室マスタを保存しています...');
+      try {
+        const res = await yrCall('yrSaveRooms', { rooms });
+        yrRooms = (res.rooms || rooms).map(yrNormalizeRoom);
+        yrFillRoomSelects();
+        yrRenderRoomsEditor(yrRooms);
+        yrMsg('', '', '教室マスタを保存しました。');
+        await yrLoadMain();
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    function yrBlockSlotLabel(b) {
+      if (Number(b.slotFrom) <= 1 && Number(b.slotTo) >= 17) return '終日';
+      if (Number(b.slotFrom) === Number(b.slotTo)) return YRCore.slotLabel(b.slotFrom);
+      const from = YRCore.slotInfo(b.slotFrom);
+      const to = YRCore.slotInfo(b.slotTo);
+      return (from ? from.name : b.slotFrom) + ' 〜 ' + (to ? to.name : b.slotTo);
+    }
+    async function yrLoadBlocks() {
+      const tbody = yrEl('yrBlocksTable').querySelector('tbody');
+      try {
+        const res = await yrCall('yrListBlocks');
+        const blocks = (res.blocks || []).map(yrNormalizeBlock)
+          .sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : a.slotFrom - b.slotFrom));
+        if (!blocks.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">利用不可設定はありません。</td></tr>';
+          return;
+        }
+        tbody.innerHTML = blocks.map(b =>
+          '<tr><td>' + escapeHtml(b.roomId === 'ALL' ? '全教室' : yrRoomName(b.roomId, b.roomName)) + '</td>'
+          + '<td style="white-space:nowrap;">' + escapeHtml(b.from) + ' 〜 ' + escapeHtml(b.to) + '</td>'
+          + '<td style="white-space:nowrap;">' + escapeHtml(yrBlockSlotLabel(b)) + '</td>'
+          + '<td>' + escapeHtml(b.reason || '') + '</td>'
+          + '<td><button type="button" class="btn-danger" style="padding:5px 12px;" data-yr-block-del="'
+          + escapeHtml(b.id) + '">削除</button></td></tr>').join('');
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      }
+    }
+    async function yrAddBlock() {
+      const roomId = yrEl('yrBlockRoom').value;
+      const from = yrEl('yrBlockFrom').value;
+      const to = yrEl('yrBlockTo').value;
+      const allDay = yrEl('yrBlockAllDay').checked;
+      const slotFrom = allDay ? 1 : Number(yrEl('yrBlockSlotFrom').value);
+      const slotTo = allDay ? 17 : Number(yrEl('yrBlockSlotTo').value);
+      const reason = yrEl('yrBlockReason').value.trim();
+      if (!roomId) { alert('教室を選択してください。'); return; }
+      if (!YRCore.isValidYmd(from) || !YRCore.isValidYmd(to) || from > to) { alert('期間を正しく入力してください。'); return; }
+      if (slotFrom > slotTo) { alert('コマ範囲は開始〜終了の順に指定してください。'); return; }
+      if (!reason) { alert('理由を入力してください（予約画面に表示されます）。'); return; }
+      const addBtn = yrEl('yrBlockAddBtn');
+      addBtn.disabled = true;
+      yrMsg('利用不可設定を追加しています...');
+      try {
+        await yrCall('yrSaveBlock', { roomId, from, to, slotFrom, slotTo, reason });
+        yrEl('yrBlockReason').value = '';
+        yrMsg('', '', '利用不可設定を追加しました。');
+        await yrLoadBlocks();
+        await yrLoadMain();
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      } finally {
+        addBtn.disabled = false;
+      }
+    }
+    async function yrDeleteBlock(id) {
+      if (!confirm('この利用不可設定を削除しますか？')) return;
+      yrMsg('利用不可設定を削除しています...');
+      try {
+        await yrCall('yrDeleteBlock', { id });
+        yrMsg('', '', '利用不可設定を削除しました。');
+        await yrLoadBlocks();
+        await yrLoadMain();
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      }
+    }
+
+    async function yrLoadHistory() {
+      const tbody = yrEl('yrHistoryTable').querySelector('tbody');
+      try {
+        const res = await yrCall('yrHistory', { limit: 200 });
+        const history = res.history || [];
+        if (!history.length) {
+          tbody.innerHTML = '<tr><td colspan="9" style="color:var(--text-muted);">履歴はありません。</td></tr>';
+          return;
+        }
+        tbody.innerHTML = history.map(h =>
+          '<tr><td style="white-space:nowrap;">' + escapeHtml(h.at || '') + '</td>'
+          + '<td style="white-space:nowrap;">' + escapeHtml(h.op || '') + '</td>'
+          + '<td>' + escapeHtml(h.roomName || '') + '</td>'
+          + '<td style="white-space:nowrap;">' + escapeHtml(h.date || '') + '</td>'
+          + '<td style="white-space:nowrap;">' + escapeHtml(h.slot ? YRCore.slotLabel(h.slot) : '') + '</td>'
+          + '<td>' + escapeHtml(h.purpose || '') + '</td>'
+          + '<td>' + escapeHtml(h.person || '') + '</td>'
+          + '<td>' + escapeHtml(h.actorName || '') + '</td>'
+          + '<td>' + escapeHtml(h.detail || '') + '</td></tr>').join('');
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      }
+    }
+
+    async function yrRunCleanup() {
+      const before = yrEl('yrCleanupBefore').value;
+      if (!YRCore.isValidYmd(before)) { alert('日付を入力してください。'); return; }
+      if (!confirm(before + ' より前の予約をすべて削除しますか？\n削除した予約は戻せません。')) return;
+      const btn = yrEl('yrCleanupBtn');
+      btn.disabled = true;
+      yrMsg('古い予約を削除しています...');
+      try {
+        const res = await yrCall('yrCleanup', { before });
+        yrMsg('', '', 'データ整理が完了しました（削除 ' + (res.deleted == null ? 0 : res.deleted) + '件）。');
+        await yrLoadMain();
+        await yrLoadHistory();
+      } catch (err) {
+        yrMsg('', 'エラー: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // --- 印刷 ---
+    function yrPrintCellHtml(roomId, date, slot) {
+      const state = YRCore.cellState(yrMainData.reservations, yrMainData.blocks, roomId, date, slot);
+      if (state.kind === 'reserved') {
+        return '<td><span class="yr-purpose">' + escapeHtml(state.reservation.purpose || '') + '</span>'
+          + '<span class="yr-person">' + escapeHtml(state.reservation.person || '') + '</span></td>';
+      }
+      if (state.kind === 'blocked') {
+        return '<td class="yr-blocked">' + escapeHtml(state.block.reason || '利用不可') + '</td>';
+      }
+      return '<td></td>';
+    }
+    function yrPrint() {
+      if (!yrLoaded) { alert('データを読み込んでから印刷してください。'); return; }
+      const rooms = yrActiveRooms();
+      let html = '';
+      if (yrMode === 'day') {
+        html = '<h3>🔑 教室予約表 ' + escapeHtml(YRCore.dateLabel(yrDay)) + '</h3>'
+          + '<table class="yr-print-table"><thead><tr><th style="width:9%;">教室＼コマ</th>'
+          + YRCore.YR_SLOTS.map(s => '<th>' + escapeHtml(s.name) + '<br>' + escapeHtml(s.time) + '</th>').join('')
+          + '</tr></thead><tbody>'
+          + rooms.map(room => '<tr><td class="yr-print-room">' + escapeHtml(room.name) + '</td>'
+            + YRCore.YR_SLOTS.map(s => yrPrintCellHtml(room.id, yrDay, s.slot)).join('') + '</tr>').join('')
+          + '</tbody></table>';
+      } else {
+        const roomId = yrEl('yrWeekRoom').value;
+        const dates = YRCore.weekDates(yrWeekMonday);
+        html = '<h3>🔑 教室予約表 ' + escapeHtml(yrRoomName(roomId)) + ' '
+          + escapeHtml(YRCore.dateLabelShort(yrWeekMonday)) + ' 〜 '
+          + escapeHtml(YRCore.dateLabelShort(YRCore.addDays(yrWeekMonday, 6))) + '</h3>'
+          + '<table class="yr-print-table"><thead><tr><th style="width:12%;">コマ＼日付</th>'
+          + dates.map(date => '<th>' + escapeHtml(YRCore.dateLabel(date)) + '</th>').join('')
+          + '</tr></thead><tbody>'
+          + YRCore.YR_SLOTS.map(s => '<tr><td class="yr-print-room">' + escapeHtml(s.name)
+            + '<br>' + escapeHtml(s.time) + '</td>'
+            + dates.map(date => yrPrintCellHtml(roomId, date, s.slot)).join('') + '</tr>').join('')
+          + '</tbody></table>';
+      }
+      yrEl('yrPrintArea').innerHTML = html;
+      window.print();
+    }
+
+    function yrResetOnLogout() {
+      yrRooms = [];
+      yrCanManage = false;
+      yrMyUserId = '';
+      yrMyName = '';
+      yrLoaded = false;
+      yrTab = 'main';
+      yrMode = 'day';
+      yrDay = '';
+      yrWeekMonday = '';
+      yrMainData = { reservations: [], blocks: [] };
+      yrReservationById = {};
+      yrEditingId = null;
+      yrDetailReservation = null;
+      yrEl('yrMainTableWrap').innerHTML = '';
+      yrEl('yrSearchRoomsResult').innerHTML = '';
+      yrEl('yrSearchWeekResult').innerHTML = '';
+      yrEl('yrMyTable').querySelector('tbody').innerHTML = '';
+      yrEl('yrBulkResult').innerHTML = '';
+      yrEl('yrRoomsTable').querySelector('tbody').innerHTML = '';
+      yrEl('yrBlocksTable').querySelector('tbody').innerHTML = '';
+      yrEl('yrHistoryTable').querySelector('tbody').innerHTML = '';
+      yrEl('yrPrintArea').innerHTML = '';
+      yrCloseEdit();
+      yrCloseDetail();
+      yrEl('yrManualModal').classList.add('hidden');
+      yrMsg('');
+      yrSetMode('day');
+      yrSwitchTab('main');
+      yrAppView.classList.add('hidden');
+    }
+
+    // --- イベント登録 ---
+    function yrBindEvents() {
+      // コマ選択肢（静的）
+      ['yrSearchSlotFrom', 'yrSearchSlotTo', 'yrEditSlot', 'yrBlockSlotFrom', 'yrBlockSlotTo'].forEach(id => {
+        yrEl(id).innerHTML = yrSlotOptionsHtml();
+      });
+      yrEl('yrSearchSlotFrom').value = '5';
+      yrEl('yrSearchSlotTo').value = '8';
+      yrEl('yrBlockSlotFrom').value = '1';
+      yrEl('yrBlockSlotTo').value = '17';
+      // 一括登録：曜日チェック（月〜日の順、既定は月〜金）
+      yrEl('yrBulkWeekdays').innerHTML = '<span class="yr-check-title">曜日</span>'
+        + [1, 2, 3, 4, 5, 6, 0].map(w =>
+          '<label><input type="checkbox" class="yr-bulk-weekday" value="' + w + '"'
+          + (w >= 1 && w <= 5 ? ' checked' : '') + '> ' + YRCore.YR_WEEKDAYS[w] + '曜</label>').join('');
+      // 一括登録：コマチェック（グループ表示）
+      yrEl('yrBulkSlots').innerHTML = YRCore.YR_GROUPS.map(g =>
+        '<div class="yr-check-group"><span class="yr-check-title">' + escapeHtml(g.label) + '</span>'
+        + YRCore.YR_SLOTS.filter(s => s.group === g.key).map(s =>
+          '<label><input type="checkbox" class="yr-bulk-slot" value="' + s.slot + '"> '
+          + escapeHtml(s.name) + '</label>').join('')
+        + '</div>').join('');
+
+      document.querySelectorAll('[data-yrtab]').forEach(btn => {
+        btn.addEventListener('click', () => yrSwitchTab(btn.dataset.yrtab));
+      });
+      yrEl('yrManualBtn').addEventListener('click', () => yrEl('yrManualModal').classList.remove('hidden'));
+      yrEl('yrManualCloseBtn').addEventListener('click', () => yrEl('yrManualModal').classList.add('hidden'));
+
+      yrEl('yrModeDayBtn').addEventListener('click', () => { yrSetMode('day'); yrLoadMain(); });
+      yrEl('yrModeWeekBtn').addEventListener('click', () => { yrSetMode('week'); yrLoadMain(); });
+      yrEl('yrReloadBtn').addEventListener('click', () => yrLoadMain());
+      yrEl('yrPrintBtn').addEventListener('click', () => yrPrint());
+      yrEl('yrDayPrevBtn').addEventListener('click', () => yrJumpToDay(YRCore.addDays(yrDay || yrToday(), -1)));
+      yrEl('yrDayNextBtn').addEventListener('click', () => yrJumpToDay(YRCore.addDays(yrDay || yrToday(), 1)));
+      yrEl('yrDayTodayBtn').addEventListener('click', () => yrJumpToDay(yrToday()));
+      yrEl('yrDayDate').addEventListener('change', () => {
+        const v = yrEl('yrDayDate').value;
+        if (YRCore.isValidYmd(v)) yrJumpToDay(v);
+      });
+      yrEl('yrWeekRoom').addEventListener('change', () => yrLoadMain());
+      yrEl('yrWeekPrevBtn').addEventListener('click', () => {
+        yrWeekMonday = YRCore.addDays(yrWeekMonday || YRCore.mondayOf(yrToday()), -7);
+        yrLoadMain();
+      });
+      yrEl('yrWeekNextBtn').addEventListener('click', () => {
+        yrWeekMonday = YRCore.addDays(yrWeekMonday || YRCore.mondayOf(yrToday()), 7);
+        yrLoadMain();
+      });
+      yrEl('yrWeekThisBtn').addEventListener('click', () => {
+        yrWeekMonday = YRCore.mondayOf(yrToday());
+        yrLoadMain();
+      });
+
+      // 予約表のセルクリック（委譲）
+      yrEl('yrMainTableWrap').addEventListener('click', ev => {
+        const td = ev.target.closest('td[data-yr-kind]');
+        if (!td) return;
+        if (td.dataset.yrKind === 'free') {
+          yrOpenEdit({
+            roomId: td.dataset.yrRoom, date: td.dataset.yrDate,
+            slot: Number(td.dataset.yrSlot), returnTo: 'main'
+          });
+        } else if (td.dataset.yrKind === 'reserved') {
+          const r = yrReservationById[td.dataset.yrId];
+          if (r) { yrEditReturn = 'main'; yrOpenDetail(r); }
+        }
+      });
+
+      // 登録・変更モーダル
+      yrEl('yrEditCloseBtn').addEventListener('click', () => yrCloseEdit());
+      yrEl('yrEditSaveBtn').addEventListener('click', () => yrSaveEdit());
+      yrEl('yrEditPurpose').addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' && !ev.isComposing) yrSaveEdit();
+      });
+
+      // 詳細モーダル
+      yrEl('yrDetailCloseBtn').addEventListener('click', () => yrCloseDetail());
+      yrEl('yrDetailEditBtn').addEventListener('click', () => {
+        if (!yrDetailReservation) return;
+        const r = yrDetailReservation;
+        yrCloseDetail();
+        yrOpenEdit({
+          id: r.id, roomId: r.roomId, roomName: r.roomName, date: r.date, slot: r.slot,
+          purpose: r.purpose, person: r.person, returnTo: yrEditReturn
+        });
+      });
+      yrEl('yrDetailDeleteBtn').addEventListener('click', () => {
+        if (yrDetailReservation) yrCancelReservation(yrDetailReservation, yrEditReturn);
+      });
+
+      // 空き検索
+      yrEl('yrSearchRoomsBtn').addEventListener('click', () => yrSearchRooms());
+      yrEl('yrSearchWeekBtn').addEventListener('click', () => yrSearchWeek());
+      yrEl('yrSearchWeekDate').addEventListener('change', () => yrUpdateWeekLabels());
+      yrEl('yrPanelSearch').addEventListener('click', ev => {
+        const jumpBtn = ev.target.closest('[data-yr-jump-date]');
+        if (jumpBtn) { yrJumpToDay(jumpBtn.dataset.yrJumpDate); return; }
+        const freeBtn = ev.target.closest('[data-yr-search-free]');
+        if (freeBtn) {
+          yrOpenEdit({
+            roomId: freeBtn.dataset.yrRoom, date: freeBtn.dataset.yrDate,
+            slot: Number(freeBtn.dataset.yrSlot), returnTo: 'searchWeek'
+          });
+        }
+      });
+
+      // 自分の予約
+      yrEl('yrMyReloadBtn').addEventListener('click', () => yrLoadMyList());
+      yrEl('yrMyTable').querySelector('tbody').addEventListener('click', ev => {
+        const jumpBtn = ev.target.closest('[data-yr-my-jump]');
+        const editBtn = ev.target.closest('[data-yr-my-edit]');
+        const cancelBtn = ev.target.closest('[data-yr-my-cancel]');
+        if (jumpBtn) {
+          const r = yrReservationById[jumpBtn.dataset.yrMyJump];
+          if (r) yrJumpToDay(r.date);
+        } else if (editBtn) {
+          const r = yrReservationById[editBtn.dataset.yrMyEdit];
+          if (r) {
+            yrOpenEdit({
+              id: r.id, roomId: r.roomId, roomName: r.roomName, date: r.date, slot: r.slot,
+              purpose: r.purpose, person: r.person, returnTo: 'my'
+            });
+          }
+        } else if (cancelBtn) {
+          const r = yrReservationById[cancelBtn.dataset.yrMyCancel];
+          if (r) yrCancelReservation(r, 'my');
+        }
+      });
+
+      // 一括登録
+      yrEl('yrPanelBulk').addEventListener('change', () => yrUpdateBulkPreview());
+      yrEl('yrPanelBulk').addEventListener('input', () => yrUpdateBulkPreview());
+      yrEl('yrBulkRunBtn').addEventListener('click', () => yrRunBulk());
+
+      // 管理
+      yrEl('yrRoomAddBtn').addEventListener('click', () => {
+        const rooms = yrCollectRoomsEditor();
+        const maxOrder = rooms.reduce((m, r) => Math.max(m, Number(r.order) || 0), 0);
+        rooms.push({ id: '', name: '', order: maxOrder + 1, active: true });
+        yrRenderRoomsEditor(rooms);
+        const inputs = document.querySelectorAll('.yr-room-name');
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+      yrEl('yrRoomsSaveBtn').addEventListener('click', () => yrSaveRooms());
+      yrEl('yrBlockAllDay').addEventListener('change', () => {
+        const allDay = yrEl('yrBlockAllDay').checked;
+        yrEl('yrBlockSlotFrom').disabled = allDay;
+        yrEl('yrBlockSlotTo').disabled = allDay;
+      });
+      yrEl('yrBlockAddBtn').addEventListener('click', () => yrAddBlock());
+      yrEl('yrBlocksTable').querySelector('tbody').addEventListener('click', ev => {
+        const delBtn = ev.target.closest('[data-yr-block-del]');
+        if (delBtn) yrDeleteBlock(delBtn.dataset.yrBlockDel);
+      });
+      yrEl('yrHistoryReloadBtn').addEventListener('click', () => yrLoadHistory());
+      yrEl('yrCleanupBtn').addEventListener('click', () => yrRunCleanup());
+    }
+    yrBindEvents();
 
   </script>
 </body>
