@@ -1333,7 +1333,7 @@
         <div id="tileSontaku" class="portal-tile">
           <div>
             <div class="tile-icon">🧩</div>
-            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.5.0</span></div>
+            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.6.0</span></div>
             <div class="tile-desc">
               年度の時間割を作成するソフトです（教務権限のみ）。現在開発中です。
             </div>
@@ -2321,7 +2321,7 @@
   <div id="stAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.5.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.6.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
         <span style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <button type="button" id="stShortcutBtn" class="btn-outline" style="padding:6px 12px; font-size:0.85rem;">⌨ ショートカット設定</button>
           <span style="font-size:0.8rem; color:var(--text-muted);">時間割作成補助Qを基にしています</span>
@@ -2388,9 +2388,26 @@
             #stSplitDivider:hover { color:var(--accent,#2563eb); }
             .st-row-check { margin-right:5px; vertical-align:middle; }
             th.st-rowhead-checked { background:#dbeafe !important; }
+            .st-grid tr.st-row-related > th.st-rowhead {
+              background:#fef3c7 !important; box-shadow:inset 4px 0 0 #f59e0b;
+            }
+            .st-grid tr.st-row-related > td {
+              box-shadow:inset 0 2px 0 #fbbf24, inset 0 -2px 0 #fbbf24;
+            }
+            .st-grid th.st-rowhead-related {
+              background:#fef3c7 !important; box-shadow:inset 4px 0 0 #f59e0b;
+            }
+            .st-grid td.st-cell-related {
+              outline:3px solid #f59e0b; outline-offset:-3px;
+            }
+            .st-grid td.st-cell-selected.st-cell-related {
+              outline:3px solid var(--accent,#2563eb);
+              box-shadow:inset 0 0 0 5px #fbbf24;
+            }
           </style>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 4px;">
             <button type="button" id="stSplitBtn" class="btn-outline" style="padding:7px 14px;">⧉ 上下2画面</button>
+            <button type="button" id="stSyncScrollBtn" class="btn-outline" style="padding:7px 14px;" title="上下2画面でコマを選んだとき、もう一方の画面を関係する先生・クラス・教室の行へ自動でスクロールします">⇅ 連動スクロール: ON</button>
             <button type="button" id="stWaitingPosBtn" class="btn-outline" style="padding:7px 14px;">待機側: 下</button>
             <button type="button" id="stAutoFillBtn" class="btn-primary" style="padding:7px 14px;">🤖 自動で埋める</button>
             <span style="font-size:0.85rem; color:var(--text-muted);">コマをクリックすると置ける場所が色で表示されます。緑の場所をクリックで移動します。</span>
@@ -10135,7 +10152,7 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
     // ==========================================
-    // 時間割作成ソフトSONTAKU v0.5.0（時間割作成補助Qを基にしています）
+    // 時間割作成ソフトSONTAKU v0.6.0（時間割作成補助Qを基にしています）
     // ==========================================
     const stAppView = document.getElementById('stAppView');
     const ST_DAYS = ['月', '火', '水', '木', '金'];
@@ -10150,6 +10167,9 @@
     let stSplit = false;
     let stSplitRatio = 0.5;          // 上ペインの割合
     let stWaitingPos = 'bottom';     // 'bottom' | 'right'
+    let stSyncScroll = true;         // v0.6.0: ペイン間連動スクロール（既定ON）
+    let stSyncNotes = ['', ''];      // 関係行が表示外などの控えめな案内（ペイン別）
+    let stSyncScrollToken = 0;       // 連続選択時に古いスクロール予約を捨てる
     let stActivePane = 0;
     let stChecked = [{ allClass: {}, allTeacher: {} }, { allClass: {}, allTeacher: {} }];
     let stOnlyChecked = [false, false];
@@ -10160,12 +10180,14 @@
         stSplit = Boolean(prefs.split);
         if (prefs.splitRatio > 0.15 && prefs.splitRatio < 0.85) stSplitRatio = prefs.splitRatio;
         stWaitingPos = prefs.waitingPos === 'right' ? 'right' : 'bottom';
+        stSyncScroll = prefs.syncScroll !== false;
       } catch (err) { /* 読めなくても既定値で動く */ }
     }
     function stSavePrefs() {
       try {
         localStorage.setItem(stPrefsKey(), JSON.stringify({
-          split: stSplit, splitRatio: stSplitRatio, waitingPos: stWaitingPos
+          split: stSplit, splitRatio: stSplitRatio, waitingPos: stWaitingPos,
+          syncScroll: stSyncScroll
         }));
       } catch (err) { /* 保存できなくても動作は続ける */ }
     }
@@ -10180,6 +10202,8 @@
         + '（クリックで切替）';
       stEl('stSplitBtn').textContent = (stSplit ? '⧉ 上下2画面: ON' : '⧉ 上下2画面: OFF')
         + stKeySuffix('splitView');
+      stEl('stSyncScrollBtn').textContent = '⇅ 連動スクロール: ' + (stSyncScroll ? 'ON' : 'OFF')
+        + stKeySuffix('syncScroll');
       [0, 1].forEach(i => {
         stEl('stPane' + i).classList.toggle('st-pane-active', stSplit && stActivePane === i);
         const wrap = stEl('stPaneWrap' + i);
@@ -10195,16 +10219,39 @@
     }
     function stToggleSplit() {
       stSplit = !stSplit;
+      let syncPanes = [];
       if (stSplit) {
         // 典型形: 上=全体時間割、下=先生ごとの時間割
         if (stEl('stViewKind0').value === 'class') stEl('stViewKind0').value = 'allClass';
         stSetupViewTargets();
+        // 選択中コマがあれば、開いた下画面を関係行へ寄せる
+        if (stSelected && stSyncScroll) syncPanes = stPrepareSyncPanes([1]);
       } else {
         stActivePane = 0;
+        stSyncNotes = ['', ''];
+        stSyncScrollToken++;
       }
       stSavePrefs();
       stApplyLayoutPrefs();
       stRenderGrid();
+      stScheduleSyncScroll(syncPanes);
+    }
+    function stToggleSyncScroll() {
+      stSyncScroll = !stSyncScroll;
+      stSavePrefs();
+      stApplyLayoutPrefs();
+      if (!stSyncScroll) {
+        stSyncNotes = ['', ''];
+        stSyncScrollToken++;
+        stRenderGrid();
+        return;
+      }
+      // ONにした時点で選択中なら、操作していない側のペインを関係行へ寄せる
+      if (stSplit && stSelected) {
+        const syncPanes = stPrepareSyncPanes([1 - stActivePane]);
+        stRenderGrid();
+        stScheduleSyncScroll(syncPanes);
+      }
     }
 
     function stEl(id) { return document.getElementById(id); }
@@ -10340,6 +10387,8 @@
       stProjectId = id;
       stDirty = !id;
       stSelected = null;
+      stSyncNotes = ['', ''];
+      stSyncScrollToken++;
       stLastCell = null;
       stChecked = [{ allClass: {}, allTeacher: {} }, { allClass: {}, allTeacher: {} }];
       stOnlyChecked = [false, false];
@@ -10463,20 +10512,30 @@
     [0, 1].forEach(i => {
       stEl('stViewKind' + i).addEventListener('change', () => {
         stActivePane = i;
+        stSyncNotes[i] = '';
+        stSyncScrollToken++;
         stSetupViewTargets();
         stApplyLayoutPrefs();
         stRenderGrid();
       });
-      stEl('stViewTarget' + i).addEventListener('change', () => { stActivePane = i; stRenderGrid(); });
+      stEl('stViewTarget' + i).addEventListener('change', () => {
+        stActivePane = i;
+        stSyncNotes[i] = '';
+        stSyncScrollToken++;
+        stRenderGrid();
+      });
       stEl('stOnlyChecked' + i).addEventListener('change', (e) => {
         stOnlyChecked[i] = e.target.checked;
         stActivePane = i;
+        stSyncNotes[i] = '';
+        stSyncScrollToken++;
         stRenderGrid();
       });
       stEl('stCheckRelated' + i).addEventListener('click', () => stCheckRelated(i));
       stEl('stClearChecks' + i).addEventListener('click', () => {
         const kind = stEl('stViewKind' + i).value;
         if (stChecked[i][kind]) stChecked[i][kind] = {};
+        stSyncNotes[i] = '';
         stRenderGrid();
       });
       stEl('stPane' + i).addEventListener('pointerdown', () => {
@@ -10484,6 +10543,7 @@
       });
     });
     stEl('stSplitBtn').addEventListener('click', stToggleSplit);
+    stEl('stSyncScrollBtn').addEventListener('click', stToggleSyncScroll);
     stEl('stWaitingPosBtn').addEventListener('click', () => {
       stWaitingPos = stWaitingPos === 'right' ? 'bottom' : 'right';
       stSavePrefs();
@@ -10535,6 +10595,157 @@
     }
     stEl('stCheckRelatedBtn').addEventListener('click', () => stCheckRelated());
 
+    // --- 上下2画面のペイン間連動スクロール（v0.6.0） ---
+    // === STSync pure start（単体テスト対象。DOMに触らない） ===
+    function stSyncUniq(names) {
+      const out = [];
+      (names || []).forEach(n => { if (n && !out.includes(n)) out.push(n); });
+      return out;
+    }
+    // 選択中グループについて、指定ビューの「関係する行/対象」の名前一覧を返す。
+    // 教員事情（会議等）の classes は会議名なので、クラス系ビューでは関係行にしない。
+    // 教室は配置済みならその配置の教室、待機側なら確保教室を使い、実在する教室だけに絞る。
+    function stRelatedNames(kind, group, placementRooms, roomNames) {
+      if (!group) return [];
+      if (kind === 'teacher' || kind === 'allTeacher') return stSyncUniq(group.teachers);
+      if (kind === 'class' || kind === 'allClass') {
+        return group.kind === 'koma' ? stSyncUniq(group.classes) : [];
+      }
+      if (kind === 'room') {
+        const src = (placementRooms && placementRooms.length) ? placementRooms : (group.rooms || []);
+        const known = roomNames || [];
+        return stSyncUniq(src).filter(n => known.includes(n));
+      }
+      return [];
+    }
+    // 全体表で関係行が実際に表示されているか（チェック行のみ表示を考慮）
+    function stSyncVisibleRelated(kind, related, allNames, onlyChecked, checked) {
+      if (!String(kind).startsWith('all')) return { visible: (related || []).slice(), hidden: [] };
+      const displayed = onlyChecked
+        ? (allNames || []).filter(n => checked && checked[n])
+        : (allNames || []);
+      return {
+        visible: (related || []).filter(n => displayed.includes(n)),
+        hidden: (related || []).filter(n => !displayed.includes(n))
+      };
+    }
+    // ペイン内スクロール位置の計算。対象が既に見えていれば動かさない。
+    // view/target は getBoundingClientRect 相当、current は現在の scrollTop/Left。
+    function stSyncScrollPosition(view, target, current) {
+      const margin = 6;
+      const fullyVisible = target.top >= view.top + margin
+        && target.left >= view.left + margin
+        && target.top + target.height <= view.top + view.height - margin
+        && target.left + target.width <= view.left + view.width - margin;
+      if (fullyVisible) return { top: current.top, left: current.left, needed: false };
+      const top = Math.max(0, current.top + (target.top - view.top)
+        - Math.max(0, (view.height - target.height) / 2));
+      const left = Math.max(0, current.left + (target.left - view.left)
+        - Math.max(0, (view.width - target.width) / 2));
+      return {
+        top, left,
+        needed: Math.abs(top - current.top) > 1 || Math.abs(left - current.left) > 1
+      };
+    }
+    // === STSync pure end ===
+
+    function stSelectedGroup() {
+      if (!stProject || !stSelected) return null;
+      return STCore.stGroups(stProject).find(x => x.key === stSelected.groupKey) || null;
+    }
+    function stRelatedNamesForPane(i, group) {
+      const kind = stEl('stViewKind' + i).value;
+      const cur = stSelected
+        ? (stProject.placements[stSelected.groupKey] || [])[stSelected.unitIdx] : null;
+      return stRelatedNames(kind, group, cur ? (cur.rooms || []) : [],
+        (stProject.base.rooms || []).map(r => r.name));
+    }
+    // 連動先ペインの準備: 単独表示（クラス別/教員別/教室別）なら対象を関係先へ切り替え、
+    // 全体表で関係行が表示外なら案内文を用意する。表示そのもの（チェック等）は変えない。
+    // 戻り値は描画後にスクロールすべきペイン番号の配列。
+    function stPrepareSyncPanes(panes) {
+      if (!stProject || !stSelected || !stSplit || !stSyncScroll) return [];
+      const group = stSelectedGroup();
+      if (!group) return [];
+      panes.forEach(i => {
+        stSyncNotes[i] = '';
+        const kind = stEl('stViewKind' + i).value;
+        const related = stRelatedNamesForPane(i, group);
+        if (!related.length) return;
+        if (kind.startsWith('all')) {
+          const allNames = kind === 'allClass'
+            ? stProject.base.classes.map(c => c.name)
+            : stProject.base.teachers.map(t => t.name);
+          const vis = stSyncVisibleRelated(kind, related, allNames,
+            stOnlyChecked[i], stChecked[i][kind] || {});
+          const notes = [];
+          const filtered = vis.hidden.filter(n => allNames.includes(n));
+          const missing = vis.hidden.filter(n => !allNames.includes(n));
+          if (filtered.length) {
+            notes.push((vis.visible.length ? '関係行の一部' : '関係行')
+              + '（' + filtered.join('・') + '）はチェックした行だけ表示の対象外です。');
+          }
+          if (missing.length) {
+            notes.push('関係先（' + missing.join('・') + '）はこの全体表にありません。');
+          }
+          stSyncNotes[i] = notes.join('');
+        } else {
+          const sel = stEl('stViewTarget' + i);
+          const options = Array.from(sel.options).map(o => o.value);
+          const available = related.filter(n => options.includes(n));
+          if (!available.length) {
+            stSyncNotes[i] = '関係先（' + related.join('・') + '）はこの画面の対象にありません。';
+            return;
+          }
+          if (!available.includes(sel.value)) sel.value = available[0];
+          if (related.length > 1) {
+            stSyncNotes[i] = '関係先が複数あります（' + related.join('・')
+              + '）。この画面では「' + sel.value + '」を表示しています。';
+          }
+        }
+      });
+      return panes.slice();
+    }
+    function stSyncOtherPane(sourcePaneIdx) {
+      if (!stSplit || !stSyncScroll || !stSelected) return [];
+      const source = (sourcePaneIdx === 0 || sourcePaneIdx === 1) ? sourcePaneIdx : stActivePane;
+      return stPrepareSyncPanes([1 - source]);
+    }
+    function stScheduleSyncScroll(panes) {
+      if (!panes || !panes.length) return;
+      const token = ++stSyncScrollToken;
+      requestAnimationFrame(() => {
+        if (token !== stSyncScrollToken) return; // 連続選択では最新だけ実行
+        panes.forEach(i => stScrollPaneToRelated(i));
+      });
+    }
+    function stScrollPaneToRelated(i) {
+      if (!stSplit || !stSyncScroll || !stSelected) return;
+      const table = stEl('stGrid' + i);
+      const wrap = stEl('stPaneWrap' + i);
+      if (!table || !wrap) return;
+      // 配置済みなら該当コマセル、待機側なら関係行の先頭へ
+      const target = table.querySelector('td.st-cell-related')
+        || table.querySelector('tr.st-row-related')
+        || table.querySelector('th.st-rowhead-related');
+      if (!target) return;
+      const pos = stSyncScrollPosition(
+        wrap.getBoundingClientRect(), target.getBoundingClientRect(),
+        { top: wrap.scrollTop, left: wrap.scrollLeft });
+      if (!pos.needed) return;
+      const distance = Math.max(Math.abs(pos.top - wrap.scrollTop),
+        Math.abs(pos.left - wrap.scrollLeft));
+      const reduced = window.matchMedia
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // ペイン内だけをスクロールする（ページ全体は動かさない）。
+      // 遠い場合は即時移動にして、連続選択でも遅れないようにする。
+      wrap.scrollTo({
+        top: pos.top, left: pos.left,
+        behavior: (reduced || distance > Math.max(wrap.clientHeight, wrap.clientWidth) * 2)
+          ? 'auto' : 'smooth'
+      });
+    }
+
     function stGroupLabel(g) {
       const subj = (g.subjects || []).join('・');
       const cls = (g.classes || []).join('・');
@@ -10566,17 +10777,24 @@
           placeable.push(STCore.stCheckPlacement(stProject, stSelected.groupKey, stSelected.unitIdx, slot));
         }
       }
-      stRenderPane(0, views, placeable);
-      if (stSplit) stRenderPane(1, views, placeable);
+      if (!stSelected) stSyncNotes = ['', ''];
+      const selectedGroup = stSelectedGroup();
+      stRenderPane(0, views, placeable, selectedGroup);
+      if (stSplit) stRenderPane(1, views, placeable, selectedGroup);
       stRenderSelectedBar();
     }
-    function stRenderPane(i, views, placeable) {
+    function stRenderPane(i, views, placeable, selectedGroup) {
       const kind = stEl('stViewKind' + i).value;
       const table = stEl('stGrid' + i);
-      const cellAttrs = (cell, slot) => {
+      const relatedSet = new Set(selectedGroup ? stRelatedNamesForPane(i, selectedGroup) : []);
+      const selectedPlacement = stSelected
+        ? (stProject.placements[stSelected.groupKey] || [])[stSelected.unitIdx] : null;
+      const selectedSlot = selectedPlacement ? selectedPlacement.slot : null;
+      const cellAttrs = (cell, slot, rowName) => {
         let cls = 'st-cell';
         let title = '';
         if (cell && stSelected && cell.groupKey === stSelected.groupKey && cell.unitIdx === stSelected.unitIdx) cls += ' st-cell-selected';
+        if (relatedSet.has(rowName) && slot === selectedSlot) cls += ' st-cell-related';
         if (placeable) {
           const chk = placeable[slot];
           const cur = (stProject.placements[stSelected.groupKey] || [])[stSelected.unitIdx];
@@ -10607,32 +10825,38 @@
         names.forEach(name => {
           const cells = src[name] || [];
           const isChecked = Boolean(checked[name]);
-          html += '<tr><th class="st-rowhead' + (isChecked ? ' st-rowhead-checked' : '') + '">'
+          const isRelated = relatedSet.has(name);
+          html += '<tr' + (isRelated ? ' class="st-row-related" data-st-related-row="' + escapeHtml(name) + '"' : '') + '>'
+            + '<th class="st-rowhead' + (isChecked ? ' st-rowhead-checked' : '')
+            + (isRelated ? ' st-rowhead-related' : '') + '">'
             + '<input type="checkbox" class="st-row-check" data-st-rowcheck="' + escapeHtml(name) + '"'
             + (isChecked ? ' checked' : '') + ' title="この行をチェック（チェックした行だけ表示に使います）">'
             + escapeHtml(name) + '</th>'
-            + cells.map((cell, slot) => '<td' + cellAttrs(cell, slot) + ' data-st-target="' + escapeHtml(name) + '">' + stCellHtml(cell) + '</td>').join('')
+            + cells.map((cell, slot) => '<td' + cellAttrs(cell, slot, name) + ' data-st-target="' + escapeHtml(name) + '">' + stCellHtml(cell) + '</td>').join('')
             + '</tr>';
         });
         stEl('stGridHint' + i).textContent = '全体表でもコマをクリックして選択・移動できます。'
           + '行頭チェック ' + checkedCount + ' 件'
-          + (stOnlyChecked[i] ? '（チェックした行だけ表示中）' : '（「チェックした行だけ表示」で絞り込めます）') + '。';
+          + (stOnlyChecked[i] ? '（チェックした行だけ表示中）' : '（「チェックした行だけ表示」で絞り込めます）') + '。'
+          + (stSyncNotes[i] ? ' ' + stSyncNotes[i] : '');
       } else {
         const target = stEl('stViewTarget' + i).value;
         const src = kind === 'class' ? views.byClass : kind === 'teacher' ? views.byTeacher : views.byRoom;
         const cells = src[target] || [];
-        html += '<tr><th class="st-rowhead">' + escapeHtml(target) + '</th>' + [1,2,3,4,5,6,7].map(p => '<th>' + p + '限</th>').join('') + '</tr>';
+        const isRelated = relatedSet.has(target);
+        html += '<tr><th class="st-rowhead' + (isRelated ? ' st-rowhead-related' : '') + '">'
+          + escapeHtml(target) + '</th>' + [1,2,3,4,5,6,7].map(p => '<th>' + p + '限</th>').join('') + '</tr>';
         ST_DAYS.forEach((d, di) => {
           html += '<tr><th class="st-rowhead">' + d + '</th>';
           for (let p = 0; p < 7; p++) {
             const slot = di * 7 + p;
-            html += '<td' + cellAttrs(cells[slot], slot) + ' data-st-target="' + escapeHtml(target) + '">' + stCellHtml(cells[slot]) + '</td>';
+            html += '<td' + cellAttrs(cells[slot], slot, target) + ' data-st-target="' + escapeHtml(target) + '">' + stCellHtml(cells[slot]) + '</td>';
           }
           html += '</tr>';
         });
-        stEl('stGridHint' + i).textContent = kind === 'teacher'
+        stEl('stGridHint' + i).textContent = (kind === 'teacher'
           ? '空きセルをクリックすると事情コマ（∴ 勤務不可）を作れます。∴をクリックすると削除できます。セルを選んで' + stKeySuffix('blocker') + 'キーでも作成・削除できます。'
-          : '';
+          : '') + (stSyncNotes[i] ? ' ' + stSyncNotes[i] : '');
       }
       table.innerHTML = html;
       table.querySelectorAll('td[data-st-slot]').forEach(td => {
@@ -10641,6 +10865,7 @@
       table.querySelectorAll('[data-st-rowcheck]').forEach(chk => {
         chk.addEventListener('change', () => {
           stChecked[i][kind][chk.dataset.stRowcheck] = chk.checked;
+          stSyncNotes[i] = '';
           stRenderGrid();
         });
         chk.addEventListener('click', (e) => e.stopPropagation());
@@ -10655,14 +10880,19 @@
         + '（' + (cur ? stSlotLabel(cur.slot) : '待機側') + '）';
       bar.classList.remove('hidden');
     }
-    function stSelect(groupKey, unitIdx) {
+    function stSelect(groupKey, unitIdx, sourcePaneIdx) {
       stSelected = { groupKey, unitIdx };
       stEl('stMoveReason').textContent = '';
+      stSyncNotes = ['', ''];
+      // 一方のペインで選んだら、もう一方を関係行へ寄せる（待機側からの選択は
+      // 操作中ペインを残し、反対側だけを連動させる）
+      const syncPanes = stSyncOtherPane(sourcePaneIdx);
       stRenderGrid();
       stRenderWaiting();
       const chip = stEl('stWaitingList').querySelector(
         '[data-st-wait="' + groupKey + '"][data-st-unit="' + unitIdx + '"]');
       if (chip) chip.scrollIntoView({ block: 'nearest' });
+      stScheduleSyncScroll(syncPanes);
     }
     stEl('stDeselectBtn').addEventListener('click', stDoDeselect);
     stEl('stToWaitingBtn').addEventListener('click', stDoToWaiting);
@@ -10679,7 +10909,13 @@
       // 選択中コマの移動先クリック
       if (stSelected) {
         const cur = (stProject.placements[stSelected.groupKey] || [])[stSelected.unitIdx];
-        if (cur && cur.slot === slot) { stSelected = null; stRenderGrid(); return; }
+        if (cur && cur.slot === slot) {
+          stSelected = null;
+          stSyncNotes = ['', ''];
+          stSyncScrollToken++;
+          stRenderGrid();
+          return;
+        }
         const chk = STCore.stCheckPlacement(stProject, stSelected.groupKey, stSelected.unitIdx, slot);
         if (!chk.ok) {
           stEl('stMoveReason').textContent = stSlotLabel(slot) + ' には置けません: ' + (chk.reasons || []).join('／');
@@ -10704,17 +10940,20 @@
             stSelected = null;
           }
         }
+        stSyncNotes = ['', ''];
+        const syncPanes = stSelected ? stSyncOtherPane(i) : [];
         stRenderAll();
         if (wasWaiting && stSelected) {
           const chip = stEl('stWaitingList').querySelector(
             '[data-st-wait="' + stSelected.groupKey + '"][data-st-unit="' + stSelected.unitIdx + '"]');
           if (chip) chip.scrollIntoView({ block: 'nearest' });
         }
+        stScheduleSyncScroll(syncPanes);
         return;
       }
       // コマ選択
       if (td.dataset.stGroup) {
-        stSelect(td.dataset.stGroup, Number(td.dataset.stUnit));
+        stSelect(td.dataset.stGroup, Number(td.dataset.stUnit), i);
         return;
       }
       // 事情コマの作成・削除（教員ビュー/全体表教員）
@@ -11115,6 +11354,7 @@
       { id: 'viewRoom',     label: '表示: 教室別',                   def: { code: 'Digit3' } },
       { id: 'viewAll',      label: '表示: 全体表（全クラス⇔全教員）', def: { code: 'Digit4' } },
       { id: 'splitView',    label: '上下2画面の切替',               def: { code: 'KeyD' } },
+      { id: 'syncScroll',   label: '上下2画面の連動スクロール切替', def: { code: 'KeyL' } },
       { id: 'autoFill',     label: '自動で埋める（半自動配置）',     def: { code: 'KeyA' } },
       { id: 'undo',         label: '元に戻す',                       def: { code: 'KeyZ', ctrl: true } },
       { id: 'redo',         label: 'やり直す',                       def: { code: 'KeyY', ctrl: true } },
@@ -11346,6 +11586,8 @@
     function stDoDeselect() {
       if (!stSelected) return;
       stSelected = null;
+      stSyncNotes = ['', ''];
+      stSyncScrollToken++;
       stRenderGrid();
     }
     function stDoToWaiting() {
@@ -11355,6 +11597,7 @@
       stPushUndo();
       stProject.placements[stSelected.groupKey][stSelected.unitIdx] = null;
       stMarkDirty();
+      stSyncNotes = ['', ''];
       stRenderAll();
     }
     function stDoWaitingCycle(dir) {
@@ -11418,6 +11661,7 @@
         case 'viewRoom': stDoViewSwitch('room'); break;
         case 'viewAll': stDoViewSwitch('all'); break;
         case 'splitView': if (placeVisible) stToggleSplit(); break;
+        case 'syncScroll': if (placeVisible) stToggleSyncScroll(); break;
         case 'autoFill': if (placeVisible) stOpenAutoFill(); break;
         case 'toWaiting': if (placeVisible) stDoToWaiting(); break;
         case 'waitingFirst': if (placeVisible) stDoWaitingCycle(1); break;
@@ -11585,6 +11829,8 @@
       stProjectId = null;
       stDirty = false;
       stSelected = null;
+      stSyncNotes = ['', ''];
+      stSyncScrollToken++;
       stAppView.classList.add('hidden');
     }
 
