@@ -1398,7 +1398,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v5.5.0</span>
+      <span class="version-tag">v5.5.1</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -3305,12 +3305,12 @@
           <thead>
             <tr>
               <th>ユーザーID</th><th>パスワード</th><th>教員名</th><th>プリセット</th>
-              <th title="授業アンケート 編集">📊編集</th><th title="授業アンケート 全閲覧">📊全閲覧</th>
-              <th title="考査時間割 編集">📅編集</th>
-              <th title="訂正願い 編集">📝編集</th><th title="訂正願い 全閲覧">📝全閲覧</th>
-              <th title="時間割変更ONBIN・SONTAKU 教務権限">🕐教務</th>
-              <th title="学校評価アンケート集計ソフト 編集（取込・母数・表紙設定）">📊評価編集</th>
-              <th title="admin・全権限">⚙️admin</th>
+              <th title="授業アンケート：データのアップロード・削除・名称変更（編集担当）">📊編集</th><th title="授業アンケート：全教員の個票を閲覧">📊全閲覧</th>
+              <th title="考査時間割：CSVのアップロード・削除・名称変更（編集担当）">📅編集</th>
+              <th title="訂正願：取込・修正・削除・名称変更（編集担当）">📝編集</th><th title="訂正願：全教員分を閲覧">📝全閲覧</th>
+              <th title="教務権限：時間割変更ソフトONBIN（記録編集・時間割管理）、時間割作成ソフトSONTAKU、教室予約ソフトおさえとくんです（一括登録・管理）">🕐教務</th>
+              <th title="学校評価アンケート集計ソフト：編集（取込・母数・表紙設定）">📊評価編集</th>
+              <th title="admin：全アプリの全権限＋ユーザー一覧管理・タイル並び順／名称編集">⚙️admin</th>
               <th>アンケート表記</th><th>表記2</th>
               <th id="usersDeleteColHeader" style="width: 65px;">削除</th>
             </tr>
@@ -7980,9 +7980,14 @@
       kyoumu: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:true, hyoka:false }
     };
     const PERM_COLS = [
-      ['surveyEdit','📊編集'],['surveyAll','📊全閲覧'],['examEdit','📅編集'],
-      ['correctionEdit','📝編集'],['correctionAll','📝全閲覧'],['kyoumu','🕐教務'],
-      ['hyoka','📊評価編集'],['admin','⚙️admin']
+      ['surveyEdit','📊編集','授業アンケート：データのアップロード・削除・名称変更（編集担当）'],
+      ['surveyAll','📊全閲覧','授業アンケート：全教員の個票を閲覧'],
+      ['examEdit','📅編集','考査時間割：CSVのアップロード・削除・名称変更（編集担当）'],
+      ['correctionEdit','📝編集','訂正願：取込・修正・削除・名称変更（編集担当）'],
+      ['correctionAll','📝全閲覧','訂正願：全教員分を閲覧'],
+      ['kyoumu','🕐教務','教務権限：時間割変更ソフトONBIN（記録編集・時間割管理）、時間割作成ソフトSONTAKU、教室予約ソフトおさえとくんです（一括登録・管理）'],
+      ['hyoka','📊評価編集','学校評価アンケート集計ソフト：編集（取込・母数・表紙設定）'],
+      ['admin','⚙️admin','admin：全アプリの全権限＋ユーザー一覧管理・タイル並び順／名称編集']
     ];
     function renderUsersTable() {
       const q = (document.getElementById('usersSearch').value || '').trim();
@@ -8002,8 +8007,8 @@
           + '<option value="survey">アンケート担当</option><option value="exam">考査担当</option>'
           + '<option value="correction">訂正担当</option><option value="kyoumu">教務担当</option>'
           + '</select></td>';
-        PERM_COLS.forEach(([flag]) => {
-          html += '<td style="text-align:center;"><input type="checkbox" data-idx="'+idx+'" data-flag="'+flag+'" '+(f[flag]?'checked':'')+' '+dis+' /></td>';
+        PERM_COLS.forEach(([flag, label, tip]) => {
+          html += '<td style="text-align:center;" title="'+escapeHtml(tip)+'"><input type="checkbox" title="'+escapeHtml(tip)+'" aria-label="'+escapeHtml(label+'：'+tip)+'" data-idx="'+idx+'" data-flag="'+flag+'" '+(f[flag]?'checked':'')+' '+dis+' /></td>';
         });
         html += '<td><input type="text" style="width:100px;" data-idx="'+idx+'" data-field="aliasRaw" value="'+escapeHtml(u.aliasRaw)+'" placeholder="表記1" '+dis+' /></td>'
           + '<td><input type="text" style="width:100px;" data-idx="'+idx+'" data-field="aliasRaw2" value="'+escapeHtml(u.aliasRaw2 || '')+'" placeholder="表記2" '+dis+' /></td>'
