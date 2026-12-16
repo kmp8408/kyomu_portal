@@ -1548,7 +1548,7 @@
         <div id="tileGh" class="portal-tile">
           <div>
             <div class="tile-icon">📊</div>
-            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.2.0</span></div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.2.1</span></div>
             <div class="tile-desc">
               学校評価アンケートの3年比較グラフを閲覧・印刷できます。元データの取込などの編集は、編集権限のある先生のみです。
             </div>
@@ -3176,7 +3176,7 @@
   <div id="ghAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.2.0</span></h2>
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.2.1</span></h2>
         <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="ghStatus" class="status-msg"></div>
@@ -3252,7 +3252,7 @@
 
       <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
-          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.2.0</h3>
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.2.1</h3>
           <div class="gh-note" style="font-size:0.92rem; color:inherit;">
             <p><b>毎年の手順</b></p>
             <ol style="line-height:1.9;">
@@ -3265,7 +3265,7 @@
             <p><b>補足</b></p>
             <ul style="line-height:1.9;">
               <li>割合は設問ごとの回答数を分母にしています（無回答は除きます）。</li>
-              <li>保護者の自由記述は「自由記述」タブで設問ごとに確認できます。</li>
+              <li>自由記述は「自由記述」タブで確認できます。基準年度に記述がある設問だけが件数付きで表示されます（生徒・保護者・教職員とも同じ扱いです）。</li>
               <li>同じ対象・年度を取り込み直すと上書き確認が出ます。教職員データが後から出た場合も、その時点で取り込めば3年比較に加わります。</li>
               <li>閲覧・印刷・Excelダウンロードは全先生が利用できます。データの取込・削除、母数の入力、表紙情報の変更は編集権限のある先生だけができます（admin、またはユーザー一覧管理で「📊評価編集」にチェックが付いた先生）。編集権限がない先生の画面には「データ取込・管理」タブと母数の入力欄は表示されません。</li>
             </ul>
@@ -14220,8 +14220,30 @@ function ghYearPanels(years) {
   return (years || []).slice().sort((a, b) => b - a)
     .map((year, i) => ({ year, label: labels[i] || (year + '年度') }));
 }
+// 自由記述: 選択年度分（ghGetDataが基準年度のみ返す）の中で、
+// 空でない記述が1件以上ある設問だけを件数付きで返す。
+// 年度ごとに対象・設問構成が違っても、その年度に記述がある設問だけが出る。
+function ghFreeBody(f) {
+  return String(f && f.body != null ? f.body : '').trim();
+}
+function ghFreeQuestions(free) {
+  const byNo = {};
+  (free || []).forEach(f => {
+    if (!f || !ghFreeBody(f)) return;
+    const no = Number(f.no);
+    if (!no) return;
+    if (!byNo[no]) byNo[no] = { no: no, text: String(f.text || ''), count: 0 };
+    if (!byNo[no].text && f.text) byNo[no].text = String(f.text);
+    byNo[no].count++;
+  });
+  return Object.values(byNo).sort((a, b) => a.no - b.no);
+}
+function ghFreeList(free, no) {
+  return (free || []).filter(f => f && Number(f.no) === Number(no) && ghFreeBody(f));
+}
+
     // ============================================================
-    // 学校評価アンケート集計ソフト v1.2.0（全教員閲覧可・編集はhyoka権限）
+    // 学校評価アンケート集計ソフト v1.2.1（全教員閲覧可・編集はhyoka権限）
     // ============================================================
     const ghAppView = document.getElementById('ghAppView');
     let ghAvailable = {};   // target -> {year: respondents}
@@ -14445,23 +14467,25 @@ function ghYearPanels(years) {
     function ghRenderFree() {
       if (!ghData) return;
       const sel = ghEl('ghFreeQSel');
-      const qs = {};
-      ghData.free.forEach(f => { qs[f.no] = f.text; });
-      const nos = Object.keys(qs).map(Number).sort((a, b) => a - b);
-      sel.innerHTML = nos.length
-        ? nos.map(n => '<option value="' + n + '">設問' + n + '）' + ghEsc(qs[n].slice(0, 40)) + '</option>').join('')
+      // 基準年度に空でない記述がある設問だけを、件数付きで出す
+      const questions = ghFreeQuestions(ghData.free);
+      const prev = Number(sel.value);
+      sel.innerHTML = questions.length
+        ? questions.map(q => '<option value="' + q.no + '">設問' + q.no + '）' +
+            ghEsc(q.text.slice(0, 40)) + '（' + q.count + '件）</option>').join('')
         : '<option value="">（自由記述なし）</option>';
+      if (questions.some(q => q.no === prev)) sel.value = String(prev);
       ghRenderFreeList();
     }
     function ghRenderFreeList() {
       if (!ghData) return;
       const no = Number(ghEl('ghFreeQSel').value);
-      const list = ghData.free.filter(f => f.no === no);
+      const list = ghFreeList(ghData.free, no);
       ghEl('ghFreeCount').textContent = list.length ? list.length + '件（' + ghData.years[2] + '年度）' : '';
       ghEl('ghFreeArea').innerHTML = list.map(f =>
         '<div class="gh-free-item"><span class="gh-free-meta">' + ghEsc(f.grade) + (f.cls ? ' ' + ghEsc(f.cls) + '組' : '') +
         '</span>' + ghEsc(f.body) + '</div>').join('') ||
-        '<p class="gh-note">自由記述はありません。</p>';
+        '<p class="gh-note">この年度の自由記述はありません。</p>';
     }
 
     // ---- 取込 ----
