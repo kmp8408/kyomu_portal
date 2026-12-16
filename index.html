@@ -372,6 +372,35 @@
       color: var(--star);
     }
 
+    /* タイル編集モード（admin） */
+    .tile-edit-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      cursor: default;
+    }
+    .tile-edit-panel label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: var(--text-muted);
+      margin: 8px 0 4px;
+    }
+    .tile-edit-panel input[type="text"],
+    .tile-edit-panel textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+    .tile-edit-panel textarea { resize: vertical; line-height: 1.45; }
+    .tile-edit-status { font-size: 0.78rem; color: var(--text-muted); min-height: 1em; margin-top: 6px; }
+
     /* サブタブ */
     .sub-tabs {
       display: flex;
@@ -1282,7 +1311,7 @@
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v5.4.2</span>
+      <span class="version-tag">v5.5.0</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1327,7 +1356,7 @@
       </p>
 
       <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
-        <button type="button" id="tileOrderEditBtn" class="btn-outline hidden" style="font-size:0.84rem; padding:6px 12px;">⚙️ タイルの並び順を編集</button>
+        <button type="button" id="tileOrderEditBtn" class="btn-outline hidden" style="font-size:0.84rem; padding:6px 12px;">⚙️ タイルの並び順・名称を編集</button>
       </div>
       <div class="portal-grid" id="portalGrid">
         <!-- タイル1：授業アンケート -->
@@ -3305,7 +3334,8 @@
             aliasRaw2: res.aliasRaw2 || '',
             permissions: res.permissions || {},
             portalLinks: res.portalLinks || [],
-            tileOrder: res.tileOrder || []
+            tileOrder: res.tileOrder || [],
+            tileTexts: res.tileTexts || {}
           };
           loginStatus.textContent = '';
           setupPortalAfterLogin();
@@ -3350,6 +3380,82 @@
 
     const TILE_IDS = ['tileSurvey', 'tileExam', 'tileCorrection', 'tileAbc', 'tileJw', 'tileSontaku', 'tileYuzuriai', 'tileSaitenPro', 'tileUsers'];
     let tileOrderEditMode = false;
+
+    // === tile-settings-logic start（純粋ロジック：テスト対象） ===
+    // 保存対象の整形：未知ID・空欄・デフォルトと同一の値は落とす（空欄＝デフォルトに戻る）
+    function sanitizeTileTexts(raw, defaults) {
+      const out = {};
+      if (!raw || typeof raw !== 'object') return out;
+      TILE_IDS.forEach(id => {
+        const entry = raw[id];
+        if (!entry || typeof entry !== 'object') return;
+        const def = defaults[id] || { title: '', desc: '' };
+        const title = String(entry.title || '').trim().slice(0, 60);
+        const desc = String(entry.desc || '').trim().slice(0, 300);
+        const kept = {};
+        if (title && title !== def.title) kept.title = title;
+        if (desc && desc !== def.desc) kept.desc = desc;
+        if (Object.keys(kept).length) out[id] = kept;
+      });
+      return out;
+    }
+    function effectiveTileText(id, texts, defaults) {
+      const def = defaults[id] || { title: '', desc: '' };
+      const entry = (texts && texts[id]) || {};
+      return {
+        title: String(entry.title || '').trim() || def.title,
+        desc: String(entry.desc || '').trim() || def.desc
+      };
+    }
+    // === tile-settings-logic end ===
+
+    // デフォルト名称・説明文は初回適用前にDOMから取得して保持する
+    let tileDefaultsCache = null;
+    function tileDefaults() {
+      if (tileDefaultsCache) return tileDefaultsCache;
+      const defaults = {};
+      TILE_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) { defaults[id] = { title: '', desc: '' }; return; }
+        const titleEl = el.querySelector('.tile-title');
+        const descEl = el.querySelector('.tile-desc');
+        let title = '';
+        if (titleEl) {
+          // バッジ（バージョン表示span）を除くテキストノードだけが名称
+          titleEl.childNodes.forEach(n => { if (n.nodeType === 3) title += n.textContent; });
+          title = title.replace(/\s+/g, ' ').trim();
+        }
+        defaults[id] = {
+          title,
+          desc: descEl ? descEl.textContent.replace(/\s+/g, ' ').trim() : ''
+        };
+      });
+      tileDefaultsCache = defaults;
+      return defaults;
+    }
+    function applyTileTexts() {
+      const defaults = tileDefaults();
+      const texts = sanitizeTileTexts(sessionAuth.tileTexts || {}, defaults);
+      sessionAuth.tileTexts = texts;
+      TILE_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const eff = effectiveTileText(id, texts, defaults);
+        const titleEl = el.querySelector('.tile-title');
+        if (titleEl && eff.title) {
+          const badge = titleEl.querySelector('span');
+          let textNode = null;
+          titleEl.childNodes.forEach(n => { if (!textNode && n.nodeType === 3 && n.textContent.trim()) textNode = n; });
+          if (textNode) {
+            textNode.textContent = eff.title + (badge ? ' ' : '');
+          } else {
+            titleEl.insertBefore(document.createTextNode(eff.title + (badge ? ' ' : '')), titleEl.firstChild);
+          }
+        }
+        const descEl = el.querySelector('.tile-desc');
+        if (descEl && eff.desc) descEl.textContent = eff.desc;
+      });
+    }
     function currentTileOrder() {
       const saved = (sessionAuth.tileOrder || []).filter(id => TILE_IDS.includes(id));
       return saved.concat(TILE_IDS.filter(id => !saved.includes(id)));
@@ -3360,6 +3466,24 @@
         if (el) el.style.order = i;
       });
     }
+    // 並び順＋名称・説明文を一括保存。旧GAS（saveTileSettings未対応）では
+    // 並び順だけ旧アクションで保存し、名称・説明文は未保存として知らせる。
+    async function saveTileSettingsToServer() {
+      const res = await callGas({
+        action: 'saveTileSettings',
+        userId: sessionAuth.userId,
+        password: sessionAuth.password,
+        tileOrder: currentTileOrder(),
+        tileTexts: sessionAuth.tileTexts || {}
+      });
+      if (res.status === 'success') return { ok: true };
+      if (String(res.message || '').includes('不正なリクエスト')) {
+        const legacy = await callGas({ action: 'saveTileOrder', userId: sessionAuth.userId, password: sessionAuth.password, tileOrder: currentTileOrder() });
+        if (legacy.status === 'success') return { ok: false, legacyOnly: true };
+        return { ok: false, message: legacy.message || '' };
+      }
+      return { ok: false, message: res.message || '' };
+    }
     async function moveTile(id, dir) {
       const order = currentTileOrder();
       const i = order.indexOf(id);
@@ -3369,33 +3493,134 @@
       sessionAuth.tileOrder = order;
       applyTileOrder();
       try {
-        const res = await callGas({ action: 'saveTileOrder', userId: sessionAuth.userId, password: sessionAuth.password, tileOrder: order });
-        if (res.status !== 'success') alert('並び順の保存に失敗しました: ' + (res.message || ''));
+        const result = await saveTileSettingsToServer();
+        if (!result.ok && !result.legacyOnly) alert('並び順の保存に失敗しました: ' + (result.message || ''));
       } catch (err) {
         alert('並び順の保存に失敗しました: ' + err.message);
       }
     }
+    async function saveTileText(id, titleVal, descVal, panel) {
+      const defaults = tileDefaults();
+      const prev = sessionAuth.tileTexts || {};
+      const next = sanitizeTileTexts(Object.assign({}, prev, { [id]: { title: titleVal, desc: descVal } }), defaults);
+      sessionAuth.tileTexts = next;
+      applyTileTexts();
+      const statusEl = panel ? panel.querySelector('.tile-edit-status') : null;
+      if (statusEl) statusEl.textContent = '保存中…';
+      try {
+        const result = await saveTileSettingsToServer();
+        if (result.ok) {
+          if (statusEl) statusEl.textContent = '保存しました（全ユーザーに反映されます）';
+          return true;
+        }
+        sessionAuth.tileTexts = prev;
+        applyTileTexts();
+        if (statusEl) statusEl.textContent = '';
+        alert(result.legacyOnly
+          ? '名称・説明文の保存にはサーバー側（GAS）の更新が必要です。並び順のみ保存されました。'
+          : '名称・説明文の保存に失敗しました: ' + (result.message || ''));
+        return false;
+      } catch (err) {
+        sessionAuth.tileTexts = prev;
+        applyTileTexts();
+        if (statusEl) statusEl.textContent = '';
+        alert('名称・説明文の保存に失敗しました: ' + err.message);
+        return false;
+      }
+    }
     function setTileOrderEditMode(on) {
       tileOrderEditMode = on;
-      document.getElementById('tileOrderEditBtn').textContent = on ? '✅ 並び順の編集を終了' : '⚙️ タイルの並び順を編集';
+      document.getElementById('tileOrderEditBtn').textContent = on ? '✅ タイル編集を終了' : '⚙️ タイルの並び順・名称を編集';
+      const defaults = tileDefaults();
       TILE_IDS.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.querySelectorAll('.tile-move-btns').forEach(x => x.remove());
-        if (on) {
-          const wrap = document.createElement('div');
-          wrap.className = 'tile-move-btns';
-          wrap.style.cssText = 'display:flex; gap:6px; margin-top:10px;';
-          wrap.innerHTML = '<button type="button" class="btn-outline" data-dir="-1" style="flex:1; padding:6px;">◀ 前へ</button>'
-            + '<button type="button" class="btn-outline" data-dir="1" style="flex:1; padding:6px;">後へ ▶</button>';
-          wrap.querySelectorAll('button').forEach(btn => {
-            btn.addEventListener('click', ev => {
-              ev.stopPropagation();
-              moveTile(id, Number(btn.dataset.dir));
-            });
+        el.querySelectorAll('.tile-move-btns, .tile-edit-panel').forEach(x => x.remove());
+        if (!on) return;
+        const eff = effectiveTileText(id, sessionAuth.tileTexts || {}, defaults);
+
+        const panel = document.createElement('div');
+        panel.className = 'tile-edit-panel';
+        panel.addEventListener('click', ev => ev.stopPropagation());
+
+        const titleLabel = document.createElement('label');
+        titleLabel.textContent = '名称（空欄でデフォルトに戻ります）';
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.maxLength = 60;
+        titleInput.value = eff.title;
+        titleInput.placeholder = defaults[id].title;
+
+        const descLabel = document.createElement('label');
+        descLabel.textContent = '説明文（空欄でデフォルトに戻ります）';
+        const descInput = document.createElement('textarea');
+        descInput.rows = 3;
+        descInput.maxLength = 300;
+        descInput.value = eff.desc;
+        descInput.placeholder = defaults[id].desc;
+
+        const btnRow = document.createElement('div');
+        btnRow.style.cssText = 'display:flex; gap:6px; margin-top:10px;';
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn-primary';
+        saveBtn.style.cssText = 'flex:1; padding:6px;';
+        saveBtn.textContent = '💾 名称・説明文を保存';
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'btn-outline';
+        resetBtn.style.cssText = 'flex:1; padding:6px;';
+        resetBtn.textContent = '↩ デフォルトに戻す';
+        btnRow.appendChild(saveBtn);
+        btnRow.appendChild(resetBtn);
+
+        const statusEl = document.createElement('div');
+        statusEl.className = 'tile-edit-status';
+
+        const refreshInputs = () => {
+          const now = effectiveTileText(id, sessionAuth.tileTexts || {}, defaults);
+          titleInput.value = now.title;
+          descInput.value = now.desc;
+        };
+        saveBtn.addEventListener('click', async ev => {
+          ev.stopPropagation();
+          saveBtn.disabled = true;
+          resetBtn.disabled = true;
+          await saveTileText(id, titleInput.value, descInput.value, panel);
+          refreshInputs();
+          saveBtn.disabled = false;
+          resetBtn.disabled = false;
+        });
+        resetBtn.addEventListener('click', async ev => {
+          ev.stopPropagation();
+          saveBtn.disabled = true;
+          resetBtn.disabled = true;
+          await saveTileText(id, '', '', panel);
+          refreshInputs();
+          saveBtn.disabled = false;
+          resetBtn.disabled = false;
+        });
+
+        panel.appendChild(titleLabel);
+        panel.appendChild(titleInput);
+        panel.appendChild(descLabel);
+        panel.appendChild(descInput);
+        panel.appendChild(btnRow);
+        panel.appendChild(statusEl);
+        el.appendChild(panel);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'tile-move-btns';
+        wrap.style.cssText = 'display:flex; gap:6px; margin-top:10px;';
+        wrap.innerHTML = '<button type="button" class="btn-outline" data-dir="-1" style="flex:1; padding:6px;">◀ 前へ</button>'
+          + '<button type="button" class="btn-outline" data-dir="1" style="flex:1; padding:6px;">後へ ▶</button>';
+        wrap.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', ev => {
+            ev.stopPropagation();
+            moveTile(id, Number(btn.dataset.dir));
           });
-          el.appendChild(wrap);
-        }
+        });
+        el.appendChild(wrap);
       });
     }
     document.getElementById('tileOrderEditBtn').addEventListener('click', () => setTileOrderEditMode(!tileOrderEditMode));
@@ -3420,6 +3645,8 @@
       }
 
       applyTileOrder();
+      applyTileTexts();
+      if (tileOrderEditMode) setTileOrderEditMode(false);
       document.getElementById('tileOrderEditBtn').classList.toggle('hidden', !p.isAdmin);
 
       // ポータルタイル表示制御
