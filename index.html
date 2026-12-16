@@ -1303,6 +1303,50 @@
       .yr-print-table td.yr-blocked { background: #ddd; }
       @page { size: A4 landscape; margin: 10mm; }
     }
+    /* 学校評価アンケート集計ソフト */
+    .gh-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+    .gh-toolbar select, .gh-toolbar input[type="number"], .gh-toolbar input[type="text"] {
+      padding: 7px; border: 1px solid var(--border-light, #d1d5db); border-radius: 6px; font-size: 0.9rem; }
+    .gh-section { border: 1px solid var(--border-light, #e5e7eb); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+    .gh-section h3 { margin: 0 0 8px; font-size: 1rem; }
+    .gh-note { font-size: 0.85rem; color: var(--text-muted, #6b7280); margin: 6px 0; line-height: 1.7; }
+    .gh-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.82rem; margin: 4px 0 10px; }
+    .gh-swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid #999; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+    .gh-q { border: 1px solid var(--border-light, #e5e7eb); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+    .gh-q-title { font-weight: 700; margin-bottom: 8px; line-height: 1.5; }
+    .gh-bar-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+    .gh-bar-year { width: 64px; flex: none; font-size: 0.82rem; text-align: right; }
+    .gh-bar { flex: 1; display: flex; height: 20px; border: 1px solid #666; overflow: hidden; background: #fff; }
+    .gh-seg { height: 100%; color: #fff; font-size: 0.72rem; line-height: 20px; text-align: center; overflow: hidden; white-space: nowrap; }
+    .gh-seg1 { background: #2e75b6; } .gh-seg2 { background: #9dc3e6; color: #1f3864; }
+    .gh-seg3 { background: #f4b084; color: #7b2d0e; } .gh-seg4 { background: #c00000; }
+    .gh-bar-n { width: 76px; flex: none; font-size: 0.78rem; color: var(--text-muted, #6b7280); }
+    .gh-table { border-collapse: collapse; margin: 8px 0; }
+    .gh-table th, .gh-table td { border: 1px solid var(--border-light, #d1d5db); padding: 5px 10px; text-align: center; font-size: 0.88rem; }
+    .gh-table th { background: #f3f4f6; }
+    .gh-table input[type="number"] { width: 76px; padding: 4px; text-align: center; }
+    .gh-free-item { border-bottom: 1px solid var(--border-light, #e5e7eb); padding: 6px 2px; font-size: 0.88rem; line-height: 1.6; }
+    .gh-free-meta { color: var(--text-muted, #6b7280); font-size: 0.78rem; margin-right: 8px; }
+    .gh-print-area { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      .gh-print-area, .gh-print-area * { visibility: visible; }
+      .gh-print-area { display: block; position: absolute; left: 0; top: 0; width: 100%;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .gh-print-cover { text-align: center; padding-top: 28mm; page-break-after: always; }
+      .gh-print-cover h1 { font-size: 22pt; line-height: 1.7; }
+      .gh-print-cover .gh-cover-sub { font-size: 13pt; margin-top: 10mm; line-height: 2; }
+      .gh-print-section { page-break-before: always; }
+      .gh-print-section:first-child { page-break-before: auto; }
+      .gh-print-section h2 { font-size: 15pt; border-bottom: 2px solid #333; padding-bottom: 4px; }
+      .gh-print-area .gh-q { page-break-inside: avoid; border: none; border-bottom: 1px solid #bbb; border-radius: 0; padding: 6px 0 10px; }
+      .gh-print-area .gh-q-title { font-size: 10.5pt; }
+      .gh-print-area .gh-bar { height: 15px; }
+      .gh-print-area .gh-seg { line-height: 15px; font-size: 7.5pt; }
+      .gh-print-area .gh-bar-year { font-size: 9pt; }
+      .gh-print-area .gh-table th, .gh-print-area .gh-table td { font-size: 9.5pt; border-color: #666; }
+      .gh-print-area .gh-free-item { font-size: 9.5pt; }
+    }
   </style>
 </head>
 <body>
@@ -1451,6 +1495,19 @@
             <div class="tile-title">でじたる採点くんPro <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.0</span></div>
             <div class="tile-desc">
               開発中です。利用許可制（現在は管理者のみ）。
+            </div>
+          </div>
+          <span class="tile-badge">🚧 工事中</span>
+        </div>
+
+
+        <!-- タイル：学校評価アンケート集計ソフト（工事中） -->
+        <div id="tileGh" class="portal-tile">
+          <div>
+            <div class="tile-icon">📊</div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span></div>
+            <div class="tile-desc">
+              学校評価アンケートの元データを取り込み、3年比較グラフを作成・印刷します（教務権限のみ）。現在開発中です。
             </div>
           </div>
           <span class="tile-badge">🚧 工事中</span>
@@ -3072,6 +3129,125 @@
   <!-- 印刷用紙（印刷時のみ表示） -->
   <div id="yrPrintArea" class="yr-print-area"></div>
 
+  <!-- 学校評価アンケート集計ソフト（工事中） -->
+  <div id="ghAppView" class="container-wide hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
+      </div>
+      <div id="ghStatus" class="status-msg"></div>
+      <div id="ghError" class="error-msg"></div>
+      <div id="ghSuccess" class="success-msg"></div>
+
+      <div class="gh-toolbar">
+        <label>対象
+          <select id="ghTargetSel">
+            <option value="生徒">生徒</option>
+            <option value="保護者">保護者</option>
+            <option value="教職員">教職員</option>
+          </select>
+        </label>
+        <label>基準年度
+          <select id="ghYearSel"></select>
+        </label>
+        <label id="ghGroupWrap">表示
+          <select id="ghGroupSel">
+            <option value="全体">全体</option>
+            <option value="M全体">M全体</option>
+            <option value="H全体">H全体</option>
+            <option value="M1">M1</option><option value="M2">M2</option><option value="M3">M3</option>
+            <option value="H1">H1</option><option value="H2">H2</option><option value="H3">H3</option>
+          </select>
+        </label>
+        <button type="button" id="ghReloadBtn" class="btn-outline" style="padding:7px 14px;">🔄 再読み込み</button>
+        <span style="flex:1;"></span>
+        <button type="button" id="ghPrintBtn" class="btn-outline" style="padding:7px 14px;">🖨 この対象を印刷</button>
+        <button type="button" id="ghPrintAllBtn" class="btn-outline" style="padding:7px 14px;">🖨 表紙＋全対象を印刷</button>
+        <button type="button" id="ghExcelBtn" class="btn-outline" style="padding:7px 14px;">⬇ Excel</button>
+      </div>
+      <div class="gh-legend" id="ghLegend"></div>
+      <div id="ghAvailNote" class="gh-note"></div>
+
+      <div class="sub-tabs" style="margin-top:10px;">
+        <button type="button" class="sub-tab-btn active" data-ghtab="chart">3年比較グラフ</button>
+        <button type="button" class="sub-tab-btn" data-ghtab="recovery">回収率・母数</button>
+        <button type="button" class="sub-tab-btn" data-ghtab="free">自由記述</button>
+        <button type="button" class="sub-tab-btn" data-ghtab="import">データ取込・管理</button>
+      </div>
+
+      <div id="ghPanelChart">
+        <div id="ghChartArea"></div>
+      </div>
+
+      <div id="ghPanelRecovery" class="hidden">
+        <p class="gh-note">母数（在籍数・対象者数）を入力して保存すると回収率が表示されます。回答者数は取込データから自動集計されます。</p>
+        <div id="ghRecoveryArea"></div>
+        <button type="button" id="ghSavePopBtn" class="btn-primary" style="padding:8px 20px;">母数を保存</button>
+      </div>
+
+      <div id="ghPanelFree" class="hidden">
+        <div class="gh-toolbar">
+          <label>設問 <select id="ghFreeQSel"></select></label>
+          <span id="ghFreeCount" class="gh-note"></span>
+        </div>
+        <div id="ghFreeArea"></div>
+      </div>
+
+      <div id="ghPanelImport" class="hidden">
+        <div class="gh-section">
+          <h3>元データの取込</h3>
+          <p class="gh-note">Microsoft Forms からダウンロードしたExcelファイル（.xlsx）を選んでください。対象（生徒／保護者／教職員）と年度は中身から自動判定します。同じ対象・年度が既にある場合は上書き確認が出ます。複数ファイルの同時選択もできます。</p>
+          <input type="file" id="ghImportFile" accept=".xlsx,.xls,.xlsm" multiple>
+          <div id="ghImportLog" class="gh-note"></div>
+        </div>
+        <div class="gh-section">
+          <h3>表紙情報</h3>
+          <div class="gh-toolbar">
+            <label>学校名 <input type="text" id="ghCoverSchool" size="28" placeholder="賢明学院中学高等学校"></label>
+            <label>校長名 <input type="text" id="ghCoverPrincipal" size="18"></label>
+            <label>学校評価委員 <input type="text" id="ghCoverCommittee" size="28"></label>
+            <button type="button" id="ghSaveCoverBtn" class="btn-primary" style="padding:7px 16px;">保存</button>
+          </div>
+        </div>
+        <div class="gh-section">
+          <h3>データ削除</h3>
+          <p class="gh-note">現在表示中の対象・基準年度のデータだけを削除します。</p>
+          <button type="button" id="ghDeleteBtn" class="btn-outline" style="padding:7px 16px; color:#c00000;">この対象・年度を削除</button>
+        </div>
+      </div>
+
+      <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
+        <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.0.0</h3>
+          <div class="gh-note" style="font-size:0.92rem; color:inherit;">
+            <p><b>毎年の手順</b></p>
+            <ol style="line-height:1.9;">
+              <li>Microsoft Forms の回答をExcelでダウンロードします（生徒・保護者・教職員の3ファイル）。</li>
+              <li>「データ取込・管理」タブでファイルを選ぶと、対象と年度を自動判定して集計・保存します。</li>
+              <li>「回収率・母数」タブで学年ごとの在籍数（母数）を入力して保存します。</li>
+              <li>対象と基準年度を選ぶと、その年度と前2年の3年比較グラフが表示されます。表示は全体／M全体／H全体／学年別に切り替えられます。</li>
+              <li>「🖨 この対象を印刷」または「🖨 表紙＋全対象を印刷」でA4カラー印刷できます。印刷ダイアログで「背景のグラフィック」をONにしてください。</li>
+            </ol>
+            <p><b>補足</b></p>
+            <ul style="line-height:1.9;">
+              <li>割合は設問ごとの回答数を分母にしています（無回答は除きます）。</li>
+              <li>保護者の自由記述は「自由記述」タブで設問ごとに確認できます。</li>
+              <li>同じ対象・年度を取り込み直すと上書き確認が出ます。教職員データが後から出た場合も、その時点で取り込めば3年比較に加わります。</li>
+              <li>現在は工事中のため、admin・教務権限の先生だけが利用できます。</li>
+            </ul>
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+            <button type="button" id="ghManualCloseBtn" class="btn-primary" style="padding:8px 22px;">閉じる</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 印刷用紙（印刷時のみ表示） -->
+  <div id="ghPrintArea" class="gh-print-area"></div>
+
   <div id="usersAppView" class="container-wide hidden">
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -3378,7 +3554,7 @@
       return labels.join('・');
     }
 
-    const TILE_IDS = ['tileSurvey', 'tileExam', 'tileCorrection', 'tileAbc', 'tileJw', 'tileSontaku', 'tileYuzuriai', 'tileSaitenPro', 'tileUsers'];
+    const TILE_IDS = ['tileSurvey', 'tileExam', 'tileCorrection', 'tileAbc', 'tileJw', 'tileSontaku', 'tileYuzuriai', 'tileSaitenPro', 'tileGh', 'tileUsers'];
     let tileOrderEditMode = false;
 
     // === tile-settings-logic start（純粋ロジック：テスト対象） ===
@@ -3935,6 +4111,7 @@
       usersAppView.classList.toggle('hidden', screenName !== 'users');
       stAppView.classList.toggle('hidden', screenName !== 'st');
       yrAppView.classList.toggle('hidden', screenName !== 'yr');
+      ghAppView.classList.toggle('hidden', screenName !== 'gh');
       backToPortalBtn.classList.toggle('hidden', screenName === 'portal');
     }
 
@@ -3960,6 +4137,7 @@
     document.getElementById('tileSontaku').addEventListener('click', () => openStApp());
     document.getElementById('tileSaitenPro').addEventListener('click', () => window.open('https://kmp8408.github.io/DigitalSaitenkunPRO/', '_blank'));
     document.getElementById('tileYuzuriai').addEventListener('click', () => openYrApp());
+    document.getElementById('tileGh').addEventListener('click', () => openGhApp());
     tileUsers.addEventListener('click', () => openUsersApp());
 
     logoutBtn.addEventListener('click', () => {
@@ -13843,6 +14021,496 @@
       yrEl('yrCleanupBtn').addEventListener('click', () => yrRunCleanup());
     }
     yrBindEvents();
+
+// 学校評価アンケート集計ソフト コアロジック（純関数・nodeテスト対象）
+// 元データ: Microsoft Forms エクスポートExcel（1行=1回答者）
+const GH_TARGETS = ['生徒', '保護者', '教職員'];
+const GH_GRADES = ['M1', 'M2', 'M3', 'H1', 'H2', 'H3'];
+const GH_RATINGS = ['①とてもそう思う', '②そう思う', '③思わない', '④まったくそう思わない'];
+const GH_GRADE_MAP = {
+  '中学１年': 'M1', '中学1年': 'M1', '中学２年': 'M2', '中学2年': 'M2',
+  '中学３年': 'M3', '中学3年': 'M3', '高校１年': 'H1', '高校1年': 'H1',
+  '高校２年': 'H2', '高校2年': 'H2', '高校３年': 'H3', '高校3年': 'H3'
+};
+
+function ghNorm(s) {
+  return String(s == null ? '' : s).normalize('NFKC').replace(/[\s　]+/g, ' ').trim();
+}
+
+// ヘッダー行から列構成を判定する。戻り値 null = 元データシートではない
+function ghDetectColumns(header) {
+  const h = (header || []).map(c => ghNorm(c));
+  if (!h.length || h[0] !== 'ID') return null;
+  let gradeIdx = -1, classIdx = -1, target = '';
+  const qCols = [];
+  h.forEach((c, i) => {
+    if (c === 'あなたは何年生ですか。') { gradeIdx = i; target = '生徒'; }
+    else if (c.indexOf('お子さまの該当学年') === 0) { gradeIdx = i; target = '保護者'; }
+    else if (c === '所属学年') { gradeIdx = i; target = '教職員'; }
+    else if (c.indexOf('クラスは何組') === 0 || c.indexOf('お子さまの該当クラス') === 0) classIdx = i;
+    else if (/^設問\s*\d+/.test(c)) {
+      const m = c.match(/^設問\s*(\d+)[）)]\s*(.*)$/);
+      qCols.push({ idx: i, no: m ? Number(m[1]) : qCols.length + 1, text: m ? m[2] : c, header: c });
+    }
+  });
+  if (!target || gradeIdx < 0 || qCols.length < 5) return null;
+  const timeIdx = h.indexOf('開始時刻');
+  return { target, gradeIdx, classIdx, timeIdx, qCols };
+}
+
+// 回答値 → 評index(0..3)。該当なしは -1
+function ghRatingIndex(v) {
+  const s = ghNorm(v);
+  if (!s) return -1;
+  const head = s.charAt(0); // ghNorm(NFKC)で①〜④は1〜4になる
+  if (head === '1' || head === '①') return 0;
+  if (head === '2' || head === '②') return 1;
+  if (head === '3' || head === '③') return 2;
+  if (head === '4' || head === '④') return 3;
+  return -1;
+}
+
+// 2次元配列（先頭行ヘッダー）→ 集計結果
+// counts: [{grade, no, text, kind:'評定'|'二択', c:[①,②,③,④]}]（二択はc[0]=知っている系,c[1]=知らない系）
+// free: [{grade, cls, no, text, body}]
+function ghAggregate(rows) {
+  if (!rows || rows.length < 2) return { error: 'データ行がありません。' };
+  const cols = ghDetectColumns(rows[0]);
+  if (!cols) return { error: '元データ形式を判定できません（ID・学年・設問列が必要です）。' };
+  const data = rows.slice(1).filter(r => r && ghNorm(r[0]) !== '');
+  // 設問種別判定: 回答の8割以上が①〜④なら評定、知っている/知らない中心なら二択、それ以外は自由記述
+  const kinds = cols.qCols.map(q => {
+    let rated = 0, binary = 0, filled = 0;
+    data.forEach(r => {
+      const v = ghNorm(r[q.idx]);
+      if (!v) return;
+      filled++;
+      if (ghRatingIndex(v) >= 0) rated++;
+      else if (/^知(っている|らない|らなかった)/.test(v)) binary++;
+    });
+    if (filled && rated / filled >= 0.8) return '評定';
+    if (filled && binary / filled >= 0.8) return '二択';
+    return '自由';
+  });
+  const countMap = {}; // grade|no -> row
+  const gradeCount = {};
+  const free = [];
+  let yearVotes = {};
+  data.forEach(r => {
+    const gradeRaw = ghNorm(r[cols.gradeIdx]);
+    const grade = cols.target === '教職員' ? '全体' : (GH_GRADE_MAP[gradeRaw] || '不明');
+    gradeCount[grade] = (gradeCount[grade] || 0) + 1;
+    const cls = cols.classIdx >= 0 ? ghNorm(r[cols.classIdx]) : '';
+    if (cols.timeIdx >= 0) {
+      const m = ghNorm(r[cols.timeIdx]).match(/^(20\d{2})/);
+      if (m) yearVotes[m[1]] = (yearVotes[m[1]] || 0) + 1;
+    }
+    cols.qCols.forEach((q, qi) => {
+      const v = ghNorm(r[q.idx]);
+      if (!v) return;
+      const kind = kinds[qi];
+      if (kind === '自由') {
+        free.push({ grade, cls, no: q.no, text: q.text, body: String(r[q.idx]).trim() });
+        return;
+      }
+      const key = grade + '|' + q.no;
+      if (!countMap[key]) countMap[key] = { grade, no: q.no, text: q.text, kind, c: [0, 0, 0, 0] };
+      if (kind === '評定') {
+        const ri = ghRatingIndex(v);
+        if (ri >= 0) countMap[key].c[ri]++;
+      } else {
+        if (/^知っている/.test(v)) countMap[key].c[0]++;
+        else countMap[key].c[1]++;
+      }
+    });
+  });
+  const counts = Object.values(countMap).sort((a, b) =>
+    (GH_GRADES.indexOf(a.grade) - GH_GRADES.indexOf(b.grade)) || (a.no - b.no));
+  const questions = cols.qCols.map((q, qi) => ({ no: q.no, text: q.text, kind: kinds[qi] }));
+  let year = null, best = 0;
+  Object.keys(yearVotes).forEach(y => { if (yearVotes[y] > best) { best = yearVotes[y]; year = Number(y); } });
+  return {
+    target: cols.target, year, respondents: data.length,
+    gradeCount, questions, counts, free
+  };
+}
+
+// 割合（小数1桁）。分母0は null
+function ghPct(n, total) {
+  if (!total) return null;
+  return Math.round(1000 * n / total) / 10;
+}
+
+// 学年グループ（全体/M全体/H全体/個別）で人数合算
+function ghSumCounts(counts, group) {
+  const grades = group === '全体' ? null
+    : group === 'M全体' ? ['M1', 'M2', 'M3']
+    : group === 'H全体' ? ['H1', 'H2', 'H3'] : [group];
+  const byNo = {};
+  (counts || []).forEach(r => {
+    if (grades && !grades.includes(r.grade)) return;
+    if (!byNo[r.no]) byNo[r.no] = { no: r.no, text: r.text, kind: r.kind, c: [0, 0, 0, 0] };
+    for (let i = 0; i < 4; i++) byNo[r.no].c[i] += Number(r.c[i]) || 0;
+  });
+  return byNo;
+}
+
+    // ============================================================
+    // 学校評価アンケート集計ソフト v1.0.0（工事中・admin/教務のみ）
+    // ============================================================
+    const ghAppView = document.getElementById('ghAppView');
+    let ghAvailable = {};   // target -> {year: respondents}
+    let ghSettings = {};
+    let ghData = null;      // 現在対象の3年分
+    function ghEl(id) { return document.getElementById(id); }
+    function ghAuth() { return { userId: sessionAuth.userId, password: sessionAuth.password }; }
+    function ghCanUse() {
+      const p = sessionAuth.permissions || {};
+      return Boolean(p.isAdmin || p.jikanwariEdit);
+    }
+    function ghMsg(status, error, success) {
+      ghEl('ghStatus').textContent = status || '';
+      ghEl('ghError').textContent = error || '';
+      ghEl('ghSuccess').textContent = success || '';
+    }
+    function ghEsc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    async function openGhApp() {
+      if (!ghCanUse()) {
+        alert('学校評価アンケート集計ソフトは現在工事中です。公開までもうしばらくお待ちください。');
+        return;
+      }
+      showScreen('gh');
+      ghEl('ghLegend').innerHTML = GH_RATINGS.map((r, i) =>
+        '<span><span class="gh-swatch gh-seg' + (i + 1) + '"></span>' + ghEsc(r) + '</span>').join('');
+      await ghLoadInit();
+    }
+
+    async function ghLoadInit(keepYear) {
+      ghMsg('読み込んでいます...');
+      try {
+        const res = await callGas(Object.assign({ action: 'ghGetInit' }, ghAuth()));
+        if (res.status !== 'success') { ghMsg('', res.message || '読み込みに失敗しました。'); return; }
+        ghAvailable = res.available || {};
+        ghSettings = res.settings || {};
+        ghEl('ghCoverSchool').value = ghSettings.coverSchool || '';
+        ghEl('ghCoverPrincipal').value = ghSettings.coverPrincipal || '';
+        ghEl('ghCoverCommittee').value = ghSettings.coverCommittee || '';
+        ghRefreshYearSel(keepYear);
+        ghMsg('');
+        await ghLoadData();
+      } catch (e) { ghMsg('', '通信エラー: ' + e.message); }
+    }
+
+    function ghYearsFor(target) {
+      return Object.keys(ghAvailable[target] || {}).map(Number).sort((a, b) => b - a);
+    }
+    function ghRefreshYearSel(keepYear) {
+      const target = ghEl('ghTargetSel').value;
+      const years = ghYearsFor(target);
+      const sel = ghEl('ghYearSel');
+      const cur = keepYear || Number(sel.value) || years[0] || new Date().getFullYear();
+      const opts = years.length ? years : [cur];
+      sel.innerHTML = opts.map(y => '<option value="' + y + '">' + y + '年度</option>').join('');
+      sel.value = String(opts.includes(cur) ? cur : opts[0]);
+      ghEl('ghGroupWrap').style.visibility = target === '教職員' ? 'hidden' : 'visible';
+      const parts = GH_TARGETS.map(t => {
+        const ys = ghYearsFor(t);
+        return t + ': ' + (ys.length ? ys.slice().sort().map(y => y + '年度(' + ghAvailable[t][y] + '名)').join('・') : '未取込');
+      });
+      ghEl('ghAvailNote').textContent = '取込済みデータ　' + parts.join('　／　');
+    }
+
+    async function ghLoadData() {
+      const target = ghEl('ghTargetSel').value;
+      const year = Number(ghEl('ghYearSel').value);
+      ghMsg('集計データを読み込んでいます...');
+      try {
+        const res = await callGas(Object.assign({ action: 'ghGetData', target, year }, ghAuth()));
+        if (res.status !== 'success') { ghMsg('', res.message || '読み込みに失敗しました。'); return; }
+        ghData = res;
+        ghMsg('');
+        ghRenderChart();
+        ghRenderRecovery();
+        ghRenderFree();
+      } catch (e) { ghMsg('', '通信エラー: ' + e.message); }
+    }
+
+    // 設問リスト（基準年度優先、無ければ直近年度の設問文）
+    function ghQuestionList(data) {
+      const byNo = {};
+      data.years.forEach(y => {
+        data.counts.filter(r => r.year === y && r.kind === '評定').forEach(r => {
+          if (!byNo[r.no] || y === data.years[2]) byNo[r.no] = { no: r.no, text: r.text };
+        });
+      });
+      return Object.values(byNo).sort((a, b) => a.no - b.no);
+    }
+
+    function ghBarHtml(year, countsRow) {
+      if (!countsRow) {
+        return '<div class="gh-bar-row"><div class="gh-bar-year">' + year + '年度</div>' +
+          '<div class="gh-bar"></div><div class="gh-bar-n">データなし</div></div>';
+      }
+      const total = countsRow.c.reduce((a, b) => a + b, 0);
+      const segs = countsRow.c.map((n, i) => {
+        const pct = ghPct(n, total);
+        if (!pct) return '';
+        const label = pct >= 7 ? pct.toFixed(1) + '%' : '';
+        return '<div class="gh-seg gh-seg' + (i + 1) + '" style="width:' + pct + '%" title="' +
+          ghEsc(GH_RATINGS[i]) + ' ' + n + '名 (' + (pct == null ? '-' : pct.toFixed(1)) + '%)">' + label + '</div>';
+      }).join('');
+      return '<div class="gh-bar-row"><div class="gh-bar-year">' + year + '年度</div>' +
+        '<div class="gh-bar">' + segs + '</div><div class="gh-bar-n">回答 ' + total + '名</div></div>';
+    }
+
+    function ghChartHtml(data, group) {
+      const questions = ghQuestionList(data);
+      if (!questions.length) {
+        return '<p class="gh-note">この対象・年度のデータがまだ取り込まれていません。「データ取込・管理」タブから元データExcelを取り込んでください。</p>';
+      }
+      const sums = {};
+      data.years.forEach(y => { sums[y] = ghSumCounts(data.counts.filter(r => r.year === y), group); });
+      return questions.map(q =>
+        '<div class="gh-q"><div class="gh-q-title">設問' + q.no + '）' + ghEsc(q.text) + '</div>' +
+        data.years.map(y => ghBarHtml(y, sums[y][q.no])).join('') + '</div>'
+      ).join('');
+    }
+
+    function ghRenderChart() {
+      if (!ghData) return;
+      const group = ghData.target === '教職員' ? '全体' : ghEl('ghGroupSel').value;
+      ghEl('ghChartArea').innerHTML = ghChartHtml(ghData, group);
+    }
+
+    function ghRecoveryTableHtml(data, editable) {
+      const grades = data.target === '教職員' ? ['全体'] : GH_GRADES.concat(['全体']);
+      let html = '<table class="gh-table"><tr><th>学年</th>' +
+        data.years.map(y => '<th>' + y + '年度<br>回答／母数（回収率）</th>').join('') + '</tr>';
+      grades.forEach(g => {
+        html += '<tr><th>' + g + '</th>' + data.years.map(y => {
+          const rows = data.recovery.filter(r => r.year === y && (g === '全体' ? true : r.grade === g));
+          const resp = rows.reduce((a, r) => a + r.respondents, 0);
+          const pop = rows.reduce((a, r) => a + r.population, 0);
+          const rate = pop ? '（' + ghPct(resp, pop).toFixed(1) + '%）' : '';
+          if (editable && y === data.years[2] && g !== '全体') {
+            return '<td>' + resp + ' ／ <input type="number" min="0" data-ghpop="' + g + '" value="' + (pop || '') + '"> ' + rate + '</td>';
+          }
+          if (editable && y === data.years[2] && data.target === '教職員') {
+            return '<td>' + resp + ' ／ <input type="number" min="0" data-ghpop="全体" value="' + (pop || '') + '"> ' + rate + '</td>';
+          }
+          return '<td>' + (resp || pop ? resp + ' ／ ' + (pop || '－') + ' ' + rate : '－') + '</td>';
+        }).join('') + '</tr>';
+      });
+      return html + '</table>';
+    }
+
+    function ghRenderRecovery() {
+      if (!ghData) return;
+      ghEl('ghRecoveryArea').innerHTML = ghRecoveryTableHtml(ghData, true);
+    }
+
+    function ghRenderFree() {
+      if (!ghData) return;
+      const sel = ghEl('ghFreeQSel');
+      const qs = {};
+      ghData.free.forEach(f => { qs[f.no] = f.text; });
+      const nos = Object.keys(qs).map(Number).sort((a, b) => a - b);
+      sel.innerHTML = nos.length
+        ? nos.map(n => '<option value="' + n + '">設問' + n + '）' + ghEsc(qs[n].slice(0, 40)) + '</option>').join('')
+        : '<option value="">（自由記述なし）</option>';
+      ghRenderFreeList();
+    }
+    function ghRenderFreeList() {
+      if (!ghData) return;
+      const no = Number(ghEl('ghFreeQSel').value);
+      const list = ghData.free.filter(f => f.no === no);
+      ghEl('ghFreeCount').textContent = list.length ? list.length + '件（' + ghData.years[2] + '年度）' : '';
+      ghEl('ghFreeArea').innerHTML = list.map(f =>
+        '<div class="gh-free-item"><span class="gh-free-meta">' + ghEsc(f.grade) + (f.cls ? ' ' + ghEsc(f.cls) + '組' : '') +
+        '</span>' + ghEsc(f.body) + '</div>').join('') ||
+        '<p class="gh-note">自由記述はありません。</p>';
+    }
+
+    // ---- 取込 ----
+    async function ghImportFiles(fileList) {
+      if (typeof XLSX === 'undefined') { ghMsg('', 'Excel解析ライブラリ(SheetJS)が読み込まれていません。'); return; }
+      const log = [];
+      for (const file of fileList) {
+        try {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          let agg = null, fallback = null;
+          wb.SheetNames.forEach(name => {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: '' });
+            if (!rows.length) return;
+            const cols = ghDetectColumns(rows[0]);
+            if (!cols) return;
+            if (cols.timeIdx >= 0 && !agg) agg = ghAggregate(rows);
+            else if (!fallback) fallback = ghAggregate(rows);
+          });
+          agg = agg || fallback;
+          if (!agg || agg.error) { log.push('✗ ' + file.name + ': ' + ((agg && agg.error) || '元データ形式を判定できません。')); continue; }
+          let year = agg.year;
+          if (!year) {
+            const m = file.name.match(/(20\d{2})/);
+            year = m ? Number(m[1]) : null;
+          }
+          if (!year) { log.push('✗ ' + file.name + ': 年度を判定できません。'); continue; }
+          const recovery = Object.keys(agg.gradeCount).map(g => ({ grade: g, respondents: agg.gradeCount[g], population: 0 }));
+          const payload = Object.assign({
+            action: 'ghImport', target: agg.target, year, fileName: file.name,
+            counts: agg.counts, recovery, free: agg.free
+          }, ghAuth());
+          let res = await callGas(payload);
+          if (res.status === 'conflict') {
+            if (!confirm(res.message)) { log.push('－ ' + file.name + ': 上書きをキャンセルしました。'); continue; }
+            res = await callGas(Object.assign({}, payload, { overwrite: true }));
+          }
+          if (res.status === 'success') {
+            log.push('✓ ' + file.name + ' → ' + agg.target + ' ' + year + '年度（回答' + agg.respondents + '名、自由記述' + agg.free.length + '件）');
+          } else {
+            log.push('✗ ' + file.name + ': ' + (res.message || '取込に失敗しました。'));
+          }
+        } catch (e) {
+          log.push('✗ ' + file.name + ': ' + e.message);
+        }
+        ghEl('ghImportLog').innerHTML = log.map(ghEsc).join('<br>');
+      }
+      ghEl('ghImportLog').innerHTML = log.map(ghEsc).join('<br>');
+      await ghLoadInit(true);
+    }
+
+    // ---- 印刷 ----
+    function ghPrintSectionHtml(data, group) {
+      const legend = GH_RATINGS.map((r, i) =>
+        '<span><span class="gh-swatch gh-seg' + (i + 1) + '"></span>' + ghEsc(r) + '</span>').join('　');
+      return '<div class="gh-print-section"><h2>' + data.years[2] + '年度 学校評価アンケート（' +
+        ghEsc(data.target) + '・' + ghEsc(group) + '）3年比較</h2>' +
+        '<div class="gh-legend">' + legend + '</div>' +
+        '<h3>回収率</h3>' + ghRecoveryTableHtml(data, false) +
+        ghChartHtml(data, group) + '</div>';
+    }
+    function ghDoPrint(html) {
+      ghEl('ghPrintArea').innerHTML = html;
+      let st = document.getElementById('ghPageStyle');
+      if (!st) { st = document.createElement('style'); st.id = 'ghPageStyle'; document.head.appendChild(st); }
+      st.textContent = '@media print { @page { size: A4 portrait; margin: 12mm; } }';
+      window.print();
+    }
+    async function ghFetchTarget(target, year) {
+      const res = await callGas(Object.assign({ action: 'ghGetData', target, year }, ghAuth()));
+      return res.status === 'success' ? res : null;
+    }
+    async function ghPrintCurrent() {
+      if (!ghData) return;
+      const group = ghData.target === '教職員' ? '全体' : ghEl('ghGroupSel').value;
+      ghDoPrint(ghPrintSectionHtml(ghData, group));
+    }
+    async function ghPrintAll() {
+      const year = Number(ghEl('ghYearSel').value);
+      ghMsg('全対象のデータを読み込んでいます...');
+      const sections = [];
+      for (const t of GH_TARGETS) {
+        const d = await ghFetchTarget(t, year);
+        if (d && d.counts.length) sections.push(ghPrintSectionHtml(d, '全体'));
+      }
+      ghMsg('');
+      if (!sections.length) { ghMsg('', year + '年度のデータがありません。'); return; }
+      const school = ghSettings.coverSchool || '賢明学院中学高等学校';
+      const cover = '<div class="gh-print-cover"><h1>' + year + '年度<br>' + ghEsc(school) + '<br>学校評価報告</h1>' +
+        '<div class="gh-cover-sub">' +
+        (ghSettings.coverPrincipal ? '校長　' + ghEsc(ghSettings.coverPrincipal) + '<br>' : '') +
+        (ghSettings.coverCommittee ? '学校評価委員　' + ghEsc(ghSettings.coverCommittee) : '') +
+        '</div></div>';
+      ghDoPrint(cover + sections.join(''));
+    }
+
+    // ---- Excelダウンロード ----
+    function ghDownloadExcel() {
+      if (!ghData || typeof XLSX === 'undefined') return;
+      const group = ghData.target === '教職員' ? '全体' : ghEl('ghGroupSel').value;
+      const rows = [['対象', '表示', '設問番号', '設問文', '年度', '回答数',
+        '①とてもそう思う(人数)', '①(%)', '②そう思う(人数)', '②(%)',
+        '③思わない(人数)', '③(%)', '④まったくそう思わない(人数)', '④(%)']];
+      const sums = {};
+      ghData.years.forEach(y => { sums[y] = ghSumCounts(ghData.counts.filter(r => r.year === y), group); });
+      ghQuestionList(ghData).forEach(q => {
+        ghData.years.forEach(y => {
+          const r = sums[y][q.no];
+          if (!r) return;
+          const total = r.c.reduce((a, b) => a + b, 0);
+          const row = [ghData.target, group, q.no, q.text, y, total];
+          r.c.forEach(n => { row.push(n, ghPct(n, total)); });
+          rows.push(row);
+        });
+      });
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '3年比較');
+      XLSX.writeFile(wb, '学校評価アンケート_' + ghData.target + '_' + ghData.years[2] + '年度_' + group + '.xlsx');
+    }
+
+    // ---- イベント配線 ----
+    ghEl('ghTargetSel').addEventListener('change', async () => { ghRefreshYearSel(); await ghLoadData(); });
+    ghEl('ghYearSel').addEventListener('change', ghLoadData);
+    ghEl('ghGroupSel').addEventListener('change', ghRenderChart);
+    ghEl('ghReloadBtn').addEventListener('click', () => ghLoadInit(true));
+    ghEl('ghPrintBtn').addEventListener('click', ghPrintCurrent);
+    ghEl('ghPrintAllBtn').addEventListener('click', ghPrintAll);
+    ghEl('ghExcelBtn').addEventListener('click', ghDownloadExcel);
+    ghEl('ghFreeQSel').addEventListener('change', ghRenderFreeList);
+    ghEl('ghImportFile').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (files.length) await ghImportFiles(files);
+    });
+    ghEl('ghSavePopBtn').addEventListener('click', async () => {
+      const population = {};
+      document.querySelectorAll('[data-ghpop]').forEach(inp => {
+        population[inp.getAttribute('data-ghpop')] = Number(inp.value) || 0;
+      });
+      const res = await callGas(Object.assign({
+        action: 'ghSavePopulation', target: ghEl('ghTargetSel').value,
+        year: Number(ghEl('ghYearSel').value), population
+      }, ghAuth()));
+      if (res.status === 'success') { ghMsg('', '', res.message); await ghLoadData(); }
+      else ghMsg('', res.message || '保存に失敗しました。');
+    });
+    ghEl('ghSaveCoverBtn').addEventListener('click', async () => {
+      const res = await callGas(Object.assign({
+        action: 'ghSaveSettings',
+        settings: {
+          coverSchool: ghEl('ghCoverSchool').value.trim(),
+          coverPrincipal: ghEl('ghCoverPrincipal').value.trim(),
+          coverCommittee: ghEl('ghCoverCommittee').value.trim()
+        }
+      }, ghAuth()));
+      if (res.status === 'success') { ghSettings = res.settings || ghSettings; ghMsg('', '', res.message); }
+      else ghMsg('', res.message || '保存に失敗しました。');
+    });
+    ghEl('ghDeleteBtn').addEventListener('click', async () => {
+      const target = ghEl('ghTargetSel').value, year = Number(ghEl('ghYearSel').value);
+      if (!confirm(target + ' ' + year + '年度のデータを削除します。よろしいですか？')) return;
+      const res = await callGas(Object.assign({ action: 'ghDeleteYear', target, year }, ghAuth()));
+      if (res.status === 'success') { ghMsg('', '', res.message); await ghLoadInit(); }
+      else ghMsg('', res.message || '削除に失敗しました。');
+    });
+    ghEl('ghManualBtn').addEventListener('click', () => ghEl('ghManualModal').classList.remove('hidden'));
+    ghEl('ghManualCloseBtn').addEventListener('click', () => ghEl('ghManualModal').classList.add('hidden'));
+    document.querySelectorAll('[data-ghtab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-ghtab]').forEach(b => b.classList.toggle('active', b === btn));
+        const tab = btn.getAttribute('data-ghtab');
+        ghEl('ghPanelChart').classList.toggle('hidden', tab !== 'chart');
+        ghEl('ghPanelRecovery').classList.toggle('hidden', tab !== 'recovery');
+        ghEl('ghPanelFree').classList.toggle('hidden', tab !== 'free');
+        ghEl('ghPanelImport').classList.toggle('hidden', tab !== 'import');
+      });
+    });
 
   </script>
 </body>
