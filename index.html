@@ -1243,7 +1243,7 @@
     .st-grid td.st-cell-ok { background: #dcfce7; }
     .st-grid td.st-cell-ng { background: #fee2e2; }
 
-    /* 教室予約ソフトYUZURIAI(仮) */
+    /* 教室予約ソフトおさえとくんです */
     .yr-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
     .yr-toolbar input[type="date"], .yr-toolbar select, .yr-form input, .yr-form select, .yr-form textarea {
       padding: 7px; border: 1px solid var(--border-light, #d1d5db); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box;
@@ -1518,11 +1518,11 @@
           <span class="tile-badge">🚧 工事中</span>
         </div>
 
-        <!-- タイル：教室予約ソフトYUZURIAI(仮) -->
+        <!-- タイル：教室予約ソフトおさえとくんです -->
         <div id="tileYuzuriai" class="portal-tile">
           <div>
             <div class="tile-icon">🔑</div>
-            <div class="tile-title">教室予約ソフトYUZURIAI(仮) <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span></div>
+            <div class="tile-title">教室予約ソフトおさえとくんです <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.0</span></div>
             <div class="tile-desc">
               特別教室の予約・空き確認・取消変更ができます。
             </div>
@@ -2855,11 +2855,11 @@
     </div>
   </div>
 
-  <!-- 教室予約ソフトYUZURIAI(仮) -->
+  <!-- 教室予約ソフトおさえとくんです -->
   <div id="yrAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🔑 教室予約ソフトYUZURIAI(仮) <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.0.0</span></h2>
+        <h2 style="margin-bottom:6px;">🔑 教室予約ソフトおさえとくんです <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.0</span></h2>
         <button type="button" id="yrManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="yrStatus" class="status-msg"></div>
@@ -3130,7 +3130,7 @@
     <!-- マニュアルモーダル -->
     <div id="yrManualModal" class="modal-backdrop hidden">
       <div class="modal-card" style="max-width:640px; max-height:88vh; overflow-y:auto;">
-        <h3 style="margin-bottom:6px;">📖 教室予約ソフトYUZURIAI(仮) マニュアル</h3>
+        <h3 style="margin-bottom:6px;">📖 教室予約ソフトおさえとくんです マニュアル</h3>
         <div class="yr-manual">
           <p>特別教室の予約・空き確認・取消変更ができるソフトです。予約は先着順で、すでに予約済みのコマは上書きできません。</p>
           <h4>予約の仕方</h4>
@@ -12877,7 +12877,7 @@
 
 
     // ==========================================
-    // 教室予約ソフトYUZURIAI(仮) 中核ロジック（純粋JS・依存なし）
+    // 教室予約ソフトおさえとくんです 中核ロジック（純粋JS・依存なし）
     // ==========================================
     const YRCore = (function () {
       // コマ定義（17コマ）。group: early=早朝 / class=授業中 / after=放課後
@@ -13112,7 +13112,7 @@
     if (typeof module !== 'undefined' && module.exports) module.exports = YRCore;
 
     // ==========================================
-    // 教室予約ソフトYUZURIAI(仮) v1.0.0
+    // 教室予約ソフトおさえとくんです v1.1.0
     // ==========================================
     const yrAppView = document.getElementById('yrAppView');
     let yrRooms = [];
