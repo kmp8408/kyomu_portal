@@ -1544,16 +1544,16 @@
         </div>
 
 
-        <!-- タイル：学校評価アンケート集計ソフト（工事中） -->
+        <!-- タイル：学校評価アンケート集計ソフト（全教員閲覧可） -->
         <div id="tileGh" class="portal-tile">
           <div>
             <div class="tile-icon">📊</div>
-            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.0</span></div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.2.0</span></div>
             <div class="tile-desc">
-              学校評価アンケートの元データを取り込み、3年比較グラフを作成・印刷します（教務権限のみ）。現在開発中です。
+              学校評価アンケートの3年比較グラフを閲覧・印刷できます。元データの取込などの編集は、編集権限のある先生のみです。
             </div>
           </div>
-          <span class="tile-badge">🚧 工事中</span>
+          <span class="tile-badge">全教員利用可</span>
         </div>
 
         <!-- タイル5：ユーザー一覧管理（admin・管理職のみ表示） -->
@@ -3172,11 +3172,11 @@
   <!-- 印刷用紙（印刷時のみ表示） -->
   <div id="yrPrintArea" class="yr-print-area"></div>
 
-  <!-- 学校評価アンケート集計ソフト（工事中） -->
+  <!-- 学校評価アンケート集計ソフト（全教員閲覧可・編集はhyoka権限） -->
   <div id="ghAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.2.0</span></h2>
         <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="ghStatus" class="status-msg"></div>
@@ -3206,7 +3206,7 @@
         <button type="button" class="sub-tab-btn active" data-ghtab="chart">3年比較グラフ</button>
         <button type="button" class="sub-tab-btn" data-ghtab="recovery">回収率・母数</button>
         <button type="button" class="sub-tab-btn" data-ghtab="free">自由記述</button>
-        <button type="button" class="sub-tab-btn" data-ghtab="import">データ取込・管理</button>
+        <button type="button" class="sub-tab-btn" data-ghtab="import" id="ghImportTabBtn">データ取込・管理</button>
       </div>
 
       <div id="ghPanelChart">
@@ -3214,7 +3214,7 @@
       </div>
 
       <div id="ghPanelRecovery" class="hidden">
-        <p class="gh-note">母数（在籍数・対象者数）を入力して保存すると回収率が表示されます。回答者数は取込データから自動集計されます。</p>
+        <p class="gh-note" id="ghRecoveryNote">母数（在籍数・対象者数）を入力して保存すると回収率が表示されます。回答者数は取込データから自動集計されます。</p>
         <div id="ghRecoveryArea"></div>
         <button type="button" id="ghSavePopBtn" class="btn-primary" style="padding:8px 20px;">母数を保存</button>
       </div>
@@ -3252,7 +3252,7 @@
 
       <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
-          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.1.0</h3>
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.2.0</h3>
           <div class="gh-note" style="font-size:0.92rem; color:inherit;">
             <p><b>毎年の手順</b></p>
             <ol style="line-height:1.9;">
@@ -3267,7 +3267,7 @@
               <li>割合は設問ごとの回答数を分母にしています（無回答は除きます）。</li>
               <li>保護者の自由記述は「自由記述」タブで設問ごとに確認できます。</li>
               <li>同じ対象・年度を取り込み直すと上書き確認が出ます。教職員データが後から出た場合も、その時点で取り込めば3年比較に加わります。</li>
-              <li>現在は工事中のため、admin・教務権限の先生だけが利用できます。</li>
+              <li>閲覧・印刷・Excelダウンロードは全先生が利用できます。データの取込・削除、母数の入力、表紙情報の変更は編集権限のある先生だけができます（admin、またはユーザー一覧管理で「📊評価編集」にチェックが付いた先生）。編集権限がない先生の画面には「データ取込・管理」タブと母数の入力欄は表示されません。</li>
             </ul>
           </div>
           <div style="display:flex; justify-content:flex-end; margin-top:14px;">
@@ -3309,6 +3309,7 @@
               <th title="考査時間割 編集">📅編集</th>
               <th title="訂正願い 編集">📝編集</th><th title="訂正願い 全閲覧">📝全閲覧</th>
               <th title="時間割変更ONBIN・SONTAKU 教務権限">🕐教務</th>
+              <th title="学校評価アンケート集計ソフト 編集（取込・母数・表紙設定）">📊評価編集</th>
               <th title="admin・全権限">⚙️admin</th>
               <th>アンケート表記</th><th>表記2</th>
               <th id="usersDeleteColHeader" style="width: 65px;">削除</th>
@@ -7935,8 +7936,8 @@
       }
     }
 
-    // D列文字列 -> 権限フラグへ分解（kyoumu含む。未知トークンは保持する）
-    const KNOWN_ROLE_TOKENS = ['admin','admin0','admin1','admin2','survey:edit','survey:all','survey:view','exam:edit','correction:edit','correction:all','correction:view','kyoumu'];
+    // D列文字列 -> 権限フラグへ分解（kyoumu/hyoka含む。未知トークンは保持する）
+    const KNOWN_ROLE_TOKENS = ['admin','admin0','admin1','admin2','survey:edit','survey:all','survey:view','exam:edit','correction:edit','correction:all','correction:view','kyoumu','hyoka'];
     function roleTokens(roleStr) {
       return String(roleStr || '').split(/[,、，\s ]+/).map(t => t.trim()).filter(t => t.length > 0);
     }
@@ -7951,7 +7952,8 @@
       const correctionEdit = admin || tokens.includes('correction:edit');
       const correctionAll = admin || correctionEdit || exec || tokens.includes('correction:all') || tokens.includes('correction:view');
       const kyoumu = admin || tokens.includes('kyoumu');
-      return { admin, surveyEdit, surveyAll, examEdit, correctionEdit, correctionAll, kyoumu };
+      const hyoka = admin || tokens.includes('hyoka');
+      return { admin, surveyEdit, surveyAll, examEdit, correctionEdit, correctionAll, kyoumu, hyoka };
     }
     // フラグ -> D列保存文字列（未知トークン exec/chief等 は元のまま残す）
     function flagsToRoleStr(f, originalRole) {
@@ -7964,21 +7966,23 @@
       if (f.correctionEdit) tags.push('correction:edit');
       if (f.correctionAll) tags.push('correction:all');
       if (f.kyoumu) tags.push('kyoumu');
+      if (f.hyoka) tags.push('hyoka');
       return tags.concat(keep).join(',');
     }
     const PRESET_MAP = {
-      default: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false },
-      admin: { admin:true, surveyEdit:true, surveyAll:true, examEdit:true, correctionEdit:true, correctionAll:true, kyoumu:true },
-      exec: { admin:false, surveyEdit:false, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:true, kyoumu:false },
-      chief: { admin:false, surveyEdit:false, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false },
-      survey: { admin:false, surveyEdit:true, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false },
-      exam: { admin:false, surveyEdit:false, surveyAll:false, examEdit:true, correctionEdit:false, correctionAll:false, kyoumu:false },
-      correction: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:true, correctionAll:true, kyoumu:false },
-      kyoumu: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:true }
+      default: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false },
+      admin: { admin:true, surveyEdit:true, surveyAll:true, examEdit:true, correctionEdit:true, correctionAll:true, kyoumu:true, hyoka:true },
+      exec: { admin:false, surveyEdit:false, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:true, kyoumu:false, hyoka:false },
+      chief: { admin:false, surveyEdit:false, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false },
+      survey: { admin:false, surveyEdit:true, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false },
+      exam: { admin:false, surveyEdit:false, surveyAll:false, examEdit:true, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false },
+      correction: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:true, correctionAll:true, kyoumu:false, hyoka:false },
+      kyoumu: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:true, hyoka:false }
     };
     const PERM_COLS = [
       ['surveyEdit','📊編集'],['surveyAll','📊全閲覧'],['examEdit','📅編集'],
-      ['correctionEdit','📝編集'],['correctionAll','📝全閲覧'],['kyoumu','🕐教務'],['admin','⚙️admin']
+      ['correctionEdit','📝編集'],['correctionAll','📝全閲覧'],['kyoumu','🕐教務'],
+      ['hyoka','📊評価編集'],['admin','⚙️admin']
     ];
     function renderUsersTable() {
       const q = (document.getElementById('usersSearch').value || '').trim();
@@ -8017,8 +8021,10 @@
           const i = Number(e.target.dataset.presetIdx);
           const preset = PRESET_MAP[e.target.value];
           if (!preset) return;
+          // 学校評価編集(hyoka)はプリセットで消さない（adminプリセットのみON）
+          const merged = { ...preset, hyoka: preset.admin ? true : roleStrToFlags(userListCache[i].role).hyoka };
           // 管理職/主任プリセットはトークンも付ける
-          let role = flagsToRoleStr({ ...preset }, userListCache[i].role);
+          let role = flagsToRoleStr(merged, userListCache[i].role);
           const toks = roleTokens(role).filter(t => !['exec','chief','管理職','主任'].includes(t.toLowerCase()));
           if (e.target.value === 'exec') toks.push('exec');
           if (e.target.value === 'chief') toks.push('chief');
@@ -14210,17 +14216,36 @@ function ghYearPanels(years) {
     .map((year, i) => ({ year, label: labels[i] || (year + '年度') }));
 }
     // ============================================================
-    // 学校評価アンケート集計ソフト v1.1.0（工事中・admin/教務のみ）
+    // 学校評価アンケート集計ソフト v1.2.0（全教員閲覧可・編集はhyoka権限）
     // ============================================================
     const ghAppView = document.getElementById('ghAppView');
     let ghAvailable = {};   // target -> {year: respondents}
     let ghSettings = {};
     let ghData = null;      // 現在対象の3年分
+    let ghCanEditFlag = null; // ghGetInit応答のcanEdit（未取得時はlogin権限で判定）
     function ghEl(id) { return document.getElementById(id); }
     function ghAuth() { return { userId: sessionAuth.userId, password: sessionAuth.password }; }
-    function ghCanUse() {
+    // 編集可否: admin、または共通マスターD列に hyoka トークン（login応答の hyokaEdit）。
+    // サーバー（ghGetInit の canEdit）が最終判定で、取得後はそちらを優先する。
+    function ghCanEdit() {
+      if (ghCanEditFlag != null) return ghCanEditFlag;
       const p = sessionAuth.permissions || {};
-      return Boolean(p.isAdmin || p.jikanwariEdit);
+      return Boolean(p.isAdmin || p.hyokaEdit);
+    }
+    // 編集UI（取込タブ・母数入力・保存ボタン）の出し分け。閲覧のみの先生には出さない。
+    function ghApplyPermUI() {
+      const canEdit = ghCanEdit();
+      ghEl('ghImportTabBtn').classList.toggle('hidden', !canEdit);
+      ghEl('ghSavePopBtn').classList.toggle('hidden', !canEdit);
+      ghEl('ghRecoveryNote').textContent = canEdit
+        ? '母数（在籍数・対象者数）を入力して保存すると回収率が表示されます。回答者数は取込データから自動集計されます。'
+        : '回答者数と回収率の一覧です（母数の入力は編集権限のある先生のみ）。';
+      if (!canEdit && !ghEl('ghPanelImport').classList.contains('hidden')) {
+        document.querySelectorAll('[data-ghtab]').forEach(b =>
+          b.classList.toggle('active', b.getAttribute('data-ghtab') === 'chart'));
+        ghEl('ghPanelImport').classList.add('hidden');
+        ghEl('ghPanelChart').classList.remove('hidden');
+      }
     }
     function ghMsg(status, error, success) {
       ghEl('ghStatus').textContent = status || '';
@@ -14233,11 +14258,9 @@ function ghYearPanels(years) {
     }
 
     async function openGhApp() {
-      if (!ghCanUse()) {
-        alert('学校評価アンケート集計ソフトは現在工事中です。公開までもうしばらくお待ちください。');
-        return;
-      }
+      // 全教員が閲覧可（編集UIは権限で出し分け）
       showScreen('gh');
+      ghApplyPermUI();
       await ghLoadInit();
     }
 
@@ -14248,6 +14271,8 @@ function ghYearPanels(years) {
         if (res.status !== 'success') { ghMsg('', res.message || '読み込みに失敗しました。'); return; }
         ghAvailable = res.available || {};
         ghSettings = res.settings || {};
+        if (typeof res.canEdit === 'boolean') ghCanEditFlag = res.canEdit;
+        ghApplyPermUI();
         ghEl('ghCoverSchool').value = ghSettings.coverSchool || '';
         ghEl('ghCoverPrincipal').value = ghSettings.coverPrincipal || '';
         ghEl('ghCoverCommittee').value = ghSettings.coverCommittee || '';
@@ -14360,7 +14385,9 @@ function ghYearPanels(years) {
     function ghChartHtml(data, onlyQuestions) {
       const questions = onlyQuestions || ghQuestionList(data);
       if (!questions.length) {
-        return '<p class="gh-note">この対象・年度のデータがまだ取り込まれていません。「データ取込・管理」タブから元データExcelを取り込んでください。</p>';
+        return '<p class="gh-note">この対象・年度のデータがまだ取り込まれていません。' +
+          (ghCanEdit() ? '「データ取込・管理」タブから元データExcelを取り込んでください。'
+                       : '編集権限のある先生が取り込むと表示されます。') + '</p>';
       }
       const panels = ghYearPanels(data.years);
       return questions.map(q =>
@@ -14407,7 +14434,7 @@ function ghYearPanels(years) {
 
     function ghRenderRecovery() {
       if (!ghData) return;
-      ghEl('ghRecoveryArea').innerHTML = ghRecoveryTableHtml(ghData, true);
+      ghEl('ghRecoveryArea').innerHTML = ghRecoveryTableHtml(ghData, ghCanEdit());
     }
 
     function ghRenderFree() {
@@ -14564,11 +14591,13 @@ function ghYearPanels(years) {
     ghEl('ghExcelBtn').addEventListener('click', ghDownloadExcel);
     ghEl('ghFreeQSel').addEventListener('change', ghRenderFreeList);
     ghEl('ghImportFile').addEventListener('change', async e => {
+      if (!ghCanEdit()) { e.target.value = ''; return; }
       const files = Array.from(e.target.files || []);
       e.target.value = '';
       if (files.length) await ghImportFiles(files);
     });
     ghEl('ghSavePopBtn').addEventListener('click', async () => {
+      if (!ghCanEdit()) return;
       const population = {};
       document.querySelectorAll('[data-ghpop]').forEach(inp => {
         population[inp.getAttribute('data-ghpop')] = Number(inp.value) || 0;
@@ -14581,6 +14610,7 @@ function ghYearPanels(years) {
       else ghMsg('', res.message || '保存に失敗しました。');
     });
     ghEl('ghSaveCoverBtn').addEventListener('click', async () => {
+      if (!ghCanEdit()) return;
       const res = await callGas(Object.assign({
         action: 'ghSaveSettings',
         settings: {
@@ -14593,6 +14623,7 @@ function ghYearPanels(years) {
       else ghMsg('', res.message || '保存に失敗しました。');
     });
     ghEl('ghDeleteBtn').addEventListener('click', async () => {
+      if (!ghCanEdit()) return;
       const target = ghEl('ghTargetSel').value, year = Number(ghEl('ghYearSel').value);
       if (!confirm(target + ' ' + year + '年度のデータを削除します。よろしいですか？')) return;
       const res = await callGas(Object.assign({ action: 'ghDeleteYear', target, year }, ghAuth()));
