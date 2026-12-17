@@ -1363,9 +1363,18 @@
       .gh-print-area, .gh-print-area * { visibility: visible; }
       .gh-print-area { display: block; position: absolute; left: 0; top: 0; width: 100%;
         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .gh-print-cover { text-align: center; padding-top: 28mm; page-break-after: always; }
-      .gh-print-cover h1 { font-size: 22pt; line-height: 1.7; }
-      .gh-print-cover .gh-cover-sub { font-size: 13pt; margin-top: 10mm; line-height: 2; }
+      /* 表紙（提出用Wordと同じ構成: 年度→学校名→校章→学校評価報告→回収率表→校長名→中高学校評価委員） */
+      .gh-print-cover { text-align: center; padding-top: 18mm; page-break-after: always;
+        font-family: "ＭＳ Ｐ明朝", "Hiragino Mincho ProN", serif; color: #000; }
+      .gh-print-cover-only { page-break-after: auto; }
+      .gh-cover-year { font-size: 18pt; line-height: 1.5; }
+      .gh-cover-school { font-size: 22pt; line-height: 1.5; margin-top: 4mm; }
+      .gh-cover-crest { display: block; width: 24mm; height: auto; margin: 6mm auto 0; }
+      .gh-cover-title { font-size: 22pt; line-height: 1.5; margin-top: 6mm; }
+      .gh-cover-recovery { border-collapse: collapse; margin: 8mm auto 0; font-size: 10.5pt; }
+      .gh-cover-recovery th, .gh-cover-recovery td { border: 1px solid #000; width: 19mm;
+        padding: 1.6mm 1mm; text-align: center; font-weight: 400; }
+      .gh-cover-sub { font-size: 12pt; margin-top: 14mm; line-height: 1.9; }
       .gh-print-section { page-break-before: always; }
       .gh-print-section:first-child { page-break-before: auto; }
       /* Excel: 冒頭3行（年度・タイトル・凡例）を全ページに繰り返し、1ページ2設問 */
@@ -1375,20 +1384,22 @@
       .gh-print-area .gh-sheet-title { font-size: 15pt; }
       .gh-print-area .gh-sheet-legend { font-size: 8.5pt; }
       .gh-print-recovery-title { font-size: 11pt; margin: 2mm 0 1mm; }
-      .gh-print-area .gh-q { page-break-inside: avoid; height: 124mm; box-sizing: border-box;
-        border-top: none; padding: 3mm 0 2mm; margin: 0; overflow: hidden; }
-      .gh-print-area .gh-q-title { font-size: 10.5pt; margin-bottom: 2mm; }
+      /* 設問ブロックは約110mmに収める。高さ固定＋overflow:hiddenは下が切れるため使わず、
+         設問文が長い等で収まらない場合は切れずに次ページへ送る */
+      .gh-print-area .gh-q { page-break-inside: avoid; min-height: 110mm; box-sizing: border-box;
+        border-top: none; padding: 2.5mm 0 1.5mm; margin: 0; }
+      .gh-print-area .gh-q-title { font-size: 10pt; margin-bottom: 1.5mm; }
       .gh-print-area .gh-xbody { grid-template-columns: 58mm 1fr; gap: 5mm; }
       .gh-print-area .gh-xtable { font-size: 8.5pt; }
       .gh-print-area .gh-xtable th, .gh-print-area .gh-xtable td { padding: 1.6mm 1mm; }
-      .gh-print-area .gh-year-chart { grid-template-columns: 11mm 1fr; margin-bottom: 2.5mm; }
-      .gh-print-area .gh-year-label { font-size: 8pt; }
-      .gh-print-area .gh-bar { height: 3.6mm; }
-      .gh-print-area .gh-bar-row { grid-template-columns: 9mm 1fr; margin: 0.7mm 0; }
-      .gh-print-area .gh-grade-label { font-size: 8pt; }
-      .gh-print-area .gh-seg { line-height: 3.6mm; font-size: 7pt; }
+      .gh-print-area .gh-year-chart { grid-template-columns: 11mm 1fr; margin-bottom: 1.8mm; }
+      .gh-print-area .gh-year-label { font-size: 7.5pt; }
+      .gh-print-area .gh-bar { height: 2.6mm; }
+      .gh-print-area .gh-bar-row { grid-template-columns: 9mm 1fr; margin: 0.4mm 0; }
+      .gh-print-area .gh-grade-label { font-size: 7.5pt; }
+      .gh-print-area .gh-seg { line-height: 2.6mm; font-size: 6.5pt; }
       .gh-print-area .gh-axis { grid-template-columns: 9mm 1fr; }
-      .gh-print-area .gh-axis-scale { height: 3.2mm; font-size: 6.5pt; }
+      .gh-print-area .gh-axis-scale { height: 2.8mm; font-size: 6pt; }
       .gh-print-area .gh-table th, .gh-print-area .gh-table td { font-size: 9.5pt; border-color: #666; }
       /* 自由記述印刷（グラフ印刷とは別クラスで競合回避） */
       .gh-free-print-head { font-family: "ＭＳ Ｐ明朝", "Hiragino Mincho ProN", serif; margin: 0 0 4mm; }
@@ -1560,7 +1571,7 @@
         <div id="tileGh" class="portal-tile">
           <div>
             <div class="tile-icon">📊</div>
-            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.3.0</span></div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.4.0</span></div>
             <div class="tile-desc">
               学校評価アンケートの3年比較グラフを閲覧・印刷できます。元データの取込などの編集は、編集権限のある先生のみです。
             </div>
@@ -3188,7 +3199,7 @@
   <div id="ghAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.3.0</span></h2>
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.4.0</span></h2>
         <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="ghStatus" class="status-msg"></div>
@@ -3209,6 +3220,7 @@
         <button type="button" id="ghReloadBtn" class="btn-outline" style="padding:7px 14px;">🔄 再読み込み</button>
         <span style="flex:1;"></span>
         <button type="button" id="ghPrintBtn" class="btn-outline" style="padding:7px 14px;">🖨 この対象を印刷</button>
+        <button type="button" id="ghPrintCoverBtn" class="btn-outline" style="padding:7px 14px;">🖨 表紙のみ印刷</button>
         <button type="button" id="ghPrintAllBtn" class="btn-outline" style="padding:7px 14px;">🖨 表紙＋全対象を印刷</button>
         <button type="button" id="ghExcelBtn" class="btn-outline" style="padding:7px 14px;">⬇ Excel</button>
       </div>
@@ -3268,7 +3280,7 @@
           <div class="gh-toolbar">
             <label>学校名 <input type="text" id="ghCoverSchool" size="28" placeholder="賢明学院中学高等学校"></label>
             <label>校長名 <input type="text" id="ghCoverPrincipal" size="18"></label>
-            <label>学校評価委員 <input type="text" id="ghCoverCommittee" size="28"></label>
+            <span class="gh-note" style="margin:0;">校長名の下には「中高学校評価委員」と固定表記します。</span>
             <button type="button" id="ghSaveCoverBtn" class="btn-primary" style="padding:7px 16px;">保存</button>
           </div>
         </div>
@@ -3281,18 +3293,19 @@
 
       <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
-          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.3.0</h3>
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.4.0</h3>
           <div class="gh-note" style="font-size:0.92rem; color:inherit;">
             <p><b>毎年の手順</b></p>
             <ol style="line-height:1.9;">
               <li>Microsoft Forms の回答をExcelでダウンロードします（生徒・保護者・教職員の3ファイル）。</li>
               <li>「データ取込・管理」タブでファイルを選ぶと、対象と年度を自動判定して集計・保存します。</li>
-              <li>「回収率・母数」タブで学年ごとの在籍数（母数）を入力して保存します。</li>
+              <li>「回収率・母数」タブで、生徒の学年ごとの在籍数（母数）を入力して保存します。保護者の母数は生徒と同じ在籍数を使うため、保護者分の入力は不要です。</li>
               <li>対象と基準年度を選ぶと、Excel「複数年グラフ」シートと同じ形で表示されます。設問ごとに、左に今年度の割合表、右に今年度・前年度・前前年度のグラフが縦に並び、各グラフにはM1・M2・M3・M全・H1・H2・H3・H全の全学年が並びます。</li>
-              <li>「🖨 この対象を印刷」または「🖨 表紙＋全対象を印刷」で、Excelと同じくA4縦・1ページ2設問でカラー印刷できます。印刷ダイアログで「背景のグラフィック」をONにしてください。</li>
+              <li>「🖨 表紙のみ印刷」で校章・学年別回収率表入りの表紙だけを、「🖨 この対象を印刷」または「🖨 表紙＋全対象を印刷」でExcelと同じくA4縦・1ページ2設問の集計結果をカラー印刷できます。印刷ダイアログで「背景のグラフィック」をONにしてください。</li>
             </ol>
             <p><b>補足</b></p>
             <ul style="line-height:1.9;">
+              <li>表紙は提出用Wordと同じ構成（年度・学校名・校章・学校評価報告・保護者／生徒の学年別回収率・校長名・中高学校評価委員）です。学校名と校長名は「データ取込・管理」タブの表紙情報で変更できます。</li>
               <li>割合は設問ごとの回答数を分母にしています（無回答は除きます）。</li>
               <li>自由記述は「自由記述」タブで確認できます。基準年度に記述がある設問だけが件数付きで表示されます（生徒・保護者・教職員とも同じ扱いです）。学年のチェックとキーワードで絞り込み、元データ順／学年順／クラス順／記述の長さ順に並び替えできます。「🖨 自由記述を印刷」は表示中の設問を現在の絞り込み・並び順のまま、「🖨 全設問を印刷」は記述がある全設問をまとめてA4で印刷します。</li>
               <li>同じ対象・年度を取り込み直すと上書き確認が出ます。教職員データが後から出た場合も、その時点で取り込めば3年比較に加わります。</li>
@@ -14331,14 +14344,320 @@ function ghFreeFilterSort(list, opts) {
   return items.map(x => x.f);
 }
 
+// 表紙の回収率表（Word表紙と同じ行順）。保護者の母数は生徒の母数を流用する。
+const GH_COVER_GRADES = [
+  { grade: 'M1', label: 'M1' }, { grade: 'M2', label: 'M2' }, { grade: 'M3', label: 'M3' },
+  { grade: 'H1', label: 'HⅠ' }, { grade: 'H2', label: 'HⅡ' }, { grade: 'H3', label: 'HⅢ' },
+  { grade: '全体', label: '全体' }
+];
+function ghFullWidthYear(year) {
+  return String(year).replace(/[0-9]/g, d => '０１２３４５６７８９'[Number(d)]) + '年度';
+}
+function ghRecoveryRespondents(recovery, year, grade) {
+  return (recovery || [])
+    .filter(r => Number(r.year) === Number(year) && (grade === '全体' || r.grade === grade))
+    .reduce((a, r) => a + (Number(r.respondents) || 0), 0);
+}
+function ghRecoveryPopulation(recovery, year, grade) {
+  const rows = (recovery || []).filter(r => Number(r.year) === Number(year));
+  if (grade !== '全体') {
+    return rows.filter(r => r.grade === grade)
+      .reduce((a, r) => a + (Number(r.population) || 0), 0);
+  }
+  const gradeTotal = rows.filter(r => GH_GRADES.includes(r.grade))
+    .reduce((a, r) => a + (Number(r.population) || 0), 0);
+  if (gradeTotal) return gradeTotal;
+  return rows.filter(r => r.grade === '全体')
+    .reduce((a, r) => a + (Number(r.population) || 0), 0);
+}
+// 保護者・生徒の学年別回収率。母数は生徒分を優先し、生徒分が未入力の学年だけ
+// 既存の保護者分（過去に入力済みの場合）を使う。全体の母数は学年分の合計。
+function ghCoverRecoveryRows(studentRecovery, parentRecovery, year) {
+  const rows = GH_COVER_GRADES.slice(0, -1).map(g => {
+    const population = ghRecoveryPopulation(studentRecovery, year, g.grade) ||
+      ghRecoveryPopulation(parentRecovery, year, g.grade);
+    return {
+      grade: g.grade, label: g.label, population,
+      parentRespondents: ghRecoveryRespondents(parentRecovery, year, g.grade),
+      studentRespondents: ghRecoveryRespondents(studentRecovery, year, g.grade),
+      parentRate: ghPct(ghRecoveryRespondents(parentRecovery, year, g.grade), population),
+      studentRate: ghPct(ghRecoveryRespondents(studentRecovery, year, g.grade), population)
+    };
+  });
+  const population = rows.reduce((a, r) => a + r.population, 0);
+  const parentRespondents = ghRecoveryRespondents(parentRecovery, year, '全体');
+  const studentRespondents = ghRecoveryRespondents(studentRecovery, year, '全体');
+  rows.push({
+    grade: '全体', label: '全体', population, parentRespondents, studentRespondents,
+    parentRate: ghPct(parentRespondents, population),
+    studentRate: ghPct(studentRespondents, population)
+  });
+  return rows;
+}
+
     // ============================================================
-    // 学校評価アンケート集計ソフト v1.3.0（全教員閲覧可・編集はhyoka権限）
+    // 学校評価アンケート集計ソフト v1.4.0（全教員閲覧可・編集はhyoka権限）
     // ============================================================
     const ghAppView = document.getElementById('ghAppView');
     let ghAvailable = {};   // target -> {year: respondents}
     let ghSettings = {};
     let ghData = null;      // 現在対象の3年分
     let ghCanEditFlag = null; // ghGetInit応答のcanEdit（未取得時はlogin権限で判定）
+    // 校章（提出用Word 2025.docx 内のPNGをそのまま埋め込み。表紙印刷で約2.4cm幅）
+    const GH_CREST_DATA_URL = 'data:image/png;base64,' +
+      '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';
     function ghEl(id) { return document.getElementById(id); }
     function ghAuth() { return { userId: sessionAuth.userId, password: sessionAuth.password }; }
     // 編集可否: admin、または共通マスターD列に hyoka トークン（login応答の hyokaEdit）。
@@ -14352,10 +14671,14 @@ function ghFreeFilterSort(list, opts) {
     function ghApplyPermUI() {
       const canEdit = ghCanEdit();
       ghEl('ghImportTabBtn').classList.toggle('hidden', !canEdit);
-      ghEl('ghSavePopBtn').classList.toggle('hidden', !canEdit);
-      ghEl('ghRecoveryNote').textContent = canEdit
-        ? '母数（在籍数・対象者数）を入力して保存すると回収率が表示されます。回答者数は取込データから自動集計されます。'
-        : '回答者数と回収率の一覧です（母数の入力は編集権限のある先生のみ）。';
+      // 保護者の母数は生徒の母数を流用するため、保護者では入力・保存を出さない
+      const isParent = ghEl('ghTargetSel').value === '保護者';
+      ghEl('ghSavePopBtn').classList.toggle('hidden', !canEdit || isParent);
+      ghEl('ghRecoveryNote').textContent = isParent
+        ? '保護者の母数は生徒と同じ在籍数を使うため、入力は不要です。母数は対象「生徒」で入力してください。回答者数は取込データから自動集計されます。'
+        : canEdit
+          ? '母数（在籍数・対象者数）を入力して保存すると回収率が表示されます。回答者数は取込データから自動集計されます。'
+          : '回答者数と回収率の一覧です（母数の入力は編集権限のある先生のみ）。';
       if (!canEdit && !ghEl('ghPanelImport').classList.contains('hidden')) {
         document.querySelectorAll('[data-ghtab]').forEach(b =>
           b.classList.toggle('active', b.getAttribute('data-ghtab') === 'chart'));
@@ -14391,7 +14714,6 @@ function ghFreeFilterSort(list, opts) {
         ghApplyPermUI();
         ghEl('ghCoverSchool').value = ghSettings.coverSchool || '';
         ghEl('ghCoverPrincipal').value = ghSettings.coverPrincipal || '';
-        ghEl('ghCoverCommittee').value = ghSettings.coverCommittee || '';
         ghRefreshYearSel(keepYear);
         ghMsg('');
         await ghLoadData();
@@ -14424,6 +14746,11 @@ function ghFreeFilterSort(list, opts) {
         const res = await callGas(Object.assign({ action: 'ghGetData', target, year }, ghAuth()));
         if (res.status !== 'success') { ghMsg('', res.message || '読み込みに失敗しました。'); return; }
         ghData = res;
+        if (target === '保護者') {
+          // 保護者の回収率は生徒の母数で計算する（既存の保護者母数データは変更しない）
+          const student = await ghFetchTarget('生徒', year);
+          ghData.studentRecovery = student ? student.recovery : [];
+        }
         ghMsg('');
         ghRenderChart();
         ghRenderRecovery();
@@ -14526,7 +14853,14 @@ function ghFreeFilterSort(list, opts) {
         '<div class="gh-legend gh-sheet-legend">' + ghLegendHtml() + '</div></div>';
     }
 
+    // 表示に使う母数。保護者は生徒の母数を流用（生徒分未入力の学年だけ既存の保護者分）
+    function ghPopulationFor(data, year, grade) {
+      const own = ghRecoveryPopulation(data.recovery, year, grade);
+      if (data.target !== '保護者') return own;
+      return ghRecoveryPopulation(data.studentRecovery || [], year, grade) || own;
+    }
     function ghRecoveryTableHtml(data, editable) {
+      if (data.target === '保護者') editable = false; // 保護者母数の入力欄は出さない
       const grades = data.target === '教職員' ? ['全体'] : GH_GRADES.concat(['全体']);
       let html = '<table class="gh-table"><tr><th>学年</th>' +
         data.years.map(y => '<th>' + y + '年度<br>回答／母数（回収率）</th>').join('') + '</tr>';
@@ -14534,7 +14868,7 @@ function ghFreeFilterSort(list, opts) {
         html += '<tr><th>' + g + '</th>' + data.years.map(y => {
           const rows = data.recovery.filter(r => r.year === y && (g === '全体' ? true : r.grade === g));
           const resp = rows.reduce((a, r) => a + r.respondents, 0);
-          const pop = rows.reduce((a, r) => a + r.population, 0);
+          const pop = ghPopulationFor(data, y, g);
           const rate = pop ? '（' + ghPct(resp, pop).toFixed(1) + '%）' : '';
           if (editable && y === data.years[2] && g !== '全体') {
             return '<td>' + resp + ' ／ <input type="number" min="0" data-ghpop="' + g + '" value="' + (pop || '') + '"> ' + rate + '</td>';
@@ -14550,6 +14884,7 @@ function ghFreeFilterSort(list, opts) {
 
     function ghRenderRecovery() {
       if (!ghData) return;
+      ghApplyPermUI(); // 対象に応じた母数入力・保存ボタンの出し分け
       ghEl('ghRecoveryArea').innerHTML = ghRecoveryTableHtml(ghData, ghCanEdit());
     }
 
@@ -14742,23 +15077,50 @@ function ghFreeFilterSort(list, opts) {
       if (!ghData) return;
       ghDoPrint(ghPrintSectionHtml(ghData));
     }
+    // 表紙（提出用Wordと同じ構成）。回収率は保護者・生徒の学年別、母数は生徒分を流用
+    function ghCoverHtml(year, studentData, parentData, coverOnly) {
+      const school = ghSettings.coverSchool || '賢明学院中学高等学校';
+      const rows = ghCoverRecoveryRows(
+        studentData ? studentData.recovery : [], parentData ? parentData.recovery : [], year);
+      const pct = v => v == null ? '－' : v.toFixed(1) + '％';
+      return '<div class="gh-print-cover' + (coverOnly ? ' gh-print-cover-only' : '') + '">' +
+        '<div class="gh-cover-year">' + ghFullWidthYear(year) + '</div>' +
+        '<div class="gh-cover-school">' + ghEsc(school) + '</div>' +
+        '<img class="gh-cover-crest" src="' + GH_CREST_DATA_URL + '" alt="校章">' +
+        '<div class="gh-cover-title">学校評価報告</div>' +
+        '<table class="gh-cover-recovery"><tr><th></th><th>保護者</th><th>生徒</th></tr>' +
+        rows.map(r => '<tr><th>' + r.label + '</th><td>' + pct(r.parentRate) +
+          '</td><td>' + pct(r.studentRate) + '</td></tr>').join('') +
+        '</table><div class="gh-cover-sub">' +
+        (ghSettings.coverPrincipal ? '校長　' + ghEsc(ghSettings.coverPrincipal) + '<br>' : '') +
+        '中高学校評価委員</div></div>';
+    }
+    async function ghPrintCover() {
+      const year = Number(ghEl('ghYearSel').value);
+      ghMsg('表紙のデータを読み込んでいます...');
+      const student = await ghFetchTarget('生徒', year);
+      const parent = await ghFetchTarget('保護者', year);
+      ghMsg('');
+      if (!(student && student.recovery.length) && !(parent && parent.recovery.length)) {
+        ghMsg('', year + '年度の生徒・保護者データがありません。');
+        return;
+      }
+      ghDoPrint(ghCoverHtml(year, student, parent, true));
+    }
     async function ghPrintAll() {
       const year = Number(ghEl('ghYearSel').value);
       ghMsg('全対象のデータを読み込んでいます...');
-      const sections = [];
-      for (const t of GH_TARGETS) {
-        const d = await ghFetchTarget(t, year);
-        if (d && d.counts.length) sections.push(ghPrintSectionHtml(d));
+      const byTarget = {};
+      for (const t of GH_TARGETS) byTarget[t] = await ghFetchTarget(t, year);
+      if (byTarget['保護者']) {
+        byTarget['保護者'].studentRecovery = byTarget['生徒'] ? byTarget['生徒'].recovery : [];
       }
+      const sections = GH_TARGETS
+        .filter(t => byTarget[t] && byTarget[t].counts.length)
+        .map(t => ghPrintSectionHtml(byTarget[t]));
       ghMsg('');
       if (!sections.length) { ghMsg('', year + '年度のデータがありません。'); return; }
-      const school = ghSettings.coverSchool || '賢明学院中学高等学校';
-      const cover = '<div class="gh-print-cover"><h1>' + year + '年度<br>' + ghEsc(school) + '<br>学校評価報告</h1>' +
-        '<div class="gh-cover-sub">' +
-        (ghSettings.coverPrincipal ? '校長　' + ghEsc(ghSettings.coverPrincipal) + '<br>' : '') +
-        (ghSettings.coverCommittee ? '学校評価委員　' + ghEsc(ghSettings.coverCommittee) : '') +
-        '</div></div>';
-      ghDoPrint(cover + sections.join(''));
+      ghDoPrint(ghCoverHtml(year, byTarget['生徒'], byTarget['保護者'], false) + sections.join(''));
     }
 
     // ---- Excelダウンロード ----
@@ -14788,10 +15150,11 @@ function ghFreeFilterSort(list, opts) {
     }
 
     // ---- イベント配線 ----
-    ghEl('ghTargetSel').addEventListener('change', async () => { ghRefreshYearSel(); await ghLoadData(); });
+    ghEl('ghTargetSel').addEventListener('change', async () => { ghApplyPermUI(); ghRefreshYearSel(); await ghLoadData(); });
     ghEl('ghYearSel').addEventListener('change', ghLoadData);
     ghEl('ghReloadBtn').addEventListener('click', () => ghLoadInit(true));
     ghEl('ghPrintBtn').addEventListener('click', ghPrintCurrent);
+    ghEl('ghPrintCoverBtn').addEventListener('click', ghPrintCover);
     ghEl('ghPrintAllBtn').addEventListener('click', ghPrintAll);
     ghEl('ghExcelBtn').addEventListener('click', ghDownloadExcel);
     ghEl('ghFreeQSel').addEventListener('change', ghRenderFreeList);
@@ -14807,6 +15170,10 @@ function ghFreeFilterSort(list, opts) {
     });
     ghEl('ghSavePopBtn').addEventListener('click', async () => {
       if (!ghCanEdit()) return;
+      if (ghEl('ghTargetSel').value === '保護者') {
+        ghMsg('', '保護者の母数は生徒の母数を使うため、対象「生徒」で入力してください。');
+        return;
+      }
       const population = {};
       document.querySelectorAll('[data-ghpop]').forEach(inp => {
         population[inp.getAttribute('data-ghpop')] = Number(inp.value) || 0;
@@ -14825,7 +15192,7 @@ function ghFreeFilterSort(list, opts) {
         settings: {
           coverSchool: ghEl('ghCoverSchool').value.trim(),
           coverPrincipal: ghEl('ghCoverPrincipal').value.trim(),
-          coverCommittee: ghEl('ghCoverCommittee').value.trim()
+          coverCommittee: ghSettings.coverCommittee || '' // 旧設定値は保持（表紙は「中高学校評価委員」固定表記）
         }
       }, ghAuth()));
       if (res.status === 'success') { ghSettings = res.settings || ghSettings; ghMsg('', '', res.message); }
