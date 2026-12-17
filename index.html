@@ -1182,8 +1182,24 @@
     .jw-grid td.jw-sel { outline: 3px solid var(--accent, #2563eb); outline-offset: -3px; font-weight: 700; background: #eff6ff; }
     .jw-subj { display: block; line-height: 1.25; }
     .jw-cls { display: block; font-size: 0.72rem; color: var(--text-muted, #6b7280); }
-    .jw-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
-    .jw-list-box { max-height: 300px; overflow: auto; border: 1px solid var(--border-light, #e5e7eb); border-radius: 8px; }
+    /* コマ変更検索: 左=候補リスト（自習監督・授業交換）、右=登録内容（元Excelと同じ並び） */
+    .jw-candidate-layout { display: grid; grid-template-columns: minmax(320px, 560px) 380px; justify-content: start; gap: 16px; align-items: start; margin-top: 10px; }
+    .jw-lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+    .jw-list-box { max-height: 320px; overflow: auto; border: 1px solid var(--border-light, #e5e7eb); border-radius: 8px; }
+    /* 候補リストの列幅を詰める（先生・所属・コマ数は小さくてよい） */
+    #jwJishuList th:nth-child(1), #jwKoukanList th:nth-child(1) { width: 7em; }
+    #jwJishuList th:nth-child(2) { width: 8em; }
+    #jwJishuList th:nth-child(3), #jwKoukanList th:nth-child(4) { width: 5em; }
+    #jwKoukanList th:nth-child(3) { width: 6.5em; }
+    .jw-candidate-layout .jw-list th, .jw-candidate-layout .jw-list td { padding: 3px 6px; }
+    /* 登録内容はスクロールしても見えるよう固定 */
+    .jw-register-box { position: sticky; top: 76px; border: 1px solid var(--border-light, #e5e7eb); border-radius: 8px; padding: 14px; background: var(--bg-card, #fff); }
+    .jw-register-box .jw-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .jw-register-box .jw-form input, .jw-register-box .jw-form select { padding: 6px; font-size: 0.88rem; }
+    @media (max-width: 900px) {
+      .jw-candidate-layout { grid-template-columns: minmax(0, 1fr); }
+      .jw-register-box { position: static; }
+    }
     .jw-list { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
     .jw-list th, .jw-list td { border: 1px solid var(--border-light, #e5e7eb); padding: 4px 6px; text-align: left; }
     .jw-list th { background: #f3f4f6; position: sticky; top: 0; }
@@ -1583,7 +1599,7 @@
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.2.0</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.3.0</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
@@ -2304,7 +2320,7 @@
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.2.0</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.3.0</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -2333,6 +2349,7 @@
         </div>
         <div id="jwCandidateArea" class="hidden">
           <h3 id="jwCandidateTitle" style="margin:16px 0 4px;"></h3>
+          <div class="jw-candidate-layout">
           <div class="jw-lists">
             <div>
               <div style="font-weight:700; font-size:0.9rem;">自習監督できる先生 <span id="jwJishuCount" style="color:var(--text-muted); font-weight:400;"></span></div>
@@ -2353,7 +2370,7 @@
               </div>
             </div>
           </div>
-          <div style="border:1px solid var(--border-light); border-radius:8px; padding:14px; margin-top:16px;">
+          <div class="jw-register-box">
             <div style="font-weight:700; margin-bottom:10px;">登録内容</div>
             <div class="jw-form">
               <div><label>変更者</label><input id="jwFromTeacher" readonly></div>
@@ -2379,6 +2396,7 @@
               <button type="button" id="jwRegisterBtn" class="btn-primary" style="padding:9px 20px;">登録する</button>
               <button type="button" id="jwPrintBtn" class="btn-outline hidden" style="padding:9px 20px;">🖨 印刷用紙</button>
             </div>
+          </div>
           </div>
         </div>
       </div>
@@ -8276,7 +8294,7 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN v2.2.0
+    // 時間割変更ソフトONBIN v2.3.0
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
     const JW_UNDER_CONSTRUCTION = false;
