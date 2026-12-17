@@ -1583,7 +1583,7 @@
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.1.1</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.2.0</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
@@ -2304,7 +2304,7 @@
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.1.1</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.2.0</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -2397,6 +2397,11 @@
           <div class="form-group" style="margin:0; min-width:180px;">
             <label for="jwTriWant">欲しいコマ（自分の空き）</label>
             <select id="jwTriWant"></select>
+          </div>
+          <div class="form-group" style="margin:0; padding-bottom:10px;">
+            <label style="display:inline; font-size:0.9rem; color:inherit;">
+              <input type="checkbox" id="jwTriExcludePartTime" checked style="width:auto;"> 非常勤を除外
+            </label>
           </div>
           <button type="button" id="jwTriSearchBtn" class="btn-primary" style="padding:9px 20px;">検索</button>
         </div>
@@ -8271,7 +8276,7 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN v2.1.1
+    // 時間割変更ソフトONBIN v2.2.0
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
     const JW_UNDER_CONSTRUCTION = false;
@@ -8668,6 +8673,57 @@
         'size: A4 portrait; margin: 12mm;');
     }
 
+    // 非常勤判定: 所属（shozoku）に「非常勤」を含む先生
+    function jwIsPartTimeTeacher(t) {
+      return !!t && String(t.shozoku || '').indexOf('非常勤') >= 0;
+    }
+    // 三角替え循環探索（純関数）。excludePartTime=true のとき非常勤の先生は
+    // 締め・中継のどちらにも入らない（経路の途中も経由しない）。自分は対象外。
+    function jwFindTriangles(teachers, me, give, want, className, excludePartTime) {
+      const results = [];
+      const MAX_RESULTS = 50;
+      const MAX_DEPTH = 4; // 中継は最大4名（自分含め5者まで）
+      function slotOf(t, day, period) {
+        const s = t.slots && t.slots[jwSlotKey(day, period)];
+        return (s && s.subject) ? s : null;
+      }
+      function eligible(t) {
+        if (t.name === me.name) return false;
+        if (excludePartTime && jwIsPartTimeTeacher(t)) return false;
+        return true;
+      }
+      function dfs(chain, takeDay, takePeriod) {
+        if (results.length >= MAX_RESULTS) return;
+        // 欲しいコマを持つ先生で締められるか
+        teachers.forEach(t => {
+          if (results.length >= MAX_RESULTS) return;
+          if (!eligible(t) || chain.some(c => c.name === t.name)) return;
+          const wantSlot = slotOf(t, want.day, want.period);
+          if (!wantSlot || wantSlot.className !== className) return;
+          if (slotOf(t, takeDay, takePeriod)) return; // 引き受けるコマが空きでない
+          results.push(chain.concat([{ name: t.name, subject: wantSlot.subject, day: want.day, period: want.period }]));
+        });
+        if (chain.length >= MAX_DEPTH) return;
+        // 中継候補: 引き受けるコマが空きで、同クラスの授業をどこかに持つ先生
+        teachers.forEach(t => {
+          if (results.length >= MAX_RESULTS) return;
+          if (!eligible(t) || chain.some(c => c.name === t.name)) return;
+          if (slotOf(t, takeDay, takePeriod)) return;
+          JW_DAYS.forEach(d => {
+            JW_PERIODS.forEach(p => {
+              if (results.length >= MAX_RESULTS) return;
+              if (d === want.day && p === want.period) return;
+              const s = slotOf(t, d, p);
+              if (!s || s.className !== className) return;
+              dfs(chain.concat([{ name: t.name, subject: s.subject, day: d, period: p }]), d, p);
+            });
+          });
+        });
+      }
+      dfs([], give.day, give.period);
+      return results;
+    }
+
     // --- 2. 三角替え検索 ---
     jwEl('jwTriTeacher').addEventListener('change', jwSetupTriangle);
     function jwSetupTriangle() {
@@ -8714,42 +8770,9 @@
       }
       // 循環探索: 自分→B→C→...→自分。経路の各先生は「引き受けるコマが空き」かつ
       // 「次に渡す同クラスの授業を持つ」。最後の先生は欲しいコマに同クラスの授業を持つ。
-      const results = [];
+      const excludePartTime = jwEl('jwTriExcludePartTime').checked;
+      const results = jwFindTriangles(jwTeachers, me, give, want, className, excludePartTime);
       const MAX_RESULTS = 50;
-      const MAX_DEPTH = 4; // 中継は最大4名（自分含め5者まで）
-      function slotOf(t, day, period) {
-        const s = t.slots && t.slots[jwSlotKey(day, period)];
-        return (s && s.subject) ? s : null;
-      }
-      function dfs(chain, takeDay, takePeriod) {
-        if (results.length >= MAX_RESULTS) return;
-        // 欲しいコマを持つ先生で締められるか
-        jwTeachers.forEach(t => {
-          if (results.length >= MAX_RESULTS) return;
-          if (t.name === me.name || chain.some(c => c.name === t.name)) return;
-          const wantSlot = slotOf(t, want.day, want.period);
-          if (!wantSlot || wantSlot.className !== className) return;
-          if (slotOf(t, takeDay, takePeriod)) return; // 引き受けるコマが空きでない
-          results.push(chain.concat([{ name: t.name, subject: wantSlot.subject, day: want.day, period: want.period }]));
-        });
-        if (chain.length >= MAX_DEPTH) return;
-        // 中継候補: 引き受けるコマが空きで、同クラスの授業をどこかに持つ先生
-        jwTeachers.forEach(t => {
-          if (results.length >= MAX_RESULTS) return;
-          if (t.name === me.name || chain.some(c => c.name === t.name)) return;
-          if (slotOf(t, takeDay, takePeriod)) return;
-          JW_DAYS.forEach(d => {
-            JW_PERIODS.forEach(p => {
-              if (results.length >= MAX_RESULTS) return;
-              if (d === want.day && p === want.period) return;
-              const s = slotOf(t, d, p);
-              if (!s || s.className !== className) return;
-              dfs(chain.concat([{ name: t.name, subject: s.subject, day: d, period: p }]), d, p);
-            });
-          });
-        });
-      }
-      dfs([], give.day, give.period);
       // 中継先生（最後以外）の当日コマ数合計が少ない順
       function chainCost(chain) {
         return chain.slice(0, -1).reduce((sum, c) => {
