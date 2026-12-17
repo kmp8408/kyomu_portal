@@ -1354,6 +1354,30 @@
     .gh-free-meta { color: var(--text-muted, #6b7280); font-size: 0.78rem; margin-right: 8px; white-space: nowrap; }
     .gh-grade-checks { display: inline-flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 0.88rem; }
     .gh-grade-checks label { display: inline-flex; gap: 3px; align-items: center; cursor: pointer; }
+    /* 教職員: Excel「複数年」形式（大項目＞行動項目＞項目＞行動確認項目＋3年グラフ） */
+    .gh-teacher { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+    .gh-teacher th, .gh-teacher td { border: 1px solid #999; padding: 6px 8px; vertical-align: top; line-height: 1.45; }
+    .gh-teacher thead th { background: #f3f4f6; text-align: center; }
+    .gh-teacher .gh-t-group { width: 44px; text-align: center; font-weight: 700; font-size: 1rem; }
+    .gh-teacher .gh-t-action { width: 190px; }
+    .gh-teacher .gh-t-no { width: 42px; text-align: center; font-weight: 700; }
+    .gh-teacher .gh-t-text { width: 320px; }
+    .gh-teacher .gh-t-chart { min-width: 280px; }
+    .gh-t-bar-row { display: grid; grid-template-columns: 52px 1fr; gap: 6px; align-items: center; margin: 2px 0; }
+    .gh-t-year { font-size: 0.72rem; text-align: right; color: var(--text-muted, #6b7280); line-height: 1.2; }
+    .gh-teacher .gh-bar { height: 15px; }
+    .gh-teacher .gh-seg { line-height: 15px; }
+    .gh-teacher .gh-bar-empty { line-height: 15px; }
+    .gh-t-axis { display: grid; grid-template-columns: 52px 1fr; gap: 6px; }
+    /* 対応表エディタ（編集権限のみ） */
+    .gh-tmap-table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+    .gh-tmap-table th, .gh-tmap-table td { border: 1px solid var(--border-light, #d1d5db); padding: 4px 6px; vertical-align: top; }
+    .gh-tmap-table input[type="text"], .gh-tmap-table input[type="number"], .gh-tmap-table textarea {
+      width: 100%; box-sizing: border-box; padding: 5px; border: 1px solid var(--border-light, #d1d5db);
+      border-radius: 5px; font-size: 0.85rem; font-family: inherit; }
+    .gh-tmap-table textarea { min-height: 44px; resize: vertical; line-height: 1.45; }
+    .gh-tmap-ops { white-space: nowrap; }
+    .gh-tmap-ops button { padding: 3px 8px; margin: 1px; }
     .gh-print-area { display: none; }
     @media (max-width: 820px) {
       .gh-xbody { grid-template-columns: 1fr; }
@@ -1384,23 +1408,42 @@
       .gh-print-area .gh-sheet-title { font-size: 15pt; }
       .gh-print-area .gh-sheet-legend { font-size: 8.5pt; }
       .gh-print-recovery-title { font-size: 11pt; margin: 2mm 0 1mm; }
-      /* 設問ブロックは約110mmに収める。高さ固定＋overflow:hiddenは下が切れるため使わず、
-         設問文が長い等で収まらない場合は切れずに次ページへ送る */
-      .gh-print-area .gh-q { page-break-inside: avoid; min-height: 110mm; box-sizing: border-box;
-        border-top: none; padding: 2.5mm 0 1.5mm; margin: 0; }
-      .gh-print-area .gh-q-title { font-size: 10pt; margin-bottom: 1.5mm; }
+      /* 設問ブロックは約117mmに収め、見出し＋2設問でA4印刷可能高さ279mmに入れる。
+         ラベル・軸・見出しの行間を明示しないとポータル全体の line-height:1.6 が
+         継承されて1行約4.2mmになり、1ページ1設問になってしまう（v1.5.0修正）。
+         高さ固定＋overflow:hiddenは下が切れるため使わず、収まらない場合は次ページへ */
+      .gh-print-area .gh-sheet-head { line-height: 1.3; }
+      .gh-print-area .gh-q { page-break-inside: avoid; min-height: 117mm; box-sizing: border-box;
+        border-top: none; padding: 2.5mm 0 1.5mm; margin: 0; line-height: 1.3; }
+      .gh-print-area .gh-q-title { font-size: 10pt; line-height: 1.35; margin-bottom: 1.5mm; }
       .gh-print-area .gh-xbody { grid-template-columns: 58mm 1fr; gap: 5mm; }
       .gh-print-area .gh-xtable { font-size: 8.5pt; }
-      .gh-print-area .gh-xtable th, .gh-print-area .gh-xtable td { padding: 1.6mm 1mm; }
+      .gh-print-area .gh-xtable th, .gh-print-area .gh-xtable td { padding: 1.6mm 1mm; line-height: 1.3; }
       .gh-print-area .gh-year-chart { grid-template-columns: 11mm 1fr; margin-bottom: 1.8mm; }
-      .gh-print-area .gh-year-label { font-size: 7.5pt; }
+      .gh-print-area .gh-year-label { font-size: 7.5pt; line-height: 1.2; }
       .gh-print-area .gh-bar { height: 2.6mm; }
-      .gh-print-area .gh-bar-row { grid-template-columns: 9mm 1fr; margin: 0.4mm 0; }
-      .gh-print-area .gh-grade-label { font-size: 7.5pt; }
+      .gh-print-area .gh-bar-row { grid-template-columns: 9mm 1fr; margin: 0.3mm 0; }
+      .gh-print-area .gh-grade-label { font-size: 7.5pt; line-height: 1.1; }
       .gh-print-area .gh-seg { line-height: 2.6mm; font-size: 6.5pt; }
       .gh-print-area .gh-axis { grid-template-columns: 9mm 1fr; }
-      .gh-print-area .gh-axis-scale { height: 2.8mm; font-size: 6pt; }
+      .gh-print-area .gh-axis-scale { height: 2.8mm; font-size: 6pt; line-height: 1.2; }
       .gh-print-area .gh-table th, .gh-print-area .gh-table td { font-size: 9.5pt; border-color: #666; }
+      /* 教職員印刷: Excel「複数年」形式、1ページ8項目目安（項目単位で分割しない） */
+      .gh-print-area .gh-teacher { font-size: 8.5pt; }
+      .gh-print-area .gh-teacher th, .gh-print-area .gh-teacher td {
+        padding: 1.4mm 1.6mm; line-height: 1.4; }
+      .gh-print-area .gh-teacher tr { page-break-inside: avoid; }
+      .gh-print-area .gh-teacher .gh-t-group { width: 9mm; font-size: 11pt; }
+      .gh-print-area .gh-teacher .gh-t-action { width: 33mm; }
+      .gh-print-area .gh-teacher .gh-t-no { width: 9mm; }
+      .gh-print-area .gh-teacher .gh-t-text { width: 50mm; }
+      .gh-print-area .gh-teacher .gh-t-chart { min-width: 0; }
+      .gh-print-area .gh-t-bar-row { grid-template-columns: 11mm 1fr; margin: 0.35mm 0; }
+      .gh-print-area .gh-t-year { font-size: 6.5pt; line-height: 1.1; }
+      .gh-print-area .gh-teacher .gh-bar { height: 2.5mm; }
+      .gh-print-area .gh-teacher .gh-seg { line-height: 2.5mm; font-size: 6.5pt; }
+      .gh-print-area .gh-teacher .gh-bar-empty { line-height: 2.5mm; font-size: 6.5pt; }
+      .gh-print-area .gh-t-axis { grid-template-columns: 11mm 1fr; }
       /* 自由記述印刷（グラフ印刷とは別クラスで競合回避） */
       .gh-free-print-head { font-family: "ＭＳ Ｐ明朝", "Hiragino Mincho ProN", serif; margin: 0 0 4mm; }
       .gh-free-print-head .gh-sheet-title { font-size: 15pt; }
@@ -1571,7 +1614,7 @@
         <div id="tileGh" class="portal-tile">
           <div>
             <div class="tile-icon">📊</div>
-            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.4.0</span></div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.5.0</span></div>
             <div class="tile-desc">
               学校評価アンケートの3年比較グラフを閲覧・印刷できます。元データの取込などの編集は、編集権限のある先生のみです。
             </div>
@@ -3199,7 +3242,7 @@
   <div id="ghAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.4.0</span></h2>
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.5.0</span></h2>
         <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="ghStatus" class="status-msg"></div>
@@ -3285,6 +3328,16 @@
           </div>
         </div>
         <div class="gh-section">
+          <h3>教職員対応表（大項目・行動項目・表示順）</h3>
+          <p class="gh-note">教職員集計はExcel「複数年」シートと同じく、大項目＞行動項目＞行動確認項目の順に表示します（項目番号は飛んでも構いません）。ここで大項目・行動項目・行動確認項目の文と表示順（↑↓）を変更して保存できます。保存した内容は全先生の画面・印刷に反映されます。新しい設問が取り込まれた場合は、対応表の末尾に「（未分類）」として表示されるので、必要に応じて行を追加してください。</p>
+          <div id="ghTeacherMapArea"></div>
+          <div class="gh-toolbar">
+            <button type="button" id="ghTeacherMapAddBtn" class="btn-outline" style="padding:7px 16px;">＋ 行を追加</button>
+            <button type="button" id="ghTeacherMapSaveBtn" class="btn-primary" style="padding:7px 20px;">対応表を保存</button>
+            <button type="button" id="ghTeacherMapResetBtn" class="btn-outline" style="padding:7px 16px;">初期値（2025年度Excel）に戻す</button>
+          </div>
+        </div>
+        <div class="gh-section">
           <h3>データ削除</h3>
           <p class="gh-note">現在表示中の対象・基準年度のデータだけを削除します。</p>
           <button type="button" id="ghDeleteBtn" class="btn-outline" style="padding:7px 16px; color:#c00000;">この対象・年度を削除</button>
@@ -3293,23 +3346,24 @@
 
       <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
-          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.4.0</h3>
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.5.0</h3>
           <div class="gh-note" style="font-size:0.92rem; color:inherit;">
             <p><b>毎年の手順</b></p>
             <ol style="line-height:1.9;">
               <li>Microsoft Forms の回答をExcelでダウンロードします（生徒・保護者・教職員の3ファイル）。</li>
               <li>「データ取込・管理」タブでファイルを選ぶと、対象と年度を自動判定して集計・保存します。</li>
               <li>「回収率・母数」タブで、生徒の学年ごとの在籍数（母数）を入力して保存します。保護者の母数は生徒と同じ在籍数を使うため、保護者分の入力は不要です。</li>
-              <li>対象と基準年度を選ぶと、Excel「複数年グラフ」シートと同じ形で表示されます。設問ごとに、左に今年度の割合表、右に今年度・前年度・前前年度のグラフが縦に並び、各グラフにはM1・M2・M3・M全・H1・H2・H3・H全の全学年が並びます。</li>
-              <li>「🖨 表紙のみ印刷」で校章・学年別回収率表入りの表紙だけを、「🖨 この対象を印刷」または「🖨 表紙＋全対象を印刷」でExcelと同じくA4縦・1ページ2設問の集計結果をカラー印刷できます。印刷ダイアログで「背景のグラフィック」をONにしてください。</li>
+              <li>対象と基準年度を選ぶと、Excelと同じ形で表示されます。生徒・保護者は「複数年グラフ」シート形式で、設問ごとに左に今年度の割合表、右に今年度・前年度・前前年度のグラフ（各M1・M2・M3・M全・H1・H2・H3・H全）が並びます。教職員は「複数年」シート形式で、大項目＞行動項目＞行動確認項目の順に、項目ごとに今年度・前年度・前前年度のグラフが並びます（項目番号は飛びます）。</li>
+              <li>「🖨 表紙のみ印刷」で校章・学年別回収率表入りの表紙だけを、「🖨 この対象を印刷」または「🖨 表紙＋全対象を印刷」でExcelと同じくA4縦（生徒・保護者は1ページ2設問、教職員は1ページ8項目）の集計結果をカラー印刷できます。印刷ダイアログで「背景のグラフィック」をONにしてください。</li>
             </ol>
             <p><b>補足</b></p>
             <ul style="line-height:1.9;">
               <li>表紙は提出用Wordと同じ構成（年度・学校名・校章・学校評価報告・保護者／生徒の学年別回収率・校長名・中高学校評価委員）です。学校名と校長名は「データ取込・管理」タブの表紙情報で変更できます。</li>
               <li>割合は設問ごとの回答数を分母にしています（無回答は除きます）。</li>
               <li>自由記述は「自由記述」タブで確認できます。基準年度に記述がある設問だけが件数付きで表示されます（生徒・保護者・教職員とも同じ扱いです）。学年のチェックとキーワードで絞り込み、元データ順／学年順／クラス順／記述の長さ順に並び替えできます。「🖨 自由記述を印刷」は表示中の設問を現在の絞り込み・並び順のまま、「🖨 全設問を印刷」は記述がある全設問をまとめてA4で印刷します。</li>
+              <li>教職員の大項目・行動項目・表示順は、「データ取込・管理」タブの「教職員対応表」で編集権限のある先生が変更できます。設問が増減した場合はここで対応表を直してください。</li>
               <li>同じ対象・年度を取り込み直すと上書き確認が出ます。教職員データが後から出た場合も、その時点で取り込めば3年比較に加わります。</li>
-              <li>閲覧・印刷・Excelダウンロードは全先生が利用できます。データの取込・削除、母数の入力、表紙情報の変更は編集権限のある先生だけができます（admin、またはユーザー一覧管理で「📊評価編集」にチェックが付いた先生）。編集権限がない先生の画面には「データ取込・管理」タブと母数の入力欄は表示されません。</li>
+              <li>閲覧・印刷・Excelダウンロードは全先生が利用できます。データの取込・削除、母数の入力、表紙情報・教職員対応表の変更は編集権限のある先生だけができます（admin、またはユーザー一覧管理で「📊評価編集」にチェックが付いた先生）。編集権限がない先生の画面には「データ取込・管理」タブと母数の入力欄は表示されません。</li>
             </ul>
           </div>
           <div style="display:flex; justify-content:flex-end; margin-top:14px;">
@@ -14395,8 +14449,126 @@ function ghCoverRecoveryRows(studentRecovery, parentRecovery, year) {
   return rows;
 }
 
+// 教職員対応表（大項目＞行動項目＞行動確認項目）。初期値は2025年度教員Excel
+// 「複数年」シートの並び（項目番号が飛ぶ）。編集権限ユーザーが画面で編集し、
+// 設定 teacherMap（JSON文字列）として保存する。未保存・不正な場合は初期値を使う。
+const GH_TEACHER_MAP_DEFAULT = [
+  { no: 1, group: "A", action: "学校の教育方針・指導計画を把握し，キリスト教的価値観のもとに指導を行っている。", text: "私は，学校および各学年の年間目標の達成に向けて，具体的な取り組み計画を作成し，着実に実践している。" },
+  { no: 2, group: "A", action: "学校の教育方針・指導計画を把握し，キリスト教的価値観のもとに指導を行っている。", text: "私は，生徒を公平に扱い，全員に声をかけるように努め，事の是非は明確に示しながらも，ほめることによって生徒を育てている。" },
+  { no: 3, group: "A", action: "学校の教育方針・指導計画を把握し，キリスト教的価値観のもとに指導を行っている。", text: "私は，朝礼・終礼では，率先してお祈りを唱え，聖歌を歌い，沈黙の大切さを共感している。" },
+  { no: 4, group: "A", action: "学校の教育方針・指導計画を把握し，キリスト教的価値観のもとに指導を行っている。", text: "私は，宗教行事の意味や創立者の精神を自ら学び，生徒に伝えようとし，宗教的雰囲気の醸成に努めている。" },
+  { no: 5, group: "B", action: "人権に配慮した言動をとっている。", text: "私は，生徒の個人情報（成績・住所録など）の管理を徹底し，その取り扱いに十分配慮している。" },
+  { no: 6, group: "B", action: "人権に配慮した言動をとっている。", text: "私は，生徒・保護者・教職員に対して，その人権に十分配慮した指導・勧告・助言を行っている。" },
+  { no: 7, group: "C", action: "学習指導計画を作成し，適切に実施している。", text: "私は，学期ごとに学習指導計画を作成し，生徒に提示・説明し，また事後の点検を丁寧に行っている。" },
+  { no: 8, group: "C", action: "学習指導計画を作成し，適切に実施している。", text: "私は，単元ごとの学習の目標や取り組み方，到達度をはかる方法を生徒に示している。" },
+  { no: 9, group: "D", action: "授業時間を有効に活用し，理解しやすい授業を行っている。", text: "私は，チャイムが鳴る前に教室に入っている。" },
+  { no: 10, group: "D", action: "授業時間を有効に活用し，理解しやすい授業を行っている。", text: "私は，授業前後の挨拶はしっかりできている。" },
+  { no: 11, group: "D", action: "授業時間を有効に活用し，理解しやすい授業を行っている。", text: "私は，主体的・対話的で深い学び（アクティブラーニング）など新たな授業の方法を試したり，工夫したりしている。" },
+  { no: 12, group: "D", action: "授業時間を有効に活用し，理解しやすい授業を行っている。", text: "私は，読みやすく，わかりやすい板書をしている。" },
+  { no: 13, group: "D", action: "授業時間を有効に活用し，理解しやすい授業を行っている。", text: "私は，生徒にとって，わかりやすい話し方を心がけている。" },
+  { no: 14, group: "D", action: "授業時間を有効に活用し，理解しやすい授業を行っている。", text: "私は，重点項目を強調し，授業のポイントのまとめには工夫を凝らすよう心がけている。" },
+  { no: 15, group: "E", action: "学習への意欲を喚起し，生徒の能力に応じた指導を行っている。", text: "私は，小テストの実施や課題の提示など，学習目標に近づけるための工夫と指導を行っている。" },
+  { no: 16, group: "E", action: "学習への意欲を喚起し，生徒の能力に応じた指導を行っている。", text: "私は，生徒の反応，理解度を確認しながら，授業の内容を改善するよう心がけている。" },
+  { no: 17, group: "E", action: "学習への意欲を喚起し，生徒の能力に応じた指導を行っている。", text: "私は，個々の生徒の学力・能力に応じた教材・課題を与えている。" },
+  { no: 18, group: "F", action: "授業中の生徒の態度に対して，適切な指導を行っている。", text: "私は，決められた服装と正しい授業態度を保つように喚起し，私語や居眠りなどをしている生徒を指導できている。" },
+  { no: 19, group: "G", action: "適切な評価を行い，指導の結果について検証・改善に努めている。", text: "私は，テスト実施後の結果に基づいた指導を行っている。" },
+  { no: 20, group: "H", action: "学校生活における基本的な生活習慣，マナーを身につけさせる指導を行っている。", text: "私は，自ら挨拶・丁寧な言葉遣い・時間厳守などを実践している。" },
+  { no: 21, group: "H", action: "学校生活における基本的な生活習慣，マナーを身につけさせる指導を行っている。", text: "私は，集団行動においては、適切な指示をするように心がけている。" },
+  { no: 22, group: "H", action: "学校生活における基本的な生活習慣，マナーを身につけさせる指導を行っている。", text: "私は，現場で清掃指導ができている。" },
+  { no: 26, group: "H", action: "学校生活における基本的な生活習慣，マナーを身につけさせる指導を行っている。", text: "私は，後片付けや整理整頓の指導を行い，確認している。" },
+  { no: 23, group: "I", action: "学年内のコミュニケーションをはかり，教師団が一致して諸問題の解決に取り組めるよう努力している。", text: "私は，学校・学年行事にあたっては，進んで役割を果たしている。" },
+  { no: 38, group: "I", action: "学年内のコミュニケーションをはかり，教師団が一致して諸問題の解決に取り組めるよう努力している。", text: "私は，常に情報を共有し，チームとして問題に対応している" },
+  { no: 24, group: "J", action: "家庭との連絡を密にし，生徒の指導に生かしている。", text: "私は，欠席確認をはじめ，健康面・生活面・学習面などの必要な連絡は，迅速に行っている。" },
+  { no: 25, group: "J", action: "家庭との連絡を密にし，生徒の指導に生かしている。", text: "私は，保護者に学年やクラブの行事・活動の案内，計画等のプリントを出している。" },
+  { no: 39, group: "K", action: "クラブ活動，委員会活動に積極的に関わり，生徒の状況を把握している。", text: "私は、クラブ活動や委員会活動について、活動計画を立て、実践した内容を記録に残し、次年度に生かしている。" },
+  { no: 40, group: "K", action: "クラブ活動，委員会活動に積極的に関わり，生徒の状況を把握している。", text: "私は、クラブ活動や委員会活動において、動向を意識した助言・指導を行い、生徒を育て、活動の活性化に努めている。" },
+  { no: 27, group: "L", action: "校務遂行にあたっては，仕事を計画的に，適切に実施し，報告・連絡を密に行っている。", text: "私は，他の人にも仕事の内容がわかるように記録をとり，マニュアルを作っている。" },
+  { no: 28, group: "L", action: "校務遂行にあたっては，仕事を計画的に，適切に実施し，報告・連絡を密に行っている。", text: "私は，諸表簿の整理・点検を確実に行い，正確に記録している。" },
+  { no: 32, group: "L", action: "校務遂行にあたっては，仕事を計画的に，適切に実施し，報告・連絡を密に行っている。", text: "私は，管理職への報告・連絡・相談はすみやか適切に行っている。" },
+  { no: 29, group: "M", action: "いつも施設・設備の整備保全や非常時の対応に留意している。", text: "私は，火災，不審者の侵入，生徒の急病・ケガなどの非常時を含め，いつも生徒の健康や安全に配慮した行動ができる。" },
+  { no: 30, group: "M", action: "いつも施設・設備の整備保全や非常時の対応に留意している。", text: "私は，放課後などに，教室等管理担当区域を見回り，整理整頓・戸締りに配慮している。" },
+  { no: 31, group: "M", action: "いつも施設・設備の整備保全や非常時の対応に留意している。", text: "私は，職員室など，身の回りの整理整頓に心がけている。" },
+  { no: 33, group: "N", action: "必要な事項について研修し，その結果を生かしている。", text: "私は，教員として求められる探究心，事務能力を高め，自分を見直し改善しようと努めている。" },
+  { no: 34, group: "N", action: "必要な事項について研修し，その結果を生かしている。", text: "私は，大学入試問題を解くなど，教科指導力のアップに努めている。" },
+  { no: 35, group: "N", action: "必要な事項について研修し，その結果を生かしている。", text: "私は，夏休みなど，長期にわたり授業がない期間（長期休業中）には計画表等を作成し，自己研修に努めている。" },
+  { no: 36, group: "N", action: "必要な事項について研修し，その結果を生かしている。", text: "私は，研修した内容について，関係する会議などで，必要な報告を行い，他の教員と共有するように努めている。" },
+  { no: 37, group: "N", action: "必要な事項について研修し，その結果を生かしている。", text: "私は，大学入試改革や新指導要領の情報を受け取り，研修等参加し理解している。" },
+];
+// 設定値（JSON文字列 or 配列）→ 正規化した対応表。不正・空は初期値
+function ghParseTeacherMap(setting) {
+  let rows = setting;
+  if (typeof setting === 'string') {
+    if (!setting.trim()) return GH_TEACHER_MAP_DEFAULT.slice();
+    try { rows = JSON.parse(setting); } catch (e) { return GH_TEACHER_MAP_DEFAULT.slice(); }
+  }
+  if (!Array.isArray(rows) || !rows.length) return GH_TEACHER_MAP_DEFAULT.slice();
+  const out = [];
+  const seen = {};
+  rows.forEach(r => {
+    const no = Number(r && r.no);
+    if (!no || seen[no]) return;
+    seen[no] = true;
+    out.push({
+      no: no,
+      group: String((r && r.group) || '').trim(),
+      action: String((r && r.action) || '').trim(),
+      text: String((r && r.text) || '').trim()
+    });
+  });
+  return out.length ? out : GH_TEACHER_MAP_DEFAULT.slice();
+}
+// 保存前の検証。問題なければ ''、あればエラーメッセージ
+function ghValidateTeacherMap(rows) {
+  if (!Array.isArray(rows) || !rows.length) return '対応表が空です。';
+  const seen = {};
+  for (const r of rows) {
+    const no = Number(r && r.no);
+    if (!no || no !== Math.floor(no) || no < 1) return '項目番号は1以上の整数で入力してください。';
+    if (seen[no]) return '項目番号 ' + no + ' が重複しています。';
+    seen[no] = true;
+    if (!String(r.group || '').trim()) return '項目' + no + 'の大項目が未入力です。';
+    if (!String(r.action || '').trim()) return '項目' + no + 'の行動項目が未入力です。';
+  }
+  return '';
+}
+// 表示行: 対応表の順に並べ、対応表に無い設問は末尾に「（未分類）」で追加する。
+// 行動確認項目の文は対応表の text を優先し、空なら取込データの設問文を使う。
+function ghTeacherRows(setting, questions) {
+  const map = ghParseTeacherMap(setting);
+  const byNo = {};
+  (questions || []).forEach(q => { byNo[q.no] = q; });
+  const rows = map.map(m => ({
+    no: m.no, group: m.group, action: m.action,
+    text: m.text || (byNo[m.no] ? byNo[m.no].text : '')
+  }));
+  const inMap = {};
+  map.forEach(m => { inMap[m.no] = true; });
+  (questions || []).filter(q => !inMap[q.no])
+    .sort((a, b) => a.no - b.no)
+    .forEach(q => rows.push({ no: q.no, group: '', action: '（未分類）', text: q.text }));
+  return rows;
+}
+// 大項目・行動項目の rowspan（連続する同じ値）。戻り値は各行の
+// { groupSpan, actionSpan }（0 = 上の行に結合され表示しない）
+function ghTeacherSpans(rows) {
+  const spans = (rows || []).map(() => ({ groupSpan: 1, actionSpan: 1 }));
+  ['group', 'action'].forEach(key => {
+    const spanKey = key + 'Span';
+    let i = 0;
+    while (i < (rows || []).length) {
+      let j = i + 1;
+      while (j < rows.length && rows[j][key] === rows[i][key] &&
+             (key === 'action' ? rows[j].group === rows[i].group : true)) j++;
+      spans[i][spanKey] = j - i;
+      for (let k = i + 1; k < j; k++) spans[k][spanKey] = 0;
+      i = j;
+    }
+  });
+  return spans;
+}
+
     // ============================================================
-    // 学校評価アンケート集計ソフト v1.4.0（全教員閲覧可・編集はhyoka権限）
+    // 学校評価アンケート集計ソフト v1.5.0（全教員閲覧可・編集はhyoka権限）
     // ============================================================
     const ghAppView = document.getElementById('ghAppView');
     let ghAvailable = {};   // target -> {year: respondents}
@@ -14696,8 +14868,20 @@ function ghCoverRecoveryRows(studentRecovery, parentRecovery, year) {
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
+    // 校章を先読みしておく（印刷エリアは非表示のため、印刷直前に読み込むと
+    // デコードが間に合わず表紙で空白になることがある）
+    let ghCrestPreload = null;
+    function ghPreloadCrest() {
+      if (!ghCrestPreload) {
+        const img = new Image();
+        img.src = GH_CREST_DATA_URL;
+        ghCrestPreload = (img.decode ? img.decode() : Promise.resolve()).catch(() => {});
+      }
+      return ghCrestPreload;
+    }
     async function openGhApp() {
       // 全教員が閲覧可（編集UIは権限で出し分け）
+      ghPreloadCrest();
       showScreen('gh');
       ghApplyPermUI();
       await ghLoadInit();
@@ -14712,6 +14896,7 @@ function ghCoverRecoveryRows(studentRecovery, parentRecovery, year) {
         ghSettings = res.settings || {};
         if (typeof res.canEdit === 'boolean') ghCanEditFlag = res.canEdit;
         ghApplyPermUI();
+        ghRenderTeacherMapEditor();
         ghEl('ghCoverSchool').value = ghSettings.coverSchool || '';
         ghEl('ghCoverPrincipal').value = ghSettings.coverPrincipal || '';
         ghRefreshYearSel(keepYear);
@@ -14840,8 +15025,48 @@ function ghCoverRecoveryRows(studentRecovery, parentRecovery, year) {
       ).join('');
     }
 
+
+    // 教職員: Excel「複数年」形式。大項目＞行動項目＞項目番号＞行動確認項目、
+    // 右に項目ごとの今年度/前年度/前前年度100%積み上げ横棒（左の割合表なし）
+    function ghTeacherMapSetting() { return ghSettings.teacherMap || ''; }
+    function ghTeacherBarRowHtml(data, panel, no) {
+      const r = ghSumCounts(data.counts.filter(x => x.year === panel.year), '全体')[no];
+      const c = r ? r.c.slice() : [0, 0, 0, 0];
+      const total = c.reduce((a, b) => a + b, 0);
+      const row = { c, total, pcts: c.map(n => ghPct(n, total)) };
+      return '<div class="gh-t-bar-row"><div class="gh-t-year">' + panel.label +
+        '<br>' + panel.year + '</div><div class="gh-bar">' + ghSegsHtml(row) + '</div></div>';
+    }
+    function ghTeacherChartHtml(data, rows) {
+      const panels = ghYearPanels(data.years);
+      const spans = ghTeacherSpans(rows);
+      const axis = '<div class="gh-t-axis"><span></span><div class="gh-axis-scale">' +
+        [0, 20, 40, 60, 80, 100].map(v => '<span style="left:' + v + '%">' + v + '%</span>').join('') +
+        '</div></div>';
+      const body = rows.map((r, i) =>
+        '<tr>' +
+        (spans[i].groupSpan ? '<td class="gh-t-group" rowspan="' + spans[i].groupSpan + '">' + ghEsc(r.group) + '</td>' : '') +
+        (spans[i].actionSpan ? '<td class="gh-t-action" rowspan="' + spans[i].actionSpan + '">' + ghEsc(r.action) + '</td>' : '') +
+        '<td class="gh-t-no">' + r.no + '</td>' +
+        '<td class="gh-t-text">' + ghEsc(r.text) + '</td>' +
+        '<td class="gh-t-chart">' + panels.map(pn => ghTeacherBarRowHtml(data, pn, r.no)).join('') + '</td></tr>'
+      ).join('');
+      return '<table class="gh-teacher"><thead><tr><th>大項目</th><th>行動項目</th><th>項目</th>' +
+        '<th>行動確認項目</th><th>' + axis + '</th></tr></thead><tbody>' + body + '</tbody></table>';
+    }
+    function ghTeacherRowsFor(data) {
+      return ghTeacherRows(ghTeacherMapSetting(), ghQuestionList(data));
+    }
+
     function ghRenderChart() {
       if (!ghData) return;
+      if (ghData.target === '教職員') {
+        const rows = ghTeacherRowsFor(ghData);
+        ghEl('ghChartArea').innerHTML = ghSheetHeadHtml(ghData) +
+          (ghData.counts.length ? ghTeacherChartHtml(ghData, rows)
+            : '<p class="gh-note">この対象・年度のデータがまだ取り込まれていません。</p>');
+        return;
+      }
       ghEl('ghChartArea').innerHTML = ghSheetHeadHtml(ghData) + ghChartHtml(ghData);
     }
     // Excelシート冒頭（年度範囲・学校名・タイトル・凡例）
@@ -15051,9 +15276,18 @@ function ghCoverRecoveryRows(studentRecovery, parentRecovery, year) {
     // ---- 印刷 ----
     // 印刷もExcel「複数年グラフ」シート形式（冒頭見出しは各ページに繰り返す）
     function ghPrintSectionHtml(data) {
-      const questions = ghQuestionList(data);
       let html = '<div class="gh-print-section">' + ghSheetHeadHtml(data) +
         '<h3 class="gh-print-recovery-title">回収率</h3>' + ghRecoveryTableHtml(data, false) + '</div>';
+      if (data.target === '教職員') {
+        // Excel「複数年」: 見出しを繰り返し、1ページ8項目目安（全40項目で5ページ）
+        const rows = ghTeacherRowsFor(data);
+        for (let i = 0; i < rows.length; i += 8) {
+          html += '<div class="gh-print-page">' + ghSheetHeadHtml(data) +
+            ghTeacherChartHtml(data, rows.slice(i, i + 8)) + '</div>';
+        }
+        return html;
+      }
+      const questions = ghQuestionList(data);
       // Excel: 見出し3行を繰り返し、1ページに2設問
       for (let i = 0; i < questions.length; i += 2) {
         html += '<div class="gh-print-page">' + ghSheetHeadHtml(data) +
@@ -15061,12 +15295,22 @@ function ghCoverRecoveryRows(studentRecovery, parentRecovery, year) {
       }
       return html;
     }
-    function ghDoPrint(html) {
+    // 全印刷ボタン共通の経路。校章など画像のデコード完了を待ってから印刷する
+    // （待たないと表紙の校章が空白になる）。失敗・遅延時は待たずに印刷へ進む。
+    async function ghDoPrint(html) {
       ghEl('ghPrintArea').innerHTML = html;
       let st = document.getElementById('ghPageStyle');
       if (!st) { st = document.createElement('style'); st.id = 'ghPageStyle'; document.head.appendChild(st); }
       // Excel印刷設定: A4縦・倍率96%・余白 左右18mm 上下9mm
       st.textContent = '@media print { @page { size: A4 portrait; margin: 9mm 18mm; } }';
+      const waits = [ghPreloadCrest()];
+      ghEl('ghPrintArea').querySelectorAll('img').forEach(img => {
+        if (img.decode) waits.push(img.decode().catch(() => {}));
+      });
+      await Promise.race([
+        Promise.all(waits),
+        new Promise(resolve => setTimeout(resolve, 3000))
+      ]);
       window.print();
     }
     async function ghFetchTarget(target, year) {
@@ -15129,7 +15373,10 @@ function ghCoverRecoveryRows(studentRecovery, parentRecovery, year) {
       const rows = [['対象', '学年', '設問番号', '設問文', '年度', '回答数',
         '評4とてもそう思う(人数)', '評4(%)', '評3そう思う(人数)', '評3(%)',
         '評2思わない(人数)', '評2(%)', '評1まったくそう思わない(人数)', '評1(%)']];
-      ghQuestionList(ghData).forEach(q => {
+      const dlQuestions = ghData.target === '教職員'
+        ? ghTeacherRowsFor(ghData).map(r => ({ no: r.no, text: r.text }))
+        : ghQuestionList(ghData);
+      dlQuestions.forEach(q => {
         ghData.years.forEach(y => {
           const counts = ghData.counts.filter(r => r.year === y);
           const gradeRows = ghData.target === '教職員'
@@ -15147,6 +15394,60 @@ function ghCoverRecoveryRows(studentRecovery, parentRecovery, year) {
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, '3年比較');
       XLSX.writeFile(wb, '学校評価アンケート_' + ghData.target + '_' + ghData.years[2] + '年度.xlsx');
+    }
+
+
+    // ---- 教職員対応表エディタ（編集権限のみ。保存は設定 teacherMap のJSON文字列。
+    // ghSaveSettings は既存設定にマージされるため表紙情報は壊れない） ----
+    function ghTeacherMapRowHtml(r) {
+      return '<tr data-ghtmap-row>' +
+        '<td class="gh-tmap-ops"><button type="button" class="btn-outline" data-ghtmap-up title="上へ">↑</button>' +
+        '<button type="button" class="btn-outline" data-ghtmap-down title="下へ">↓</button></td>' +
+        '<td style="width:64px;"><input type="number" min="1" data-ghtmap-no value="' + r.no + '"></td>' +
+        '<td style="width:64px;"><input type="text" data-ghtmap-group value="' + ghEsc(r.group) + '"></td>' +
+        '<td><textarea data-ghtmap-action>' + ghEsc(r.action) + '</textarea></td>' +
+        '<td><textarea data-ghtmap-text>' + ghEsc(r.text) + '</textarea></td>' +
+        '<td class="gh-tmap-ops"><button type="button" class="btn-outline" data-ghtmap-del style="color:#c00000;">削除</button></td></tr>';
+    }
+    function ghRenderTeacherMapEditor(rows) {
+      const list = rows || ghParseTeacherMap(ghTeacherMapSetting());
+      ghEl('ghTeacherMapArea').innerHTML =
+        '<table class="gh-tmap-table"><thead><tr><th>表示順</th><th>項目番号</th><th>大項目</th>' +
+        '<th>行動項目</th><th>行動確認項目</th><th></th></tr></thead><tbody>' +
+        list.map(ghTeacherMapRowHtml).join('') + '</tbody></table>';
+      ghEl('ghTeacherMapArea').querySelectorAll('[data-ghtmap-row]').forEach(tr => {
+        tr.querySelector('[data-ghtmap-up]').addEventListener('click', () => {
+          const prev = tr.previousElementSibling;
+          if (prev) tr.parentNode.insertBefore(tr, prev);
+        });
+        tr.querySelector('[data-ghtmap-down]').addEventListener('click', () => {
+          const next = tr.nextElementSibling;
+          if (next) tr.parentNode.insertBefore(next, tr);
+        });
+        tr.querySelector('[data-ghtmap-del]').addEventListener('click', () => tr.remove());
+      });
+    }
+    function ghCollectTeacherMap() {
+      return Array.from(ghEl('ghTeacherMapArea').querySelectorAll('[data-ghtmap-row]')).map(tr => ({
+        no: Number(tr.querySelector('[data-ghtmap-no]').value),
+        group: tr.querySelector('[data-ghtmap-group]').value.trim(),
+        action: tr.querySelector('[data-ghtmap-action]').value.trim(),
+        text: tr.querySelector('[data-ghtmap-text]').value.trim()
+      }));
+    }
+    async function ghSaveTeacherMap(rows) {
+      const err = ghValidateTeacherMap(rows);
+      if (err) { ghMsg('', err); return; }
+      const res = await callGas(Object.assign({
+        action: 'ghSaveSettings',
+        settings: { teacherMap: JSON.stringify(rows) }
+      }, ghAuth()));
+      if (res.status === 'success') {
+        ghSettings = res.settings || ghSettings;
+        ghMsg('', '', '教職員対応表を保存しました。');
+        ghRenderTeacherMapEditor();
+        ghRenderChart();
+      } else ghMsg('', res.message || '保存に失敗しました。');
     }
 
     // ---- イベント配線 ----
@@ -15205,6 +15506,22 @@ function ghCoverRecoveryRows(studentRecovery, parentRecovery, year) {
       const res = await callGas(Object.assign({ action: 'ghDeleteYear', target, year }, ghAuth()));
       if (res.status === 'success') { ghMsg('', '', res.message); await ghLoadInit(); }
       else ghMsg('', res.message || '削除に失敗しました。');
+    });
+    ghEl('ghTeacherMapAddBtn').addEventListener('click', () => {
+      if (!ghCanEdit()) return;
+      const rows = ghCollectTeacherMap();
+      const maxNo = rows.reduce((a, r) => Math.max(a, r.no || 0), 0);
+      rows.push({ no: maxNo + 1, group: '', action: '', text: '' });
+      ghRenderTeacherMapEditor(rows);
+    });
+    ghEl('ghTeacherMapSaveBtn').addEventListener('click', async () => {
+      if (!ghCanEdit()) return;
+      await ghSaveTeacherMap(ghCollectTeacherMap());
+    });
+    ghEl('ghTeacherMapResetBtn').addEventListener('click', async () => {
+      if (!ghCanEdit()) return;
+      if (!confirm('教職員対応表を初期値（2025年度Excel「複数年」の並び）に戻して保存します。よろしいですか？')) return;
+      await ghSaveTeacherMap(GH_TEACHER_MAP_DEFAULT.map(r => Object.assign({}, r)));
     });
     ghEl('ghManualBtn').addEventListener('click', () => ghEl('ghManualModal').classList.remove('hidden'));
     ghEl('ghManualCloseBtn').addEventListener('click', () => ghEl('ghManualModal').classList.add('hidden'));
