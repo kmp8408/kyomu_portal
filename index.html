@@ -1200,11 +1200,13 @@
     .jw-all-table th { background: #f3f4f6; position: sticky; top: 0; }
     .jw-all-table td.jw-name, .jw-all-table th.jw-name { position: sticky; left: 0; background: #f9fafb; font-weight: 700; min-width: 76px; text-align: left; }
     .jw-all-table tr.jw-mine td { background: #fef9c3; }
-    .jw-print-area, .yr-print-area { display: none; }
+    /* 印刷共通（ONBIN/おさえとくんです/学校評価）: 印刷対象エリアだけをbody直下へ移し、
+       他はdisplay:noneで完全に消す。visibility:hidden方式は本体の高さが残って
+       末尾に空白ページが出るうえ、前回印刷した別アプリのエリアも同時に表示されて重なる。 */
+    .jw-print-area, .yr-print-area, .gh-print-area { display: none; }
     @media print {
-      body * { visibility: hidden; }
-      .jw-print-area, .jw-print-area *, .yr-print-area, .yr-print-area * { visibility: visible; }
-      .jw-print-area, .yr-print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; }
+      body > *:not(.portal-print-active) { display: none !important; }
+      body > .portal-print-active { display: block; position: static; width: auto; }
       .jw-slip { border: 1px solid #333; padding: 14px 18px; margin-bottom: 18px; page-break-inside: avoid; font-size: 13pt; }
       .jw-slip h3 { margin: 0 0 10px; font-size: 15pt; border-bottom: 2px solid #333; padding-bottom: 4px; }
       .jw-slip table { border-collapse: collapse; width: 100%; }
@@ -1288,11 +1290,7 @@
     .yr-manual { font-size: 0.9rem; line-height: 1.75; }
     .yr-manual h4 { margin: 14px 0 4px; font-size: 0.95rem; }
     .yr-manual ul { margin: 4px 0; padding-left: 20px; }
-    .yr-print-area { display: none; }
     @media print {
-      body * { visibility: hidden; }
-      .yr-print-area, .yr-print-area * { visibility: visible; }
-      .yr-print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; }
       .yr-print-area h3 { margin: 0 0 8px; font-size: 13pt; }
       .yr-print-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
       .yr-print-table th, .yr-print-table td { border: 1px solid #666; padding: 2px 3px; font-size: 7.5pt; text-align: center; vertical-align: middle; word-break: break-all; }
@@ -1301,7 +1299,6 @@
       .yr-print-table .yr-purpose { display: block; font-weight: 700; }
       .yr-print-table .yr-person { display: block; font-size: 6.5pt; }
       .yr-print-table td.yr-blocked { background: #ddd; }
-      @page { size: A4 landscape; margin: 10mm; }
     }
     /* 学校評価アンケート集計ソフト（Excel「複数年グラフ」シート再現） */
     .gh-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
@@ -1378,15 +1375,11 @@
     .gh-tmap-table textarea { min-height: 44px; resize: vertical; line-height: 1.45; }
     .gh-tmap-ops { white-space: nowrap; }
     .gh-tmap-ops button { padding: 3px 8px; margin: 1px; }
-    .gh-print-area { display: none; }
     @media (max-width: 820px) {
       .gh-xbody { grid-template-columns: 1fr; }
     }
     @media print {
-      body * { visibility: hidden; }
-      .gh-print-area, .gh-print-area * { visibility: visible; }
-      .gh-print-area { display: block; position: absolute; left: 0; top: 0; width: 100%;
-        -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .gh-print-area { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       /* 表紙（提出用Wordと同じ構成: 年度→学校名→校章→学校評価報告→回収率表→校長名→中高学校評価委員） */
       .gh-print-cover { text-align: center; padding-top: 18mm; page-break-after: always;
         font-family: "ＭＳ Ｐ明朝", "Hiragino Mincho ProN", serif; color: #000; }
@@ -1564,7 +1557,7 @@
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.1.0</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.1.1</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
@@ -1588,7 +1581,7 @@
         <div id="tileYuzuriai" class="portal-tile">
           <div>
             <div class="tile-icon">🔑</div>
-            <div class="tile-title">教室予約ソフトおさえとくんです <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.0</span></div>
+            <div class="tile-title">教室予約ソフトおさえとくんです <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.1</span></div>
             <div class="tile-desc">
               特別教室の予約・空き確認・取消変更ができます。
             </div>
@@ -1614,7 +1607,7 @@
         <div id="tileGh" class="portal-tile">
           <div>
             <div class="tile-icon">📊</div>
-            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.5.0</span></div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.5.1</span></div>
             <div class="tile-desc">
               学校評価アンケートの3年比較グラフを閲覧・印刷できます。元データの取込などの編集は、編集権限のある先生のみです。
             </div>
@@ -2285,7 +2278,7 @@
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.1.0</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.1.1</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -2925,7 +2918,7 @@
   <div id="yrAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🔑 教室予約ソフトおさえとくんです <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.0</span></h2>
+        <h2 style="margin-bottom:6px;">🔑 教室予約ソフトおさえとくんです <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.1</span></h2>
         <button type="button" id="yrManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="yrStatus" class="status-msg"></div>
@@ -3242,7 +3235,7 @@
   <div id="ghAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.5.0</span></h2>
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.5.1</span></h2>
         <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="ghStatus" class="status-msg"></div>
@@ -3346,7 +3339,7 @@
 
       <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
-          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.5.0</h3>
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.5.1</h3>
           <div class="gh-note" style="font-size:0.92rem; color:inherit;">
             <p><b>毎年の手順</b></p>
             <ol style="line-height:1.9;">
@@ -3570,6 +3563,32 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    // 印刷共通処理（ONBIN/おさえとくんです/学校評価）。
+    // 対象エリアだけをbody直下へ移して portal-print-active を付け、他エリアは
+    // 空にしてクラスを外す。印刷CSSは active 以外を display:none にするため、
+    // 本体の高さによる末尾空白ページも、前回印刷した別アプリとの重なりも出ない。
+    // @page（向き・余白）も印刷のたびに上書きし、前アプリの設定を持ち越さない。
+    const PORTAL_PRINT_AREAS = ['jwPrintArea', 'yrPrintArea', 'ghPrintArea'];
+    function portalPreparePrint(areaId, pageCss) {
+      let area = null;
+      PORTAL_PRINT_AREAS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === areaId) { area = el; el.classList.add('portal-print-active'); }
+        else { el.innerHTML = ''; el.classList.remove('portal-print-active'); }
+      });
+      if (area) document.body.appendChild(area);
+      let st = document.getElementById('portalPageStyle');
+      if (!st) { st = document.createElement('style'); st.id = 'portalPageStyle'; document.head.appendChild(st); }
+      st.textContent = '@media print { @page { ' + pageCss + ' } }';
+      return area;
+    }
+    function portalPrint(areaId, html, pageCss) {
+      const area = portalPreparePrint(areaId, pageCss);
+      if (area && html != null) area.innerHTML = html;
+      window.print();
     }
 
     let serverLoadingCount = 0;
@@ -8217,7 +8236,7 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN v2.1.0
+    // 時間割変更ソフトONBIN v2.1.1
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
     const JW_UNDER_CONSTRUCTION = false;
@@ -8583,8 +8602,7 @@
         }).join('') + '</tr>';
       });
       html += '</table></div>';
-      jwEl('jwPrintArea').innerHTML = html;
-      window.print();
+      portalPrint('jwPrintArea', html, 'size: A4 portrait; margin: 12mm;');
     });
 
     // --- 印刷用紙（教員連絡/クラス連絡/本人控え） ---
@@ -8608,11 +8626,11 @@
           + '<tr><td class="jw-slip-label">責任者</td><td>' + escapeHtml(record.fromTeacher) + '先生</td></tr>'
           + '</table></div>';
       }
-      jwEl('jwPrintArea').innerHTML =
+      portalPrint('jwPrintArea',
         slip('教員連絡', record.toTeacher + '先生')
         + slip('クラス連絡', (record.className || '') + '　担任の先生')
-        + slip('本人控え', record.fromTeacher + '先生');
-      window.print();
+        + slip('本人控え', record.fromTeacher + '先生'),
+        'size: A4 portrait; margin: 12mm;');
     }
 
     // --- 2. 三角替え検索 ---
@@ -13213,7 +13231,7 @@
     if (typeof module !== 'undefined' && module.exports) module.exports = YRCore;
 
     // ==========================================
-    // 教室予約ソフトおさえとくんです v1.1.0
+    // 教室予約ソフトおさえとくんです v1.1.1
     // ==========================================
     const yrAppView = document.getElementById('yrAppView');
     let yrRooms = [];
@@ -13965,8 +13983,7 @@
             + dates.map(date => yrPrintCellHtml(roomId, date, s.slot)).join('') + '</tr>').join('')
           + '</tbody></table>';
       }
-      yrEl('yrPrintArea').innerHTML = html;
-      window.print();
+      portalPrint('yrPrintArea', html, 'size: A4 landscape; margin: 10mm;');
     }
 
     function yrResetOnLogout() {
@@ -14568,7 +14585,7 @@ function ghTeacherSpans(rows) {
 }
 
     // ============================================================
-    // 学校評価アンケート集計ソフト v1.5.0（全教員閲覧可・編集はhyoka権限）
+    // 学校評価アンケート集計ソフト v1.5.1（全教員閲覧可・編集はhyoka権限）
     // ============================================================
     const ghAppView = document.getElementById('ghAppView');
     let ghAvailable = {};   // target -> {year: respondents}
@@ -15298,13 +15315,11 @@ function ghTeacherSpans(rows) {
     // 全印刷ボタン共通の経路。校章など画像のデコード完了を待ってから印刷する
     // （待たないと表紙の校章が空白になる）。失敗・遅延時は待たずに印刷へ進む。
     async function ghDoPrint(html) {
-      ghEl('ghPrintArea').innerHTML = html;
-      let st = document.getElementById('ghPageStyle');
-      if (!st) { st = document.createElement('style'); st.id = 'ghPageStyle'; document.head.appendChild(st); }
       // Excel印刷設定: A4縦・倍率96%・余白 左右18mm 上下9mm
-      st.textContent = '@media print { @page { size: A4 portrait; margin: 9mm 18mm; } }';
+      const area = portalPreparePrint('ghPrintArea', 'size: A4 portrait; margin: 9mm 18mm;');
+      area.innerHTML = html;
       const waits = [ghPreloadCrest()];
-      ghEl('ghPrintArea').querySelectorAll('img').forEach(img => {
+      area.querySelectorAll('img').forEach(img => {
         if (img.decode) waits.push(img.decode().catch(() => {}));
       });
       await Promise.race([
