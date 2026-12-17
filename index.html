@@ -10,6 +10,8 @@
   <!-- PDF出力用ライブラリ (html2canvas + jsPDF) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Word(.docx)入出力用ライブラリ (JSZip) 学校評価PDCA -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
       --bg-main: #f1f5f9;
@@ -1449,6 +1451,30 @@
         border-bottom: 1px solid #bbb; page-break-inside: avoid; }
       .gh-print-area .gh-free-meta { font-size: 8.5pt; color: #444; }
     }
+
+    /* PDCA */
+    .gh-pdca-scroll { overflow-x: auto; }
+    .gh-pdca-table { border-collapse: collapse; min-width: 1180px; width: 100%; font-size: 0.83rem; }
+    .gh-pdca-table th, .gh-pdca-table td { border: 1px solid #999; padding: 6px 7px; vertical-align: top; line-height: 1.5; white-space: pre-wrap; }
+    .gh-pdca-table thead th { background: #f3f4f6; text-align: center; }
+    .gh-pdca-no { text-align: center; font-weight: 700; font-size: 1rem; }
+    .gh-pdca-upd { color: var(--text-muted, #6b7280); font-size: 0.72rem; }
+    .gh-pdca-sticky { position: sticky; top: 0; z-index: 50; background: #fff; border: 1px solid var(--border-light, #d1d5db);
+      border-radius: 10px; padding: 10px 14px; margin: 8px 0 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-height: 62vh; overflow: auto; }
+    .gh-pdca-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .gh-pdca-form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 700; }
+    .gh-pdca-form-grid textarea, .gh-pdca-form-grid input { padding: 7px; border: 1px solid var(--border-light, #d1d5db);
+      border-radius: 6px; font-size: 0.9rem; font-weight: 400; }
+    .gh-pdca-role { font-size: 0.72rem; font-weight: 700; color: var(--accent, #0284c7);
+      background: var(--accent-light, #e0f2fe); padding: 1px 7px; border-radius: 6px; }
+    .gh-pdca-result-head { margin: 18px 0 4px; font-size: 1.02rem; }
+    .gh-pdca-details { margin: 10px 0; }
+    .gh-pdca-details summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+    .gh-pdca-struct-major { border-top: 1px solid var(--border-light, #e5e7eb); padding: 8px 0; }
+    .gh-pdca-struct-item { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 6px 18px; flex-wrap: wrap; }
+    .gh-pdca-struct-item label { display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; flex: 1; min-width: 240px; }
+    .gh-pdca-struct-item textarea { padding: 6px; border: 1px solid var(--border-light, #d1d5db); border-radius: 6px; }
+    .gh-pdca-preview { border: 1px solid var(--border-light, #d1d5db); border-radius: 8px; padding: 10px 14px; margin: 8px 0; font-size: 0.88rem; }
   </style>
 </head>
 <body>
@@ -1607,7 +1633,7 @@
         <div id="tileGh" class="portal-tile">
           <div>
             <div class="tile-icon">📊</div>
-            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.5.1</span></div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.6.0</span></div>
             <div class="tile-desc">
               学校評価アンケートの3年比較グラフを閲覧・印刷できます。元データの取込などの編集は、編集権限のある先生のみです。
             </div>
@@ -3231,11 +3257,11 @@
   <!-- 印刷用紙（印刷時のみ表示） -->
   <div id="yrPrintArea" class="yr-print-area"></div>
 
-  <!-- 学校評価アンケート集計ソフト（全教員閲覧可・編集はhyoka権限） -->
+<!-- 学校評価アンケート集計ソフト（全教員閲覧可・編集はhyoka権限） -->
   <div id="ghAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.5.1</span></h2>
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.6.0</span></h2>
         <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="ghStatus" class="status-msg"></div>
@@ -3266,6 +3292,7 @@
         <button type="button" class="sub-tab-btn active" data-ghtab="chart">3年比較グラフ</button>
         <button type="button" class="sub-tab-btn" data-ghtab="recovery">回収率・母数</button>
         <button type="button" class="sub-tab-btn" data-ghtab="free">自由記述</button>
+        <button type="button" class="sub-tab-btn" data-ghtab="pdca">🔄 PDCA</button>
         <button type="button" class="sub-tab-btn" data-ghtab="import" id="ghImportTabBtn">データ取込・管理</button>
       </div>
 
@@ -3304,6 +3331,8 @@
         <div id="ghFreeArea"></div>
       </div>
 
+      <div id="ghPanelPdca" class="hidden"><div id="ghPdcaArea"><p class="gh-note">読み込み中…</p></div></div>
+
       <div id="ghPanelImport" class="hidden">
         <div class="gh-section">
           <h3>元データの取込</h3>
@@ -3339,7 +3368,7 @@
 
       <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
-          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.5.1</h3>
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.6.0</h3>
           <div class="gh-note" style="font-size:0.92rem; color:inherit;">
             <p><b>毎年の手順</b></p>
             <ol style="line-height:1.9;">
@@ -3356,6 +3385,7 @@
               <li>自由記述は「自由記述」タブで確認できます。基準年度に記述がある設問だけが件数付きで表示されます（生徒・保護者・教職員とも同じ扱いです）。学年のチェックとキーワードで絞り込み、元データ順／学年順／クラス順／記述の長さ順に並び替えできます。「🖨 自由記述を印刷」は表示中の設問を現在の絞り込み・並び順のまま、「🖨 全設問を印刷」は記述がある全設問をまとめてA4で印刷します。</li>
               <li>教職員の大項目・行動項目・表示順は、「データ取込・管理」タブの「教職員対応表」で編集権限のある先生が変更できます。設問が増減した場合はここで対応表を直してください。</li>
               <li>同じ対象・年度を取り込み直すと上書き確認が出ます。教職員データが後から出た場合も、その時点で取り込めば3年比較に加わります。</li>
+              <li>「🔄 PDCA」タブでは、8つの大項目（＋全体共通）について、関連するアンケート結果を見ながらCheck・目標到達度・実際到達度・Actionを入力できます。閲覧は全先生可、コメント編集はadmin・評価編集・PDCA編集（ユーザー一覧管理で「🔄PDCA編集」）の先生のみ、構成（小項目・評価指標・Do・担当者・紐づけ）の編集と年度作成はadminのみです。結果表示は「関連絞り」（既定）と「全部ON」を切り替えられます。完成Word（A3横）のダウンロードと、Plan/Do入りWordの取り込み（admin）もできます。</li>
               <li>閲覧・印刷・Excelダウンロードは全先生が利用できます。データの取込・削除、母数の入力、表紙情報・教職員対応表の変更は編集権限のある先生だけができます（admin、またはユーザー一覧管理で「📊評価編集」にチェックが付いた先生）。編集権限がない先生の画面には「データ取込・管理」タブと母数の入力欄は表示されません。</li>
             </ul>
           </div>
@@ -3399,6 +3429,7 @@
               <th title="訂正願：取込・修正・削除・名称変更（編集担当）">📝編集</th><th title="訂正願：全教員分を閲覧">📝全閲覧</th>
               <th title="教務権限：時間割変更ソフトONBIN（記録編集・時間割管理）、時間割作成ソフトSONTAKU、教室予約ソフトおさえとくんです（一括登録・管理）">🕐教務</th>
               <th title="学校評価アンケート集計ソフト：編集（取込・母数・表紙設定）">📊評価編集</th>
+              <th title="学校評価アンケート集計ソフト：PDCAのCheck・到達度・Action入力">🔄PDCA編集</th>
               <th title="admin：全アプリの全権限＋ユーザー一覧管理・タイル並び順／名称編集">⚙️admin</th>
               <th>アンケート表記</th><th>表記2</th>
               <th id="usersDeleteColHeader" style="width: 65px;">削除</th>
@@ -8052,7 +8083,7 @@
     }
 
     // D列文字列 -> 権限フラグへ分解（kyoumu/hyoka含む。未知トークンは保持する）
-    const KNOWN_ROLE_TOKENS = ['admin','admin0','admin1','admin2','survey:edit','survey:all','survey:view','exam:edit','correction:edit','correction:all','correction:view','kyoumu','hyoka'];
+    const KNOWN_ROLE_TOKENS = ['admin','admin0','admin1','admin2','survey:edit','survey:all','survey:view','exam:edit','correction:edit','correction:all','correction:view','kyoumu','hyoka','pdca'];
     function roleTokens(roleStr) {
       return String(roleStr || '').split(/[,、，\s ]+/).map(t => t.trim()).filter(t => t.length > 0);
     }
@@ -8068,7 +8099,8 @@
       const correctionAll = admin || correctionEdit || exec || tokens.includes('correction:all') || tokens.includes('correction:view');
       const kyoumu = admin || tokens.includes('kyoumu');
       const hyoka = admin || tokens.includes('hyoka');
-      return { admin, surveyEdit, surveyAll, examEdit, correctionEdit, correctionAll, kyoumu, hyoka };
+      const pdca = admin || tokens.includes('pdca');
+      return { admin, surveyEdit, surveyAll, examEdit, correctionEdit, correctionAll, kyoumu, hyoka, pdca };
     }
     // フラグ -> D列保存文字列（未知トークン exec/chief等 は元のまま残す）
     function flagsToRoleStr(f, originalRole) {
@@ -8082,17 +8114,18 @@
       if (f.correctionAll) tags.push('correction:all');
       if (f.kyoumu) tags.push('kyoumu');
       if (f.hyoka) tags.push('hyoka');
+      if (f.pdca) tags.push('pdca');
       return tags.concat(keep).join(',');
     }
     const PRESET_MAP = {
-      default: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false },
-      admin: { admin:true, surveyEdit:true, surveyAll:true, examEdit:true, correctionEdit:true, correctionAll:true, kyoumu:true, hyoka:true },
-      exec: { admin:false, surveyEdit:false, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:true, kyoumu:false, hyoka:false },
-      chief: { admin:false, surveyEdit:false, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false },
-      survey: { admin:false, surveyEdit:true, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false },
-      exam: { admin:false, surveyEdit:false, surveyAll:false, examEdit:true, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false },
-      correction: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:true, correctionAll:true, kyoumu:false, hyoka:false },
-      kyoumu: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:true, hyoka:false }
+      default: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false, pdca:false },
+      admin: { admin:true, surveyEdit:true, surveyAll:true, examEdit:true, correctionEdit:true, correctionAll:true, kyoumu:true, hyoka:true, pdca:true },
+      exec: { admin:false, surveyEdit:false, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:true, kyoumu:false, hyoka:false, pdca:false },
+      chief: { admin:false, surveyEdit:false, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false, pdca:false },
+      survey: { admin:false, surveyEdit:true, surveyAll:true, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false, pdca:false },
+      exam: { admin:false, surveyEdit:false, surveyAll:false, examEdit:true, correctionEdit:false, correctionAll:false, kyoumu:false, hyoka:false, pdca:false },
+      correction: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:true, correctionAll:true, kyoumu:false, hyoka:false, pdca:false },
+      kyoumu: { admin:false, surveyEdit:false, surveyAll:false, examEdit:false, correctionEdit:false, correctionAll:false, kyoumu:true, hyoka:false, pdca:false }
     };
     const PERM_COLS = [
       ['surveyEdit','📊編集','授業アンケート：データのアップロード・削除・名称変更（編集担当）'],
@@ -8102,6 +8135,7 @@
       ['correctionAll','📝全閲覧','訂正願：全教員分を閲覧'],
       ['kyoumu','🕐教務','教務権限：時間割変更ソフトONBIN（記録編集・時間割管理）、時間割作成ソフトSONTAKU、教室予約ソフトおさえとくんです（一括登録・管理）'],
       ['hyoka','📊評価編集','学校評価アンケート集計ソフト：編集（取込・母数・表紙設定）'],
+      ['pdca','🔄PDCA編集','学校評価アンケート集計ソフト：PDCAのCheck・到達度・Action入力'],
       ['admin','⚙️admin','admin：全アプリの全権限＋ユーザー一覧管理・タイル並び順／名称編集']
     ];
     function renderUsersTable() {
@@ -8141,8 +8175,9 @@
           const i = Number(e.target.dataset.presetIdx);
           const preset = PRESET_MAP[e.target.value];
           if (!preset) return;
-          // 学校評価編集(hyoka)はプリセットで消さない（adminプリセットのみON）
-          const merged = { ...preset, hyoka: preset.admin ? true : roleStrToFlags(userListCache[i].role).hyoka };
+          // 学校評価編集(hyoka)・PDCA編集(pdca)はプリセットで消さない（adminプリセットのみON）
+          const curFlags = roleStrToFlags(userListCache[i].role);
+          const merged = { ...preset, hyoka: preset.admin ? true : curFlags.hyoka, pdca: preset.admin ? true : curFlags.pdca };
           // 管理職/主任プリセットはトークンも付ける
           let role = flagsToRoleStr(merged, userListCache[i].role);
           const toks = roleTokens(role).filter(t => !['exec','chief','管理職','主任'].includes(t.toLowerCase()));
@@ -14584,8 +14619,313 @@ function ghTeacherSpans(rows) {
   return spans;
 }
 
-    // ============================================================
-    // 学校評価アンケート集計ソフト v1.5.1（全教員閲覧可・編集はhyoka権限）
+// ---- PDCA（gh_pdca_core.js取り込み） ----
+// 学校評価PDCA コアロジック（純関数・定数集／nodeテスト対象）
+// 後で gh_core.js へ verbatim 取り込みされる前提のため、外部依存・DOM・通信は一切使わない。
+// 資料: PDCA.xlsx（大項目1〜8・担当者）、PDCA紐づけ案.md（全設問の紐づけ確定表）
+// 設問数: 生徒24問・保護者24問（うち22〜24は自由記述）・教職員40問 = 88問
+
+// 大項目。no=1〜8 は PDCA.xlsx の文言通り（先頭の番号表記を除く）。
+// no=9「全体共通」は 2026-12-17 KMP決定で新設（担当者なし）。
+const GH_PDCA_MAJORS = [
+  { no: 1, title: 'カトリック精神のもと，教職員全員で「宗教教育」を進める。', owner: '宗教部長' },
+  { no: 2, title: '相手への敬意，相手を思いやる気持ちから生まれるマナーの実践。', owner: '生徒指導部長' },
+  { no: 3, title: '学習における授業を第一とし，教科指導力のアップから生徒・教員が共に伸びる。', owner: '教務部長' },
+  { no: 4, title: '生徒一人ひとりの自己実現のサポートとしての進路指導を実践する。', owner: '進路指導部長' },
+  { no: 5, title: '保護者との密な連絡と意思疎通を図る。', owner: '教頭・教頭補佐' },
+  { no: 6, title: '生徒を大切にするこまやかで温かい生徒対応をする。', owner: '人権教育・生徒指導部' },
+  { no: 7, title: '生徒会活動が生徒たちの自主的な活動の場になるよう指導する。', owner: '生徒会' },
+  { no: 8, title: '大学入試改革や新指導要領への対応をいち早く取り組み実践する。', owner: '進路指導部長' },
+  { no: 9, title: '全体共通', owner: '' },
+];
+
+// PDCAの状態コードと表示ラベル（ghPdcaStatusLabel 参照）
+const GH_PDCA_STATUSES = [
+  { value: 'not_started', label: '未着手' },
+  { value: 'in_progress', label: '入力中' },
+  { value: 'done', label: '完了' },
+];
+
+// 設問→大項目 紐づけ初期値。1行=1紐づけ（1設問が複数行になることがある）。
+// role: '主'（紐づけ表の括弧外）／'副'（括弧内）。「3・8」は両方とも主。
+// majorNo=9 は全体共通。text は設問要旨（表示・確認用。正式な設問文は取込データ側を優先すること）。
+// 保護者22〜24は自由記述だが target は '保護者' のまま。
+const GH_PDCA_MAPPING_DEFAULT = [
+  // 生徒
+  { target: '生徒', no: 1, majorNo: 3, role: '主', text: '授業はチャイムで始まりチャイムで終わる' },
+  { target: '生徒', no: 2, majorNo: 3, role: '主', text: '静かで落ち着いた雰囲気で授業を始める' },
+  { target: '生徒', no: 2, majorNo: 2, role: '副', text: '静かで落ち着いた雰囲気で授業を始める' },
+  { target: '生徒', no: 3, majorNo: 3, role: '主', text: '板書や資料が分かりやすく工夫されている' },
+  { target: '生徒', no: 4, majorNo: 3, role: '主', text: '先生の話し方・説明が分かりやすい' },
+  { target: '生徒', no: 5, majorNo: 3, role: '主', text: 'プリントや教材が適切に使われ理解に役立つ' },
+  { target: '生徒', no: 6, majorNo: 3, role: '主', text: '生徒の理解度を確認しながら授業を進める' },
+  { target: '生徒', no: 6, majorNo: 6, role: '副', text: '生徒の理解度を確認しながら授業を進める' },
+  { target: '生徒', no: 7, majorNo: 3, role: '主', text: '主体的・対話的で深い学びを取り入れている' },
+  { target: '生徒', no: 7, majorNo: 8, role: '主', text: '主体的・対話的で深い学びを取り入れている' },
+  { target: '生徒', no: 8, majorNo: 2, role: '主', text: '学習にふさわしくない態度への適切な指導' },
+  { target: '生徒', no: 8, majorNo: 3, role: '主', text: '学習にふさわしくない態度への適切な指導' },
+  { target: '生徒', no: 9, majorNo: 3, role: '主', text: '定着に役立つ情報・課題が与えられている' },
+  { target: '生徒', no: 9, majorNo: 4, role: '副', text: '定着に役立つ情報・課題が与えられている' },
+  { target: '生徒', no: 10, majorNo: 3, role: '主', text: '授業から先生の熱意が伝わる' },
+  { target: '生徒', no: 10, majorNo: 6, role: '副', text: '授業から先生の熱意が伝わる' },
+  { target: '生徒', no: 11, majorNo: 4, role: '主', text: '授業が高校・大学進学に役立つ' },
+  { target: '生徒', no: 11, majorNo: 3, role: '主', text: '授業が高校・大学進学に役立つ' },
+  { target: '生徒', no: 12, majorNo: 4, role: '主', text: '生き方や将来の進路を考える機会' },
+  { target: '生徒', no: 12, majorNo: 1, role: '副', text: '生き方や将来の進路を考える機会' },
+  { target: '生徒', no: 13, majorNo: 6, role: '主', text: '学校に自分の居場所がある' },
+  { target: '生徒', no: 13, majorNo: 1, role: '副', text: '学校に自分の居場所がある' },
+  { target: '生徒', no: 14, majorNo: 1, role: '主', text: '命の大切さについての指導' },
+  { target: '生徒', no: 14, majorNo: 6, role: '主', text: '命の大切さについての指導' },
+  { target: '生徒', no: 15, majorNo: 1, role: '主', text: '悩み事を相談できる友達や先生がいる' },
+  { target: '生徒', no: 15, majorNo: 6, role: '主', text: '悩み事を相談できる友達や先生がいる' },
+  { target: '生徒', no: 15, majorNo: 5, role: '副', text: '悩み事を相談できる友達や先生がいる' },
+  { target: '生徒', no: 16, majorNo: 6, role: '主', text: '学校生活が楽しく有意義で満足' },
+  { target: '生徒', no: 16, majorNo: 1, role: '主', text: '学校生活が楽しく有意義で満足' },
+  { target: '生徒', no: 17, majorNo: 1, role: '主', text: '良い友人関係を築けている' },
+  { target: '生徒', no: 17, majorNo: 6, role: '主', text: '良い友人関係を築けている' },
+  { target: '生徒', no: 17, majorNo: 2, role: '副', text: '良い友人関係を築けている' },
+  { target: '生徒', no: 18, majorNo: 5, role: '主', text: 'よい学校になるよう先生同士が協力' },
+  { target: '生徒', no: 18, majorNo: 6, role: '副', text: 'よい学校になるよう先生同士が協力' },
+  { target: '生徒', no: 19, majorNo: 9, role: '主', text: '学校の施設や設備に満足' },
+  { target: '生徒', no: 20, majorNo: 7, role: '主', text: '学校行事・生徒会活動・部活動への積極的参加' },
+  { target: '生徒', no: 21, majorNo: 3, role: '主', text: '生徒がまじめに授業に取り組む' },
+  { target: '生徒', no: 21, majorNo: 2, role: '副', text: '生徒がまじめに授業に取り組む' },
+  { target: '生徒', no: 22, majorNo: 2, role: '主', text: '学校のルールやマナーを守る' },
+  { target: '生徒', no: 23, majorNo: 1, role: '主', text: '他人へのやさしさや思いやり' },
+  { target: '生徒', no: 23, majorNo: 2, role: '主', text: '他人へのやさしさや思いやり' },
+  { target: '生徒', no: 23, majorNo: 6, role: '主', text: '他人へのやさしさや思いやり' },
+  { target: '生徒', no: 24, majorNo: 7, role: '主', text: 'ボランティア活動への積極的取組' },
+  { target: '生徒', no: 24, majorNo: 1, role: '主', text: 'ボランティア活動への積極的取組' },
+  // 保護者
+  { target: '保護者', no: 1, majorNo: 1, role: '主', text: 'キリスト教的価値観のもと建学の精神・教育方針を伝えている' },
+  { target: '保護者', no: 2, majorNo: 5, role: '主', text: '保護者が学校へ来る機会・行事を設けている' },
+  { target: '保護者', no: 2, majorNo: 7, role: '副', text: '保護者が学校へ来る機会・行事を設けている' },
+  { target: '保護者', no: 3, majorNo: 5, role: '主', text: '保護者からの相談への適切な対応' },
+  { target: '保護者', no: 3, majorNo: 6, role: '副', text: '保護者からの相談への適切な対応' },
+  { target: '保護者', no: 4, majorNo: 5, role: '主', text: '生徒の安全への配慮' },
+  { target: '保護者', no: 4, majorNo: 6, role: '主', text: '生徒の安全への配慮' },
+  { target: '保護者', no: 5, majorNo: 6, role: '主', text: '賢明の生徒は学校生活が楽しそうだ' },
+  { target: '保護者', no: 5, majorNo: 1, role: '主', text: '賢明の生徒は学校生活が楽しそうだ' },
+  { target: '保護者', no: 6, majorNo: 7, role: '主', text: 'クラブ活動等の指導で生徒を育てている' },
+  { target: '保護者', no: 6, majorNo: 6, role: '副', text: 'クラブ活動等の指導で生徒を育てている' },
+  { target: '保護者', no: 7, majorNo: 9, role: '主', text: '教育施設・設備が整っている' },
+  { target: '保護者', no: 8, majorNo: 5, role: '主', text: '教育内容・教育活動の情報発信' },
+  { target: '保護者', no: 8, majorNo: 3, role: '副', text: '教育内容・教育活動の情報発信' },
+  { target: '保護者', no: 9, majorNo: 5, role: '主', text: '進路についての情報発信' },
+  { target: '保護者', no: 9, majorNo: 4, role: '主', text: '進路についての情報発信' },
+  { target: '保護者', no: 10, majorNo: 3, role: '主', text: '主体的・対話的で深い学びを行っていることを知っている' },
+  { target: '保護者', no: 10, majorNo: 8, role: '主', text: '主体的・対話的で深い学びを行っていることを知っている' },
+  { target: '保護者', no: 10, majorNo: 5, role: '副', text: '主体的・対話的で深い学びを行っていることを知っている' },
+  { target: '保護者', no: 11, majorNo: 6, role: '主', text: '学校カウンセラーを置いていることを知っている' },
+  { target: '保護者', no: 11, majorNo: 5, role: '主', text: '学校カウンセラーを置いていることを知っている' },
+  { target: '保護者', no: 11, majorNo: 1, role: '副', text: '学校カウンセラーを置いていることを知っている' },
+  { target: '保護者', no: 12, majorNo: 2, role: '主', text: '賢明の生徒は挨拶が良くできている' },
+  { target: '保護者', no: 13, majorNo: 5, role: '主', text: '生徒に関する連絡を確実に保護者へしている' },
+  { target: '保護者', no: 14, majorNo: 2, role: '主', text: '学校の生徒指導方針を理解している' },
+  { target: '保護者', no: 14, majorNo: 5, role: '主', text: '学校の生徒指導方針を理解している' },
+  { target: '保護者', no: 15, majorNo: 1, role: '主', text: '生き方を教え、豊かな心を持つ生徒を育てている' },
+  { target: '保護者', no: 15, majorNo: 6, role: '主', text: '生き方を教え、豊かな心を持つ生徒を育てている' },
+  { target: '保護者', no: 15, majorNo: 4, role: '副', text: '生き方を教え、豊かな心を持つ生徒を育てている' },
+  { target: '保護者', no: 16, majorNo: 1, role: '主', text: 'いのちを大切にする心を育てようとしている' },
+  { target: '保護者', no: 16, majorNo: 6, role: '主', text: 'いのちを大切にする心を育てようとしている' },
+  { target: '保護者', no: 17, majorNo: 6, role: '主', text: '健康に対する指導' },
+  { target: '保護者', no: 18, majorNo: 2, role: '主', text: '生活指導やモラル教育をしっかり行っている' },
+  { target: '保護者', no: 18, majorNo: 1, role: '副', text: '生活指導やモラル教育をしっかり行っている' },
+  { target: '保護者', no: 18, majorNo: 6, role: '副', text: '生活指導やモラル教育をしっかり行っている' },
+  { target: '保護者', no: 19, majorNo: 7, role: '主', text: '学校行事の内容が充実している' },
+  { target: '保護者', no: 19, majorNo: 1, role: '副', text: '学校行事の内容が充実している' },
+  { target: '保護者', no: 19, majorNo: 6, role: '副', text: '学校行事の内容が充実している' },
+  { target: '保護者', no: 20, majorNo: 7, role: '主', text: '生徒会活動が活発である' },
+  { target: '保護者', no: 21, majorNo: 5, role: '主', text: '宿泊行事が子どもにとって有意義' },
+  { target: '保護者', no: 21, majorNo: 6, role: '主', text: '宿泊行事が子どもにとって有意義' },
+  { target: '保護者', no: 22, majorNo: 9, role: '主', text: '自由記述：45分7限授業と前期後期制' },
+  { target: '保護者', no: 23, majorNo: 9, role: '主', text: '自由記述：チャレンジタイム' },
+  { target: '保護者', no: 24, majorNo: 9, role: '主', text: '自由記述：学校生活や教育活動全般' },
+  // 教職員
+  { target: '教職員', no: 1, majorNo: 9, role: '主', text: '学校・学年の年間目標に向けた計画作成と実践' },
+  { target: '教職員', no: 2, majorNo: 6, role: '主', text: '公平に扱い、全員に声をかけ、ほめて育てる' },
+  { target: '教職員', no: 2, majorNo: 1, role: '副', text: '公平に扱い、全員に声をかけ、ほめて育てる' },
+  { target: '教職員', no: 2, majorNo: 2, role: '副', text: '公平に扱い、全員に声をかけ、ほめて育てる' },
+  { target: '教職員', no: 3, majorNo: 1, role: '主', text: '朝礼・終礼で祈り、聖歌、沈黙を大切にする' },
+  { target: '教職員', no: 4, majorNo: 1, role: '主', text: '宗教行事・創立者の精神を学び生徒へ伝える' },
+  { target: '教職員', no: 5, majorNo: 9, role: '主', text: '生徒の個人情報管理と取扱いへの配慮' },
+  { target: '教職員', no: 6, majorNo: 1, role: '主', text: '人権に配慮した指導・勧告・助言' },
+  { target: '教職員', no: 6, majorNo: 6, role: '主', text: '人権に配慮した指導・勧告・助言' },
+  { target: '教職員', no: 6, majorNo: 2, role: '副', text: '人権に配慮した指導・勧告・助言' },
+  { target: '教職員', no: 7, majorNo: 3, role: '主', text: '学期ごとの学習指導計画の作成・提示・点検' },
+  { target: '教職員', no: 7, majorNo: 8, role: '副', text: '学期ごとの学習指導計画の作成・提示・点検' },
+  { target: '教職員', no: 8, majorNo: 3, role: '主', text: '単元目標、取組方、到達度の測り方を示す' },
+  { target: '教職員', no: 8, majorNo: 8, role: '副', text: '単元目標、取組方、到達度の測り方を示す' },
+  { target: '教職員', no: 9, majorNo: 3, role: '主', text: 'チャイム前に教室に入る' },
+  { target: '教職員', no: 9, majorNo: 2, role: '主', text: 'チャイム前に教室に入る' },
+  { target: '教職員', no: 10, majorNo: 2, role: '主', text: '授業前後の挨拶がしっかりできている' },
+  { target: '教職員', no: 10, majorNo: 3, role: '主', text: '授業前後の挨拶がしっかりできている' },
+  { target: '教職員', no: 11, majorNo: 3, role: '主', text: '主体的・対話的で深い学びなど新しい授業方法の工夫' },
+  { target: '教職員', no: 11, majorNo: 8, role: '主', text: '主体的・対話的で深い学びなど新しい授業方法の工夫' },
+  { target: '教職員', no: 12, majorNo: 3, role: '主', text: '読みやすく分かりやすい板書' },
+  { target: '教職員', no: 13, majorNo: 3, role: '主', text: '生徒に分かりやすい話し方' },
+  { target: '教職員', no: 14, majorNo: 3, role: '主', text: '重点項目の強調と授業ポイントのまとめの工夫' },
+  { target: '教職員', no: 15, majorNo: 3, role: '主', text: '小テスト・課題など学習目標へ近づける工夫' },
+  { target: '教職員', no: 15, majorNo: 4, role: '副', text: '小テスト・課題など学習目標へ近づける工夫' },
+  { target: '教職員', no: 16, majorNo: 3, role: '主', text: '生徒の反応・理解度を確認して授業改善' },
+  { target: '教職員', no: 16, majorNo: 6, role: '副', text: '生徒の反応・理解度を確認して授業改善' },
+  { target: '教職員', no: 17, majorNo: 3, role: '主', text: '個々の学力・能力に応じた教材・課題' },
+  { target: '教職員', no: 17, majorNo: 6, role: '主', text: '個々の学力・能力に応じた教材・課題' },
+  { target: '教職員', no: 17, majorNo: 4, role: '副', text: '個々の学力・能力に応じた教材・課題' },
+  { target: '教職員', no: 18, majorNo: 2, role: '主', text: '服装・授業態度、私語・居眠りへの指導' },
+  { target: '教職員', no: 18, majorNo: 3, role: '主', text: '服装・授業態度、私語・居眠りへの指導' },
+  { target: '教職員', no: 19, majorNo: 3, role: '主', text: 'テスト結果に基づく指導' },
+  { target: '教職員', no: 19, majorNo: 4, role: '主', text: 'テスト結果に基づく指導' },
+  { target: '教職員', no: 20, majorNo: 2, role: '主', text: '自ら挨拶・丁寧な言葉遣い・時間厳守を実践' },
+  { target: '教職員', no: 20, majorNo: 1, role: '副', text: '自ら挨拶・丁寧な言葉遣い・時間厳守を実践' },
+  { target: '教職員', no: 21, majorNo: 2, role: '主', text: '集団行動における適切な指示' },
+  { target: '教職員', no: 21, majorNo: 7, role: '副', text: '集団行動における適切な指示' },
+  { target: '教職員', no: 22, majorNo: 2, role: '主', text: '現場での清掃指導' },
+  { target: '教職員', no: 22, majorNo: 6, role: '副', text: '現場での清掃指導' },
+  { target: '教職員', no: 23, majorNo: 7, role: '主', text: '学校・学年行事で進んで役割を果たす' },
+  { target: '教職員', no: 23, majorNo: 5, role: '副', text: '学校・学年行事で進んで役割を果たす' },
+  { target: '教職員', no: 24, majorNo: 5, role: '主', text: '欠席確認や健康・生活・学習面の迅速な連絡' },
+  { target: '教職員', no: 24, majorNo: 6, role: '主', text: '欠席確認や健康・生活・学習面の迅速な連絡' },
+  { target: '教職員', no: 25, majorNo: 5, role: '主', text: '保護者への学年・クラブ行事等の案内' },
+  { target: '教職員', no: 25, majorNo: 7, role: '副', text: '保護者への学年・クラブ行事等の案内' },
+  { target: '教職員', no: 26, majorNo: 2, role: '主', text: '後片付け・整理整頓の指導と確認' },
+  { target: '教職員', no: 26, majorNo: 6, role: '副', text: '後片付け・整理整頓の指導と確認' },
+  { target: '教職員', no: 27, majorNo: 9, role: '主', text: '他者にも分かる記録とマニュアル作成' },
+  { target: '教職員', no: 28, majorNo: 9, role: '主', text: '諸表簿の整理・点検と正確な記録' },
+  { target: '教職員', no: 29, majorNo: 6, role: '主', text: '非常時を含めた生徒の健康・安全への配慮' },
+  { target: '教職員', no: 29, majorNo: 2, role: '副', text: '非常時を含めた生徒の健康・安全への配慮' },
+  { target: '教職員', no: 29, majorNo: 5, role: '副', text: '非常時を含めた生徒の健康・安全への配慮' },
+  { target: '教職員', no: 30, majorNo: 9, role: '主', text: '教室等管理区域の見回り、整理整頓、戸締り' },
+  { target: '教職員', no: 31, majorNo: 9, role: '主', text: '職員室など身の回りの整理整頓' },
+  { target: '教職員', no: 32, majorNo: 5, role: '主', text: '管理職への報告・連絡・相談' },
+  { target: '教職員', no: 33, majorNo: 8, role: '主', text: '探究心・事務能力を高め、自己改善に努める' },
+  { target: '教職員', no: 33, majorNo: 3, role: '副', text: '探究心・事務能力を高め、自己改善に努める' },
+  { target: '教職員', no: 34, majorNo: 3, role: '主', text: '大学入試問題を解くなど教科指導力向上' },
+  { target: '教職員', no: 34, majorNo: 8, role: '主', text: '大学入試問題を解くなど教科指導力向上' },
+  { target: '教職員', no: 34, majorNo: 4, role: '主', text: '大学入試問題を解くなど教科指導力向上' },
+  { target: '教職員', no: 35, majorNo: 8, role: '主', text: '長期休業中の計画作成と自己研修' },
+  { target: '教職員', no: 35, majorNo: 3, role: '副', text: '長期休業中の計画作成と自己研修' },
+  { target: '教職員', no: 36, majorNo: 8, role: '主', text: '研修内容の報告と他教員との共有' },
+  { target: '教職員', no: 36, majorNo: 5, role: '主', text: '研修内容の報告と他教員との共有' },
+  { target: '教職員', no: 36, majorNo: 3, role: '副', text: '研修内容の報告と他教員との共有' },
+  { target: '教職員', no: 37, majorNo: 8, role: '主', text: '大学入試改革・新指導要領の情報収集と研修' },
+  { target: '教職員', no: 38, majorNo: 5, role: '主', text: '情報共有し、チームとして問題に対応' },
+  { target: '教職員', no: 38, majorNo: 6, role: '副', text: '情報共有し、チームとして問題に対応' },
+  { target: '教職員', no: 39, majorNo: 7, role: '主', text: 'クラブ・委員会活動の計画、記録、次年度活用' },
+  { target: '教職員', no: 40, majorNo: 7, role: '主', text: 'クラブ・委員会活動への助言・指導' },
+  { target: '教職員', no: 40, majorNo: 6, role: '副', text: 'クラブ・委員会活動への助言・指導' },
+];
+
+// 対象の表示順（並び替え用。gh_core.js の GH_TARGETS と同順だが、単体でも動くようここで持つ）
+const GH_PDCA_TARGET_ORDER = ['生徒', '保護者', '教職員'];
+
+// 指定大項目（9=全体共通を含む）に紐づく設問一覧。
+// mapping: [{target, no, majorNo, role, ...}]（GH_PDCA_MAPPING_DEFAULT 形式）
+// 戻り値: [{target, no, role}]。主を先に、次に副。各群内は対象順（生徒→保護者→教職員）→設問番号順。
+// 同じ設問が主・副の両方で重複登録されていても、そのまま両方返す（重複除去はしない）。
+function ghPdcaMappingFor(mapping, majorNo) {
+  const targetMajor = Number(majorNo);
+  const roleRank = { '主': 0, '副': 1 };
+  return (mapping || [])
+    .filter(r => r && Number(r.majorNo) === targetMajor)
+    .map(r => ({ target: r.target, no: Number(r.no), role: r.role }))
+    .sort((a, b) =>
+      ((roleRank[a.role] != null ? roleRank[a.role] : 2) - (roleRank[b.role] != null ? roleRank[b.role] : 2)) ||
+      (GH_PDCA_TARGET_ORDER.indexOf(a.target) - GH_PDCA_TARGET_ORDER.indexOf(b.target)) ||
+      (a.no - b.no));
+}
+
+// 全設問に「この大項目に関連するか」を付けて返す（全部ON／関連絞りの両対応用）。
+// mapping: [{target, no, majorNo, role, ...}]
+// allQuestions: [{target, no, text}]（全対象・全設問。順序はそのまま保持する）
+// 戻り値: [{target, no, text, related, role}]
+//   related: その大項目に主または副で紐づいていれば true
+//   role: '主'／'副'／null（未関連）。主・副の両方に登録がある場合は '主' を優先する。
+// 使い方: 「全部ON」は戻り値をそのまま表示、「関連絞り」は related のものだけ表示する。
+//         関連設問を先頭に寄せたい場合は呼び出し側で related 降順に安定ソートすること。
+function ghPdcaRelatedQuestions(mapping, majorNo, allQuestions) {
+  const targetMajor = Number(majorNo);
+  const roleByKey = {};
+  (mapping || []).forEach(r => {
+    if (!r || Number(r.majorNo) !== targetMajor) return;
+    const key = r.target + '|' + Number(r.no);
+    if (r.role === '主' || !roleByKey[key]) roleByKey[key] = r.role;
+  });
+  return (allQuestions || []).map(q => {
+    const role = roleByKey[q.target + '|' + Number(q.no)] || null;
+    return { target: q.target, no: Number(q.no), text: q.text, related: !!role, role: role };
+  });
+}
+
+// 肯定率%（①+② の割合、小数1桁）。回答0件・不正入力は null。
+// countsRow: [①, ②, ③, ④] の件数配列。集計行オブジェクト {c:[...]} / {counts:[...]} でも可。
+// 丸めは gh_core.js の ghPct と同じ（Math.round(1000*n/total)/10）。
+function ghPdcaPositiveRate(countsRow) {
+  let c = countsRow;
+  if (c && !Array.isArray(c)) c = c.c || c.counts;
+  if (!Array.isArray(c)) return null;
+  const nums = [0, 1, 2, 3].map(i => {
+    const v = Number(c[i]);
+    return (isFinite(v) && v > 0) ? v : 0;
+  });
+  const total = nums[0] + nums[1] + nums[2] + nums[3];
+  if (!total) return null;
+  return Math.round(1000 * (nums[0] + nums[1]) / total) / 10;
+}
+
+// PDCA構成（大項目＋小項目）の検証。問題なければ null、あれば最初のエラーメッセージ文字列。
+// majors: [{no, title, owner}]（GH_PDCA_MAJORS 形式。no は1〜9の整数・重複なし、title 必須、owner は空可）
+// items:  [{majorNo, subNo, ...}] 小項目。majorNo は majors に存在すること。
+//         subNo は1〜4の整数で、同一大項目内で重複なし（＝各大項目の小項目は最大4件）。
+// majors に1〜9が全て揃っているかまでは要求しない（部分検証にも使えるようにするため）。
+// 小項目のタイトル等の有無はここでは見ない（下書き保存を妨げないため）。
+function ghPdcaValidateStructure(majors, items) {
+  if (!Array.isArray(majors) || !majors.length) return '大項目がありません。';
+  const majorNos = {};
+  for (const m of majors) {
+    const no = Number(m && m.no);
+    if (!no || no !== Math.floor(no) || no < 1 || no > 9) return '大項目番号は1〜9の整数で入力してください。';
+    if (majorNos[no]) return '大項目番号 ' + no + ' が重複しています。';
+    majorNos[no] = true;
+    if (!String((m && m.title) || '').trim()) return '大項目' + no + 'のタイトルが未入力です。';
+  }
+  if (items == null) return null;
+  if (!Array.isArray(items)) return '小項目の形式が不正です。';
+  const seen = {};
+  const perMajor = {};
+  for (const it of items) {
+    const majorNo = Number(it && it.majorNo);
+    const subNo = Number(it && it.subNo);
+    if (!majorNos[majorNo]) return '小項目の大項目番号 ' + (it && it.majorNo) + ' が大項目に存在しません。';
+    if (!subNo || subNo !== Math.floor(subNo) || subNo < 1 || subNo > 4) {
+      return '大項目' + majorNo + 'の小項目番号は1〜4の整数で入力してください。';
+    }
+    const key = majorNo + '-' + subNo;
+    if (seen[key]) return '大項目' + majorNo + 'の小項目番号 ' + subNo + ' が重複しています。';
+    seen[key] = true;
+    perMajor[majorNo] = (perMajor[majorNo] || 0) + 1;
+    if (perMajor[majorNo] > 4) return '大項目' + majorNo + 'の小項目は最大4件までです。';
+  }
+  return null;
+}
+
+// 状態コード → 表示ラベル。'not_started'／0／''／null／未定義値 → '未着手'、
+// 'in_progress'（'draft' も可）／1 → '入力中'、'done'（'completed' も可）／2 → '完了'。
+// すでに日本語ラベルが入っている場合はそのまま返す。
+function ghPdcaStatusLabel(status) {
+  if (status === '未着手' || status === '入力中' || status === '完了') return status;
+  if (status === 'in_progress' || status === 'draft' || status === 1) return '入力中';
+  if (status === 'done' || status === 'completed' || status === 2) return '完了';
+  return '未着手';
+}
+
+// 小項目番号などの丸数字。1→①、2→②、3→③、4→④。範囲外は ''。
+function ghPdcaCircled(n) {
+  return ['', '①', '②', '③', '④'][Number(n)] || '';
+}
+
+// ============================================================
+    // 学校評価アンケート集計ソフト v1.6.0（全教員閲覧可・編集はhyoka権限、PDCA追加）
     // ============================================================
     const ghAppView = document.getElementById('ghAppView');
     let ghAvailable = {};   // target -> {year: respondents}
@@ -15548,8 +15888,1185 @@ function ghTeacherSpans(rows) {
         ghEl('ghPanelRecovery').classList.toggle('hidden', tab !== 'recovery');
         ghEl('ghPanelFree').classList.toggle('hidden', tab !== 'free');
         ghEl('ghPanelImport').classList.toggle('hidden', tab !== 'import');
+        ghEl('ghPanelPdca').classList.toggle('hidden', tab !== 'pdca');
+        if (tab === 'pdca' && !ghPdca) ghPdcaLoad();
       });
     });
+    // ============================================================
+    // 学校評価PDCA Word入出力（gh_pdca_word.js）
+    // ------------------------------------------------------------
+    // 後で gh_js.js へ verbatim 取り込みされる前提のモジュール。
+    // 依存はブラウザのグローバル JSZip（CDN）と DOMParser のみ。
+    // DOM 依存は ghPdcaParseWord の表解析部だけに閉じ込め、
+    // 分割ロジックと XML 生成は純粋関数として分離してある
+    // （Node でも検証できるようにするため）。
+    //
+    // データモデル:
+    //   { year, schoolName, principal,
+    //     majors: [ { no, title, owner,
+    //                 items: [ { subNo, indicator, doText, check,
+    //                            target, actual, action } ] } ] }
+    //   - no: 大項目番号（1〜8 の数値）
+    //   - title: Plan 重点目標
+    //   - owner: 担当者。2025形式の Word には列が無いため、
+    //     読み込み時は ''、書き出し時は出力しない（保持はアプリ側）。
+    //   - subNo: 小項目番号（①=1, ②=2, ...）
+    //   - indicator: Plan 評価指標 / doText: Do 具体的取組
+    //   - check: Check 自己診断 / target: 目標到達度
+    //   - actual: 実際到達度 / action: Action 今後の改善方策
+    //   - 各テキスト内の改行は段落区切りを表す。
+    // ============================================================
+
+    const GH_PDCA_W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const GH_PDCA_CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+    // 7列の列幅（mm）: 番号/重点目標/評価指標/Do/Check/到達度/Action
+    // 2025形式の実測（約7.5/41.5/60.9/77.6/99.8/29.9/76.8mm）に概ね一致。
+    // 合計393.5mmで、A3横・左右余白12mmの本文幅396mmより少し狭い。
+    const GH_PDCA_COL_MM = [7.5, 42, 60, 77, 100, 30, 77];
+    const GH_PDCA_HEADINGS = ['番号', '重点目標', '評価指標', '目標達成の為の具体的取組',
+        '自己診断・別紙：関係者評価', '目標到達度・実際到達度', '今後の改善方策'];
+    const GH_PDCA_FONT = 'ＭＳ 明朝';
+    const GH_PDCA_FONT_ASCII = 'MS Mincho';
+
+    // ---------- 小さな純粋ヘルパー ----------
+
+    // 小項目番号 → ①②③…（21以上は (21) 形式にフォールバック）
+    function ghPdcaCircledChar(subNo) {
+        const n = Number(subNo);
+        if (n >= 1 && n <= GH_PDCA_CIRCLED.length) return GH_PDCA_CIRCLED[n - 1];
+        return '(' + n + ')';
+    }
+
+    // 半角数字 → 全角数字（年度・大項目番号の表示用）
+    function ghPdcaFullWidthDigits(s) {
+        return String(s == null ? '' : s).replace(/[0-9]/g, function (c) {
+            return '０１２３４５６７８９'[Number(c)];
+        });
+    }
+
+    // 全角数字 → 半角数字（読み込み時の正規化用）
+    function ghPdcaHalfWidthDigits(s) {
+        return String(s == null ? '' : s).replace(/[０-９]/g, function (c) {
+            return String('０１２３４５６７８９'.indexOf(c));
+        });
+    }
+
+    // テキスト正規化: 行ごとに前後空白（全角空白含む）を落とし、
+    // 空行を除いて改行でつなぐ。段落の見た目上の空行・字下げは保持しない。
+    function ghPdcaNormalizeText(s) {
+        return String(s == null ? '' : s).replace(/\r\n?/g, '\n')
+            .split('\n')
+            .map(function (line) { return line.trim(); })
+            .filter(function (line) { return line !== ''; })
+            .join('\n');
+    }
+
+    // ①②③④…で小項目に分割する純粋関数。
+    //   入力: セルのテキスト（段落は改行区切り）
+    //   出力: [{ subNo, text }]（subNo 昇順、text に①等は含まない）
+    // 仕様:
+    //   - 丸数字は行頭・行中を問わず区切りとして扱う
+    //     （到達度セルの「①96% ②90%」のような横並びに対応するため。
+    //       その代わり本文中の丸数字の参照も区切りになってしまう点に注意）。
+    //   - 丸数字が無いテキストは小項目①として扱う。空なら []。
+    //   - 最初の丸数字より前のテキスト（前置き）:
+    //       最初が②以降なら、その前置きを①として扱う
+    //       （2025形式の大項目8 Action は①が無く、無番号段落＋②の形）。
+    //       最初が①なら、前置きは①の本文の冒頭に連結する。
+    //   - 同じ番号が複数回現れたら、改行で連結して1件にまとめる。
+    function ghPdcaSplitCircled(text) {
+        const s = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+        const re = /[①-⑳]/g;
+        const marks = [];
+        let m;
+        while ((m = re.exec(s)) !== null) {
+            marks.push({ index: m.index, subNo: GH_PDCA_CIRCLED.indexOf(m[0]) + 1 });
+        }
+        if (marks.length === 0) {
+            const t = ghPdcaNormalizeText(s);
+            return t ? [{ subNo: 1, text: t }] : [];
+        }
+        const byNo = {};
+        const order = [];
+        function add(subNo, chunk) {
+            const t = ghPdcaNormalizeText(chunk);
+            if (!Object.prototype.hasOwnProperty.call(byNo, subNo)) {
+                byNo[subNo] = t;
+                order.push(subNo);
+            } else if (t) {
+                byNo[subNo] = byNo[subNo] ? byNo[subNo] + '\n' + t : t;
+            }
+        }
+        const preamble = ghPdcaNormalizeText(s.slice(0, marks[0].index));
+        if (preamble) {
+            if (marks[0].subNo > 1) add(1, preamble);
+            else add(1, preamble + '\n' + s.slice(marks[0].index + 1,
+                marks.length > 1 ? marks[1].index : s.length));
+        }
+        for (let i = 0; i < marks.length; i++) {
+            if (i === 0 && preamble && marks[0].subNo === 1) continue; // 上で処理済み
+            const start = marks[i].index + 1;
+            const end = i + 1 < marks.length ? marks[i + 1].index : s.length;
+            add(marks[i].subNo, s.slice(start, end));
+        }
+        return order.sort(function (a, b) { return a - b; })
+            .map(function (subNo) { return { subNo: subNo, text: byNo[subNo] }; });
+    }
+
+    // 到達度セルのテキストを小項目ごとの目標／実際に分離する純粋関数。
+    //   出力: [{ subNo, target, actual }]（subNo 昇順）
+    // 対応する形:
+    //   (a) 2025形式: 「◆目標到達度\n①96% ②90%\n◆実際到達度\n①88% ②87%」
+    //       見出し（目標到達度／実際到達度）で区切ってから丸数字で分割する。
+    //       見出しより前に丸数字を含むテキストがあれば最初の見出し側に含める。
+    //   (b) 本モジュールの書き出し形式: 「① 目標：95％／実際：88％」
+    //       （区切りは ／ または改行。目標だけ／実際だけの形も可）
+    //   (c) 上記の区別が付かない場合は、丸数字で分割した各断片を
+    //       その小項目の target に入れ、actual は空にする
+    //       （丸数字も無ければ全文が①の target になる）。
+    function ghPdcaParseAttainment(text) {
+        const s = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+        // 見出しは「◆目標到達度」「目標到達度：」等の形を想定
+        // （全角山括弧は unicode エスケープで書く）
+        const headRe = /(?:◆|\u3010|\[)?\s*(目標到達度|実際到達度)\s*(?:\u3011|\]|[:：])?/g;
+        const heads = [];
+        let m;
+        while ((m = headRe.exec(s)) !== null) {
+            heads.push({ index: m.index, end: m.index + m[0].length,
+                kind: m[1] === '目標到達度' ? 'target' : 'actual' });
+        }
+        const byNo = {};
+        function slot(subNo) {
+            if (!byNo[subNo]) byNo[subNo] = { subNo: subNo, target: '', actual: '' };
+            return byNo[subNo];
+        }
+        if (heads.length > 0) {
+            const sections = { target: '', actual: '' };
+            const preamble = s.slice(0, heads[0].index);
+            for (let i = 0; i < heads.length; i++) {
+                const end = i + 1 < heads.length ? heads[i + 1].index : s.length;
+                let chunk = s.slice(heads[i].end, end);
+                if (i === 0 && /[①-⑳]/.test(preamble)) chunk = preamble + '\n' + chunk;
+                sections[heads[i].kind] += (sections[heads[i].kind] ? '\n' : '') + chunk;
+            }
+            ['target', 'actual'].forEach(function (kind) {
+                ghPdcaSplitCircled(sections[kind]).forEach(function (part) {
+                    slot(part.subNo)[kind] = part.text;
+                });
+            });
+        } else {
+            ghPdcaSplitCircled(s).forEach(function (part) {
+                const item = slot(part.subNo);
+                const both = part.text.match(
+                    /^目標\s*[:：]\s*([\s\S]*?)(?:\s*[／\/]\s*|\s*\n\s*)実際\s*[:：]\s*([\s\S]*)$/);
+                const targetOnly = part.text.match(/^目標\s*[:：]\s*([\s\S]*)$/);
+                const actualOnly = part.text.match(/^実際\s*[:：]\s*([\s\S]*)$/);
+                if (both) {
+                    item.target = ghPdcaNormalizeText(both[1]);
+                    item.actual = ghPdcaNormalizeText(both[2]);
+                } else if (targetOnly) {
+                    item.target = ghPdcaNormalizeText(targetOnly[1]);
+                } else if (actualOnly) {
+                    item.actual = ghPdcaNormalizeText(actualOnly[1]);
+                } else {
+                    item.target = part.text; // 区別が付かない場合は target に入れる
+                    item.actual = '';
+                }
+            });
+        }
+        return Object.keys(byNo).map(Number).sort(function (a, b) { return a - b; })
+            .map(function (subNo) { return byNo[subNo]; });
+    }
+
+    // ---------- Word 読み込み（DOM 依存はここだけ） ----------
+
+    function ghPdcaChildElements(node, localName) {
+        const out = [];
+        if (!node || !node.childNodes) return out;
+        for (let i = 0; i < node.childNodes.length; i++) {
+            const child = node.childNodes[i];
+            if (child.localName === localName) out.push(child);
+        }
+        return out;
+    }
+
+    function ghPdcaDescendants(node, localName) {
+        if (node.getElementsByTagNameNS) {
+            return Array.prototype.slice.call(
+                node.getElementsByTagNameNS(GH_PDCA_W_NS, localName));
+        }
+        return Array.prototype.slice.call(node.getElementsByTagName('w:' + localName));
+    }
+
+    // 段落内のテキストを取り出す（w:t の連結、w:br は改行、w:tab はタブ。
+    // 削除済みテキスト w:delText は拾わない）。
+    function ghPdcaNodeText(node) {
+        let out = '';
+        if (!node || !node.childNodes) return out;
+        for (let i = 0; i < node.childNodes.length; i++) {
+            const child = node.childNodes[i];
+            if (child.localName === 't') out += child.textContent || '';
+            else if (child.localName === 'br' || child.localName === 'cr') out += '\n';
+            else if (child.localName === 'tab') out += '\t';
+            else out += ghPdcaNodeText(child);
+        }
+        return out;
+    }
+
+    // セルのテキスト（直下の段落を改行でつなぐ。入れ子の表は対象外）。
+    function ghPdcaCellText(tc) {
+        const paras = ghPdcaChildElements(tc, 'p').map(ghPdcaNodeText);
+        return ghPdcaNormalizeText(paras.join('\n'));
+    }
+
+    function ghPdcaAttr(el, localName) {
+        if (!el) return null;
+        if (el.getAttributeNS) {
+            const v = el.getAttributeNS(GH_PDCA_W_NS, localName);
+            if (v != null) return v;
+        }
+        return el.getAttribute ? el.getAttribute('w:' + localName) : null;
+    }
+
+    // 行のセルテキスト配列。gridSpan で結合された分は空文字で埋めて
+    // 列位置をそろえる。
+    function ghPdcaRowCellTexts(tr) {
+        const out = [];
+        ghPdcaChildElements(tr, 'tc').forEach(function (tc) {
+            out.push(ghPdcaCellText(tc));
+            const tcPr = ghPdcaChildElements(tc, 'tcPr')[0];
+            const gridSpan = tcPr ? ghPdcaChildElements(tcPr, 'gridSpan')[0] : null;
+            const span = gridSpan ? parseInt(ghPdcaAttr(gridSpan, 'val'), 10) : 1;
+            for (let i = 1; i < span; i++) out.push('');
+        });
+        return out;
+    }
+
+    // 先頭列のテキストから大項目番号（1〜8）を取り出す。違えば null。
+    // 全角数字・前後の括弧や句点は許容する。
+    function ghPdcaMajorNo(text) {
+        const s = ghPdcaHalfWidthDigits(text).replace(/[\s　]/g, '');
+        const m = s.match(/^[（(]?([1-8])[）).．、]?$/);
+        return m ? Number(m[1]) : null;
+    }
+
+    // .docx（ArrayBuffer）を読み、PDCAデータに変換する。
+    //   戻り値: { year?, majors: [{ no, title, owner: '', items: [...] }] }
+    //   year は表題の「○○○○年度」から取れた場合のみ数値で入る。
+    // 対象の表は、見出し行（最初の大項目行より前の行）に
+    // 「重点目標」と「評価指標」の両方を含むもの。列順は2025形式の
+    // 番号|重点目標|評価指標|Do|Check|到達度|Action 固定で読む。
+    // 先頭列が空の行は直前の大項目の継続行として各列に連結する
+    // （2025形式の大項目8 Check の続きがこの形）。
+    // 対象の表が無ければ Error を投げる。
+    async function ghPdcaParseWord(arrayBuffer) {
+        if (typeof JSZip === 'undefined') {
+            throw new Error('JSZipが読み込まれていません（Word読み込みにはJSZipが必要です）');
+        }
+        if (typeof DOMParser === 'undefined') {
+            throw new Error('DOMParserが利用できません（Word読み込みにはDOMParserが必要です）');
+        }
+        let zip;
+        try {
+            zip = await JSZip.loadAsync(arrayBuffer);
+        } catch (e) {
+            throw new Error('Wordファイル（.docx）として読み込めませんでした: ' +
+                (e && e.message ? e.message : e));
+        }
+        const entry = zip.file('word/document.xml');
+        if (!entry) {
+            throw new Error('word/document.xmlが見つかりませんでした（.docxではない可能性があります）');
+        }
+        const xml = await entry.async('string');
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        if (!doc || !doc.documentElement || doc.documentElement.localName === 'parsererror' ||
+                (doc.getElementsByTagName &&
+                 doc.getElementsByTagName('parsererror').length > 0)) {
+            throw new Error('WordファイルのXMLを解析できませんでした');
+        }
+
+        // 年度: 文書順で最初に現れる「○○○○年度」（通常は表題）
+        let year = null;
+        const paras = ghPdcaDescendants(doc, 'p');
+        for (let i = 0; i < paras.length && year == null; i++) {
+            const m = ghPdcaNodeText(paras[i]).match(/([0-9０-９]{4})\s*年度/);
+            if (m) year = Number(ghPdcaHalfWidthDigits(m[1]));
+        }
+
+        const rawMajors = [];
+        let foundTable = false;
+        ghPdcaDescendants(doc, 'tbl').forEach(function (tbl) {
+            // 入れ子の表は対象外
+            let anc = tbl.parentNode;
+            while (anc) {
+                if (anc.localName === 'tbl') return;
+                anc = anc.parentNode;
+            }
+            const rows = ghPdcaChildElements(tbl, 'tr').map(ghPdcaRowCellTexts);
+            let firstData = -1;
+            for (let i = 0; i < rows.length; i++) {
+                if (ghPdcaMajorNo(rows[i][0]) != null) { firstData = i; break; }
+            }
+            if (firstData <= 0) return; // 大項目行が無い／見出し行が無い
+            const headerText = rows.slice(0, firstData)
+                .map(function (r) { return r.join(''); }).join('');
+            if (headerText.indexOf('重点目標') < 0 ||
+                    headerText.indexOf('評価指標') < 0) return;
+            foundTable = true;
+            const fields = ['title', 'indicator', 'doText', 'check', 'attainment', 'action'];
+            let current = null;
+            for (let i = firstData; i < rows.length; i++) {
+                const cells = rows[i].slice(0, 7);
+                while (cells.length < 7) cells.push('');
+                const no = ghPdcaMajorNo(cells[0]);
+                if (no != null) {
+                    current = { no: no };
+                    fields.forEach(function (f, idx) { current[f] = cells[idx + 1]; });
+                    rawMajors.push(current);
+                } else if (cells[0].trim() === '' && current) {
+                    // 継続行: 直前の大項目の各列に連結する
+                    fields.forEach(function (f, idx) {
+                        if (cells[idx + 1]) {
+                            current[f] = current[f] ?
+                                current[f] + '\n' + cells[idx + 1] : cells[idx + 1];
+                        }
+                    });
+                }
+                // 先頭列に番号以外の文字がある行は読み飛ばす
+            }
+        });
+        if (!foundTable || rawMajors.length === 0) {
+            throw new Error('PDCAの表が見つかりませんでした' +
+                '（見出しに「重点目標」「評価指標」を含む表が必要です）');
+        }
+
+        const majors = rawMajors.map(function (raw) {
+            const maps = { indicator: {}, doText: {}, check: {}, action: {}, attainment: {} };
+            ['indicator', 'doText', 'check', 'action'].forEach(function (f) {
+                ghPdcaSplitCircled(raw[f]).forEach(function (part) {
+                    maps[f][part.subNo] = part.text;
+                });
+            });
+            ghPdcaParseAttainment(raw.attainment).forEach(function (part) {
+                maps.attainment[part.subNo] = part;
+            });
+            const subNos = {};
+            Object.keys(maps).forEach(function (f) {
+                Object.keys(maps[f]).forEach(function (n) { subNos[n] = true; });
+            });
+            const items = Object.keys(subNos).map(Number)
+                .sort(function (a, b) { return a - b; })
+                .map(function (subNo) {
+                    const att = maps.attainment[subNo] || { target: '', actual: '' };
+                    return {
+                        subNo: subNo,
+                        indicator: maps.indicator[subNo] || '',
+                        doText: maps.doText[subNo] || '',
+                        check: maps.check[subNo] || '',
+                        target: att.target || '',
+                        actual: att.actual || '',
+                        action: maps.action[subNo] || ''
+                    };
+                });
+            return { no: raw.no, title: raw.title, owner: '', items: items };
+        });
+
+        const result = {};
+        if (year != null) result.year = year;
+        result.majors = majors;
+        return result;
+    }
+
+    // ---------- Word 書き出し（XML生成は純粋関数） ----------
+
+    // XMLエスケープ。XMLで使えない制御文字は取り除く。
+    function ghPdcaXmlEsc(s) {
+        return String(s == null ? '' : s)
+            .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&apos;');
+    }
+
+    function ghPdcaMmToTwips(mm) {
+        return Math.round(mm * 1440 / 25.4);
+    }
+
+    function ghPdcaRunXml(text, pt, bold) {
+        const halfPt = Math.round((pt || 9) * 2);
+        return '<w:r><w:rPr>' +
+            '<w:rFonts w:ascii="' + GH_PDCA_FONT_ASCII + '" w:hAnsi="' + GH_PDCA_FONT_ASCII +
+            '" w:eastAsia="' + GH_PDCA_FONT + '" w:cs="' + GH_PDCA_FONT_ASCII + '"/>' +
+            (bold ? '<w:b/>' : '') +
+            '<w:sz w:val="' + halfPt + '"/><w:szCs w:val="' + halfPt + '"/>' +
+            '</w:rPr><w:t xml:space="preserve">' + ghPdcaXmlEsc(text) + '</w:t></w:r>';
+    }
+
+    // 段落XML。text 内の改行は段落内の改行（w:br）にする。
+    // opts: { pt, bold, align: 'center'|'right', before, after }（before/after は twips）
+    function ghPdcaParaXml(text, opts) {
+        opts = opts || {};
+        let pPr = '<w:pPr><w:spacing w:before="' + (opts.before || 0) +
+            '" w:after="' + (opts.after || 0) + '" w:line="240" w:lineRule="auto"/>';
+        if (opts.align) pPr += '<w:jc w:val="' + opts.align + '"/>';
+        pPr += '</w:pPr>';
+        const runs = String(text == null ? '' : text).split('\n')
+            .map(function (line) { return ghPdcaRunXml(line, opts.pt, opts.bold); })
+            .join('<w:r><w:br/></w:r>');
+        return '<w:p>' + pPr + runs + '</w:p>';
+    }
+
+    // セルXML。parasXml は段落XMLの配列（空でも空段落を1つ入れる）。
+    // opts: { widthMm, gridSpan, vMerge: 'restart'|'continue', vAlign }
+    function ghPdcaCellXml(parasXml, opts) {
+        opts = opts || {};
+        let tcPr = '<w:tcPr>';
+        if (opts.widthMm) {
+            tcPr += '<w:tcW w:w="' + ghPdcaMmToTwips(opts.widthMm) + '" w:type="dxa"/>';
+        }
+        if (opts.gridSpan && opts.gridSpan > 1) {
+            tcPr += '<w:gridSpan w:val="' + opts.gridSpan + '"/>';
+        }
+        if (opts.vMerge === 'restart') tcPr += '<w:vMerge w:val="restart"/>';
+        else if (opts.vMerge === 'continue') tcPr += '<w:vMerge/>';
+        tcPr += '<w:vAlign w:val="' + (opts.vAlign || 'top') + '"/></w:tcPr>';
+        const body = parasXml && parasXml.length ? parasXml.join('') : ghPdcaParaXml('');
+        return '<w:tc>' + tcPr + body + '</w:tc>';
+    }
+
+    // 小項目テキスト列のセル段落: 項目ごとに「①本文」段落。
+    // 本文中の改行は無番号の続き段落にする。全項目空なら空段落1つ。
+    function ghPdcaItemParasXml(items, field) {
+        const hasAny = items.some(function (item) {
+            return String(item[field] || '').trim() !== '';
+        });
+        if (!hasAny) return [ghPdcaParaXml('')];
+        const paras = [];
+        items.forEach(function (item, idx) {
+            const lines = String(item[field] || '').split('\n');
+            const circled = ghPdcaCircledChar(item.subNo != null ? item.subNo : idx + 1);
+            paras.push(ghPdcaParaXml(circled + lines[0], { pt: 9 }));
+            lines.slice(1).forEach(function (line) {
+                paras.push(ghPdcaParaXml(line, { pt: 9 }));
+            });
+        });
+        return paras;
+    }
+
+    // 到達度セルの段落: 小項目ごとに「① 目標：…／実際：…」。
+    function ghPdcaAttainmentParasXml(items) {
+        const hasAny = items.some(function (item) {
+            return String(item.target || '').trim() !== '' ||
+                String(item.actual || '').trim() !== '';
+        });
+        if (!hasAny) return [ghPdcaParaXml('')];
+        return items.map(function (item, idx) {
+            const circled = ghPdcaCircledChar(item.subNo != null ? item.subNo : idx + 1);
+            const target = String(item.target || '').replace(/\s*\n\s*/g, ' ');
+            const actual = String(item.actual || '').replace(/\s*\n\s*/g, ' ');
+            return ghPdcaParaXml(circled + ' 目標：' + target + '／実際：' + actual,
+                { pt: 9 });
+        });
+    }
+
+    // 大項目の配列から7列表のXMLを作る（見出し2段＋データ行）。
+    // 見出し1段目: 番号（縦結合）| Ｐｌａｎ（2列結合）| Ｄｏ |
+    //              Ｃｈｅｃｋ（2列結合）| Ａｃｔｉｏｎ
+    // 見出し2段目: 重点目標|評価指標|目標達成の為の具体的取組|
+    //              自己診断・別紙：関係者評価|目標到達度・実際到達度|今後の改善方策
+    function ghPdcaTableXml(majors) {
+        const col = GH_PDCA_COL_MM;
+        const totalTwips = ghPdcaMmToTwips(col.reduce(function (a, b) { return a + b; }, 0));
+        const border = '<w:tblBorders>' +
+            ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (edge) {
+                return '<w:' + edge + ' w:val="single" w:sz="4" w:space="0" w:color="auto"/>';
+            }).join('') + '</w:tblBorders>';
+        let xml = '<w:tbl><w:tblPr>' +
+            '<w:tblW w:w="' + totalTwips + '" w:type="dxa"/>' + border +
+            '<w:tblLayout w:type="fixed"/>' +
+            '<w:tblCellMar>' +
+            '<w:top w:w="30" w:type="dxa"/><w:left w:w="40" w:type="dxa"/>' +
+            '<w:bottom w:w="30" w:type="dxa"/><w:right w:w="40" w:type="dxa"/>' +
+            '</w:tblCellMar></w:tblPr>';
+        xml += '<w:tblGrid>' + col.map(function (mm) {
+            return '<w:gridCol w:w="' + ghPdcaMmToTwips(mm) + '"/>';
+        }).join('') + '</w:tblGrid>';
+
+        function headerCell(text, widthMm, opts) {
+            opts = opts || {};
+            opts.widthMm = widthMm;
+            opts.vAlign = 'center';
+            return ghPdcaCellXml(
+                [ghPdcaParaXml(text, { pt: 11, bold: !!opts.bold, align: 'center' })], opts);
+        }
+        // 見出し1段目（ページをまたいだら繰り返す）
+        xml += '<w:tr><w:trPr><w:tblHeader/></w:trPr>' +
+            headerCell(GH_PDCA_HEADINGS[0], col[0], { vMerge: 'restart' }) +
+            headerCell('Ｐｌａｎ', col[1] + col[2], { gridSpan: 2, bold: true }) +
+            headerCell('Ｄｏ', col[3], { bold: true }) +
+            headerCell('Ｃｈｅｃｋ', col[4] + col[5], { gridSpan: 2, bold: true }) +
+            headerCell('Ａｃｔｉｏｎ', col[6], { bold: true }) +
+            '</w:tr>';
+        // 見出し2段目
+        xml += '<w:tr><w:trPr><w:tblHeader/></w:trPr>' +
+            ghPdcaCellXml([ghPdcaParaXml('')],
+                { widthMm: col[0], vMerge: 'continue', vAlign: 'center' }) +
+            GH_PDCA_HEADINGS.slice(1).map(function (h, idx) {
+                return headerCell(h, col[idx + 1], {});
+            }).join('') +
+            '</w:tr>';
+
+        (majors || []).forEach(function (major) {
+            const items = Array.isArray(major.items) ? major.items : [];
+            const titleParas = String(major.title || '').split('\n')
+                .map(function (line) { return ghPdcaParaXml(line, { pt: 9 }); });
+            xml += '<w:tr>' +
+                ghPdcaCellXml([ghPdcaParaXml(
+                    major.no == null ? '' : ghPdcaFullWidthDigits(String(major.no)),
+                    { pt: 10, align: 'center' })], { widthMm: col[0] }) +
+                ghPdcaCellXml(titleParas, { widthMm: col[1] }) +
+                ghPdcaCellXml(ghPdcaItemParasXml(items, 'indicator'), { widthMm: col[2] }) +
+                ghPdcaCellXml(ghPdcaItemParasXml(items, 'doText'), { widthMm: col[3] }) +
+                ghPdcaCellXml(ghPdcaItemParasXml(items, 'check'), { widthMm: col[4] }) +
+                ghPdcaCellXml(ghPdcaAttainmentParasXml(items), { widthMm: col[5] }) +
+                ghPdcaCellXml(ghPdcaItemParasXml(items, 'action'), { widthMm: col[6] }) +
+                '</w:tr>';
+        });
+        xml += '</w:tbl>';
+        return xml;
+    }
+
+    // word/document.xml の文字列を作る純粋関数。
+    //   data: { year, schoolName, principal, majors }
+    // A3横（420×297mm）、余白は上下7mm・左右12mm。
+    // 大項目1〜4の表、評価責任者の行、大項目5〜8の表の順に出力する
+    // （どちらかの表が空でも見出しだけの表を出す）。
+    // year が無ければ表題は「○○○○年度」になる。
+    function ghPdcaDocumentXml(data) {
+        data = data || {};
+        const majors = Array.isArray(data.majors) ? data.majors : [];
+        const first = majors.filter(function (m) {
+            return m.no == null || Number(m.no) <= 4;
+        });
+        const second = majors.filter(function (m) {
+            return m.no != null && Number(m.no) > 4;
+        });
+        const yearText = data.year == null || data.year === '' ?
+            '○○○○' : ghPdcaFullWidthDigits(String(data.year));
+        const title = yearText + '年度　自己評価の結果の報告書（各分掌よりの報告）';
+        const school = '学　校　名：' + (data.schoolName || '');
+        const principal = '評価責任者：校長' +
+            (data.principal ? '　' + data.principal : '');
+        const sectPr = '<w:sectPr>' +
+            '<w:pgSz w:w="' + ghPdcaMmToTwips(420) + '" w:h="' + ghPdcaMmToTwips(297) +
+            '" w:orient="landscape"/>' +
+            '<w:pgMar w:top="' + ghPdcaMmToTwips(7) + '" w:right="' + ghPdcaMmToTwips(12) +
+            '" w:bottom="' + ghPdcaMmToTwips(7) + '" w:left="' + ghPdcaMmToTwips(12) +
+            '" w:header="283" w:footer="283" w:gutter="0"/>' +
+            '<w:cols w:space="425"/></w:sectPr>';
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+            '<w:document xmlns:w="' + GH_PDCA_W_NS + '"' +
+            ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+            '<w:body>' +
+            ghPdcaParaXml(title, { pt: 12, align: 'center', after: 60 }) +
+            ghPdcaParaXml(school, { pt: 10.5, align: 'right', after: 60 }) +
+            ghPdcaTableXml(first) +
+            ghPdcaParaXml(principal, { pt: 10.5, align: 'right', before: 60, after: 60 }) +
+            ghPdcaTableXml(second) +
+            sectPr +
+            '</w:body></w:document>';
+    }
+
+    function ghPdcaStylesXml() {
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+            '<w:styles xmlns:w="' + GH_PDCA_W_NS + '">' +
+            '<w:docDefaults><w:rPrDefault><w:rPr>' +
+            '<w:rFonts w:ascii="' + GH_PDCA_FONT_ASCII + '" w:hAnsi="' + GH_PDCA_FONT_ASCII +
+            '" w:eastAsia="' + GH_PDCA_FONT + '" w:cs="' + GH_PDCA_FONT_ASCII + '"/>' +
+            '<w:sz w:val="18"/><w:szCs w:val="18"/>' +
+            '<w:lang w:val="ja-JP" w:eastAsia="ja-JP"/>' +
+            '</w:rPr></w:rPrDefault>' +
+            '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>' +
+            '</w:pPr></w:pPrDefault></w:docDefaults>' +
+            '<w:style w:type="paragraph" w:default="1" w:styleId="Normal">' +
+            '<w:name w:val="Normal"/><w:qFormat/></w:style>' +
+            '</w:styles>';
+    }
+
+    // .docx を構成するパーツ一式（ファイル名 → XML文字列）。
+    // 最小構成: [Content_Types].xml / _rels/.rels / word/document.xml /
+    //           word/_rels/document.xml.rels / word/styles.xml
+    function ghPdcaWordParts(data) {
+        const parts = {};
+        parts['[Content_Types].xml'] =
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+            '<Default Extension="rels" ' +
+            'ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+            '<Default Extension="xml" ContentType="application/xml"/>' +
+            '<Override PartName="/word/document.xml" ContentType=' +
+            '"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+            '<Override PartName="/word/styles.xml" ContentType=' +
+            '"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+            '</Types>';
+        parts['_rels/.rels'] =
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" ' +
+            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" ' +
+            'Target="word/document.xml"/>' +
+            '</Relationships>';
+        parts['word/document.xml'] = ghPdcaDocumentXml(data);
+        parts['word/_rels/document.xml.rels'] =
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" ' +
+            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" ' +
+            'Target="styles.xml"/>' +
+            '</Relationships>';
+        parts['word/styles.xml'] = ghPdcaStylesXml();
+        return parts;
+    }
+
+    // PDCAデータから .docx の Blob を生成する。
+    //   data: { year, schoolName, principal, majors }
+    async function ghPdcaBuildWord(data) {
+        if (typeof JSZip === 'undefined') {
+            throw new Error('JSZipが読み込まれていません（Word生成にはJSZipが必要です）');
+        }
+        const zip = new JSZip();
+        const parts = ghPdcaWordParts(data);
+        Object.keys(parts).forEach(function (name) { zip.file(name, parts[name]); });
+        return zip.generateAsync({
+            type: 'blob',
+            mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            compression: 'DEFLATE'
+        });
+    }
+
+// ============================================================
+// 学校評価PDCA v1.6.0（閲覧=全員 / コメント編集=admin+hyoka+pdca /
+// 構成・紐づけ・年度作成=adminのみ）
+// ============================================================
+let ghPdca = null; // {year,years,majors,items,mapping,canEdit,isAdmin}
+let ghPdcaOpenNo = null;
+let ghPdcaSubNo = 1;
+let ghPdcaMode = 'related'; // 'related'=関連絞り（既定） / 'all'=全部ON
+let ghPdcaDraft = null; // 編集中大項目の小項目コピー
+let ghPdcaDataCache = {}; // target -> ghGetData応答（PDCA年度）
+let ghPdcaWordParsed = null;
+
+function ghPdcaCanEdit() {
+if (ghPdca && typeof ghPdca.canEdit === 'boolean') return ghPdca.canEdit;
+const p = sessionAuth.permissions || {};
+return Boolean(p.isAdmin || p.hyokaEdit || p.pdcaEdit);
+}
+function ghPdcaIsAdmin() {
+if (ghPdca && typeof ghPdca.isAdmin === 'boolean') return ghPdca.isAdmin;
+const p = sessionAuth.permissions || {};
+return Boolean(p.isAdmin);
+}
+function ghPdcaMajor(no) {
+const m = (ghPdca && ghPdca.majors || []).find(x => x.no === no);
+const def = GH_PDCA_MAJORS.find(x => x.no === no) || {};
+return m || { no, title: def.title || '', owner: def.owner || '', status: '', version: 0, updatedBy: '', updatedAt: ''};
+}
+function ghPdcaItemsOf(no) {
+return (ghPdca && ghPdca.items || []).filter(i => i.majorNo === no)
+.slice().sort((a, b) => a.subNo - b.subNo);
+}
+function ghPdcaCellText(items, field) {
+if (!items.length) return '';
+return items.map(i => ghPdcaCircled(i.subNo) + (i[field] || '')).join('\n');
+}
+function ghPdcaNl(s) { return ghEsc(s).replace(/\n/g, '<br>');}
+
+async function ghPdcaLoad(year) {
+ghMsg('PDCAを読み込んでいます...');
+try {
+const res = await callGas(Object.assign({ action: 'ghPdcaGet', year: year || ''}, ghAuth()));
+if (res.status!== 'success') { ghMsg('', res.message || 'PDCAの読み込みに失敗しました。'); return;}
+ghPdca = { year: res.year, years: res.years || [], majors: res.majors || [],
+items: res.items || [], mapping: res.mapping || [],
+canEdit:!!res.canPdcaEdit, isAdmin:!!res.isAdmin};
+ghPdcaDataCache = {};
+if (res.mappingEmpty) {
+// 初期投入（確定済み紐づけ表）。シートが空の場合のみ全認証ユーザー可
+const save = await callGas(Object.assign(
+{ action: 'ghPdcaSaveMapping', mapping: GH_PDCA_MAPPING_DEFAULT}, ghAuth()));
+if (save.status === 'success') ghPdca.mapping = GH_PDCA_MAPPING_DEFAULT.slice();
+}
+ghMsg('');
+ghPdcaRender();
+} catch (e) { ghMsg('', '通信エラー: ' + e.message);}
+}
+
+function ghPdcaRender() {
+const area = ghEl('ghPdcaArea');
+if (!ghPdca) { area.innerHTML = '<p class="gh-note">読み込み中…</p>'; return;}
+if (ghPdcaOpenNo!= null) { ghPdcaRenderEdit(); return;}
+const yearOpts = ghPdca.years.map(y =>
+'<option value="' + y + '"' + (y === ghPdca.year? ' selected': '') + '>' + y + '年度</option>').join('');
+let html = '<div class="gh-toolbar"><label>PDCA年度 <select id="ghPdcaYearSel">' +
+(yearOpts || '<option value="">（未作成）</option>') + '</select></label>' +
+'<span class="gh-note" style="margin:0;">閲覧は全先生可。コメント編集は admin・評価編集・PDCA編集の先生のみ。構成の編集は admin のみ。</span>' +
+'<span style="flex:1;"></span>' +
+'<button type="button" id="ghPdcaWordDlBtn" class="btn-outline" style="padding:7px 14px;">⬇ 完成Wordダウンロード</button></div>';
+if (ghPdca.year == null) {
+html += '<p class="gh-note">PDCA年度がまだ作成されていません。' +
+(ghPdcaIsAdmin()? '下の管理欄で年度を作成するか、Plan/Do入りWordを取り込んでください。'
+: '管理者（admin）が年度を作成すると表示されます。') + '</p>';
+} else {
+html += '<div class="gh-pdca-scroll"><table class="gh-pdca-table"><thead><tr>' +
+'<th>番号</th><th>Plan<br>重点目標</th><th>Plan<br>評価指標</th><th>Do<br>目標達成の為の具体的取組</th>' +
+'<th>Check<br>自己診断／別紙：関係者評価</th><th>Check<br>目標到達度／実際到達度</th>' +
+'<th>Action<br>今後の改善方策</th><th>担当者</th><th>入力状況</th><th></th></tr></thead><tbody>';
+for (let no = 1; no <= 9; no++) {
+const m = ghPdcaMajor(no);
+const items = no <= 8? ghPdcaItemsOf(no): [];
+const attainment = items.map(i => ghPdcaCircled(i.subNo) +
+'目標：' + (i.target || '') + '／実際：' + (i.actual || '')).join('\n');
+html += '<tr><td class="gh-pdca-no">' + no + '</td>' +
+'<td>' + ghPdcaNl(m.title) + '</td>' +
+'<td>' + ghPdcaNl(ghPdcaCellText(items, 'indicator')) + '</td>' +
+'<td>' + ghPdcaNl(ghPdcaCellText(items, 'doText')) + '</td>' +
+'<td>' + ghPdcaNl(ghPdcaCellText(items, 'check')) + '</td>' +
+'<td>' + ghPdcaNl(no <= 8? attainment: '') + '</td>' +
+'<td>' + ghPdcaNl(ghPdcaCellText(items, 'action')) + '</td>' +
+'<td>' + ghEsc(m.owner || '') + '</td>' +
+'<td>' + (no <= 8? ghEsc(ghPdcaStatusLabel(m.status)) +
+(m.updatedBy? '<br><span class="gh-pdca-upd">' + ghEsc(m.updatedBy) + '<br>' + ghEsc(m.updatedAt || '') + '</span>': ''): '—') + '</td>' +
+'<td><button type="button" class="btn-outline" data-ghpdca-open="' + no + '" style="padding:6px 12px;">' +
+(no <= 8? (ghPdcaCanEdit()? '編集': '見る'): '結果を見る') + '</button></td></tr>';
+}
+html += '</tbody></table></div>';
+}
+html += ghPdcaAdminHtml();
+area.innerHTML = html;
+ghPdcaWireList();
+}
+
+function ghPdcaAdminHtml() {
+if (!ghPdcaIsAdmin()) return '';
+const curYear = new Date().getFullYear();
+let html = '<div class="gh-section"><h3>PDCA管理（adminのみ）</h3>' +
+'<div class="gh-toolbar"><label>新規年度 <input type="number" id="ghPdcaNewYear" value="' + curYear + '" style="width:90px;"></label>' +
+'<label><input type="checkbox" id="ghPdcaCopyPrev" checked> 前年度の構成をコピー</label>' +
+'<button type="button" id="ghPdcaCreateYearBtn" class="btn-outline" style="padding:7px 14px;">年度を作成</button></div>' +
+'<div class="gh-toolbar"><label>Plan/Do入りWord取込 <input type="file" id="ghPdcaWordFile" accept=".docx"></label>' +
+'<span class="gh-note" style="margin:0;">取り込むとプレビューを表示します。反映は構成（評価指標・Do）のみで、既存コメントは保持されます。</span></div>' +
+'<div id="ghPdcaWordPreview"></div>';
+if (ghPdca.year!= null) {
+html += '<details class="gh-pdca-details"><summary>構成編集（担当者・小項目の評価指標／Do）</summary>' +
+'<div id="ghPdcaStructArea">' + ghPdcaStructHtml() + '</div>' +
+'<div class="gh-toolbar"><button type="button" id="ghPdcaStructSaveBtn" class="btn-primary" style="padding:7px 18px;">構成を保存</button></div></details>' +
+'<details class="gh-pdca-details"><summary>設問紐づけ編集</summary>' +
+'<div class="gh-toolbar"><label>対象 <select id="ghPdcaMapTargetSel">' +
+GH_TARGETS.map(t => '<option value="' + t + '">' + t + '</option>').join('') + '</select></label>' +
+'<span class="gh-note" style="margin:0;">大項目ごとに なし／主／副 を選んでください（9=全体共通）。</span></div>' +
+'<div id="ghPdcaMapArea"></div>' +
+'<div class="gh-toolbar"><button type="button" id="ghPdcaMapSaveBtn" class="btn-primary" style="padding:7px 18px;">紐づけを保存</button></div></details>';
+}
+return html + '</div>';
+}
+
+function ghPdcaStructHtml() {
+let html = '';
+for (let no = 1; no <= 8; no++) {
+const m = ghPdcaMajor(no);
+const items = ghPdcaItemsOf(no);
+html += '<div class="gh-pdca-struct-major" data-ghpdca-struct="' + no + '">' +
+'<div class="gh-toolbar" style="margin:6px 0;"><b>' + no + '．</b>' +
+'<input type="text" data-ghpdca-title value="' + ghEsc(m.title) + '" size="60">' +
+'<label>担当者 <input type="text" data-ghpdca-owner value="' + ghEsc(m.owner || '') + '" size="16"></label>' +
+'<button type="button" class="btn-outline" data-ghpdca-addsub="' + no + '" style="padding:4px 10px;">＋小項目</button></div>' +
+items.map(i =>
+'<div class="gh-pdca-struct-item" data-ghpdca-sub="' + i.subNo + '">' +
+'<span>' + ghPdcaCircled(i.subNo) + '</span>' +
+'<label>評価指標 <textarea data-ghpdca-indicator rows="2">' + ghEsc(i.indicator) + '</textarea></label>' +
+'<label>Do <textarea data-ghpdca-do rows="2">' + ghEsc(i.doText) + '</textarea></label>' +
+'<button type="button" class="btn-outline" data-ghpdca-delsub style="padding:4px 10px;">削除</button></div>').join('') +
+'</div>';
+}
+return html;
+}
+function ghPdcaCollectStruct() {
+const majors = [], items = [];
+document.querySelectorAll('[data-ghpdca-struct]').forEach(div => {
+const no = Number(div.getAttribute('data-ghpdca-struct'));
+majors.push({ no, title: div.querySelector('[data-ghpdca-title]').value.trim(),
+owner: div.querySelector('[data-ghpdca-owner]').value.trim()});
+div.querySelectorAll('[data-ghpdca-sub]').forEach((row, idx) => {
+items.push({ majorNo: no, subNo: idx + 1,
+indicator: row.querySelector('[data-ghpdca-indicator]').value,
+doText: row.querySelector('[data-ghpdca-do]').value});
+});
+});
+return { majors, items};
+}
+
+function ghPdcaMapHtml(target) {
+const defs = {};
+GH_PDCA_MAPPING_DEFAULT.filter(m => m.target === target).forEach(m => { defs[m.no] = m.text;});
+const nos = Object.keys(defs).map(Number).sort((a, b) => a - b);
+const cur = {};
+(ghPdca.mapping || []).filter(m => m.target === target).forEach(m => { cur[m.no + '-' + m.majorNo] = m.role;});
+let html = '<div class="gh-pdca-scroll"><table class="gh-table"><tr><th>設問</th>' +
+[1,2,3,4,5,6,7,8,9].map(n => '<th>' + n + '</th>').join('') + '</tr>';
+nos.forEach(no => {
+html += '<tr><td style="text-align:left;">' + no + '）' + ghEsc(defs[no]) + '</td>' +
+[1,2,3,4,5,6,7,8,9].map(mj => {
+const v = cur[no + '-' + mj] || '';
+return '<td><select data-ghpdca-map="' + no + '-' + mj + '">' +
+'<option value=""' + (v === ''? ' selected': '') + '>なし</option>' +
+'<option value="主"' + (v === '主'? ' selected': '') + '>主</option>' +
+'<option value="副"' + (v === '副'? ' selected': '') + '>副</option></select></td>';
+}).join('') + '</tr>';
+});
+return html + '</table></div>';
+}
+
+function ghPdcaWireList() {
+const yearSel = ghEl('ghPdcaYearSel');
+if (yearSel) yearSel.addEventListener('change', () => ghPdcaLoad(Number(yearSel.value)));
+document.querySelectorAll('[data-ghpdca-open]').forEach(b =>
+b.addEventListener('click', () => ghPdcaOpenMajor(Number(b.getAttribute('data-ghpdca-open')))));
+const dl = ghEl('ghPdcaWordDlBtn');
+if (dl) dl.addEventListener('click', ghPdcaDownloadWord);
+if (!ghPdcaIsAdmin()) return;
+const createBtn = ghEl('ghPdcaCreateYearBtn');
+if (createBtn) createBtn.addEventListener('click', async () => {
+const year = Number(ghEl('ghPdcaNewYear').value);
+const copy = ghEl('ghPdcaCopyPrev').checked && ghPdca.years.length;
+const res = await callGas(Object.assign({ action: 'ghPdcaCreateYear', year,
+copyFromYear: copy? ghPdca.years[0]: ''}, ghAuth()));
+if (res.status === 'success') {
+ghMsg('', '', res.message);
+// 構成が空の新規年度は大項目の初期値を入れる
+await ghPdcaLoad(year);
+if (!copy && ghPdca && ghPdca.majors.every(m =>!m.title)) {
+const majors = GH_PDCA_MAJORS.filter(m => m.no <= 8)
+.map(m => ({ no: m.no, title: m.title, owner: m.owner}));
+await callGas(Object.assign({ action: 'ghPdcaSaveStructure', year, majors, items: []}, ghAuth()));
+await ghPdcaLoad(year);
+}
+} else ghMsg('', res.message || '年度作成に失敗しました。');
+});
+const wordFile = ghEl('ghPdcaWordFile');
+if (wordFile) wordFile.addEventListener('change', async e => {
+const f = (e.target.files || [])[0];
+e.target.value = '';
+if (!f) return;
+try {
+ghPdcaWordParsed = await ghPdcaParseWord(await f.arrayBuffer());
+ghPdcaRenderWordPreview();
+} catch (err) { ghMsg('', 'Word取込エラー: ' + err.message);}
+});
+const structSave = ghEl('ghPdcaStructSaveBtn');
+if (structSave) structSave.addEventListener('click', async () => {
+const { majors, items} = ghPdcaCollectStruct();
+const err = ghPdcaValidateStructure(majors, items);
+if (err) { ghMsg('', err); return;}
+const res = await callGas(Object.assign(
+{ action: 'ghPdcaSaveStructure', year: ghPdca.year, majors, items}, ghAuth()));
+if (res.status === 'success') { ghMsg('', '', res.message); await ghPdcaLoad(ghPdca.year);}
+else ghMsg('', res.message || '構成保存に失敗しました。');
+});
+document.querySelectorAll('[data-ghpdca-addsub]').forEach(b =>
+b.addEventListener('click', () => {
+const div = b.closest('[data-ghpdca-struct]');
+const count = div.querySelectorAll('[data-ghpdca-sub]').length;
+if (count >= 4) { ghMsg('', '小項目は各大項目最大4件です。'); return;}
+const row = document.createElement('div');
+row.className = 'gh-pdca-struct-item';
+row.setAttribute('data-ghpdca-sub', String(count + 1));
+row.innerHTML = '<span>' + ghPdcaCircled(count + 1) + '</span>' +
+'<label>評価指標 <textarea data-ghpdca-indicator rows="2"></textarea></label>' +
+'<label>Do <textarea data-ghpdca-do rows="2"></textarea></label>' +
+'<button type="button" class="btn-outline" data-ghpdca-delsub style="padding:4px 10px;">削除</button>';
+div.appendChild(row);
+ghPdcaWireStructDelete();
+}));
+ghPdcaWireStructDelete();
+const mapSel = ghEl('ghPdcaMapTargetSel');
+if (mapSel) {
+const renderMap = () => { ghEl('ghPdcaMapArea').innerHTML = ghPdcaMapHtml(mapSel.value);};
+mapSel.addEventListener('change', renderMap);
+renderMap();
+}
+const mapSave = ghEl('ghPdcaMapSaveBtn');
+if (mapSave) mapSave.addEventListener('click', async () => {
+const target = ghEl('ghPdcaMapTargetSel').value;
+const defs = {};
+GH_PDCA_MAPPING_DEFAULT.filter(m => m.target === target).forEach(m => { defs[m.no] = m.text;});
+const others = (ghPdca.mapping || []).filter(m => m.target!== target);
+const mine = [];
+document.querySelectorAll('[data-ghpdca-map]').forEach(sel => {
+if (!sel.value) return;
+const [no, mj] = sel.getAttribute('data-ghpdca-map').split('-').map(Number);
+mine.push({ target, no, text: defs[no] || '', majorNo: mj, role: sel.value});
+});
+const res = await callGas(Object.assign(
+{ action: 'ghPdcaSaveMapping', mapping: others.concat(mine)}, ghAuth()));
+if (res.status === 'success') { ghMsg('', '', res.message); await ghPdcaLoad(ghPdca.year);}
+else ghMsg('', res.message || '紐づけ保存に失敗しました。');
+});
+}
+function ghPdcaWireStructDelete() {
+document.querySelectorAll('[data-ghpdca-delsub]').forEach(b => {
+b.onclick = () => {
+if (!confirm('この小項目を削除しますか？（保存するまで反映されません。既存コメントは番号で引き継がれます）')) return;
+b.closest('[data-ghpdca-sub]').remove();
+};
+});
+}
+
+function ghPdcaRenderWordPreview() {
+const p = ghPdcaWordParsed;
+const area = ghEl('ghPdcaWordPreview');
+if (!p ||!area) return;
+const itemCount = p.majors.reduce((a, m) => a + m.items.length, 0);
+const hasComment = p.majors.some(m => m.items.some(i => i.check || i.action || i.target || i.actual));
+area.innerHTML = '<div class="gh-pdca-preview"><b>取込プレビュー</b>' +
+(p.year? '（' + p.year + '年度）': '') + '：大項目' + p.majors.length + '件・小項目' + itemCount + '件' +
+'<ul>' + p.majors.map(m => '<li>' + m.no + '．' + ghEsc(m.title.slice(0, 50)) +
+'（小項目' + m.items.length + '件）</li>').join('') + '</ul>' +
+'<div class="gh-toolbar"><label>反映先年度 <input type="number" id="ghPdcaWordYear" value="' +
+(p.year || ghPdca.year || new Date().getFullYear()) + '" style="width:90px;"></label>' +
+(hasComment? '<label><input type="checkbox" id="ghPdcaWordWithComment"> Check・到達度・Actionも取り込む（既存コメントを上書き）</label>': '') +
+'<button type="button" id="ghPdcaWordApplyBtn" class="btn-primary" style="padding:7px 18px;">この内容を反映</button>' +
+'<button type="button" id="ghPdcaWordCancelBtn" class="btn-outline" style="padding:7px 14px;">取消</button></div></div>';
+ghEl('ghPdcaWordCancelBtn').addEventListener('click', () => { ghPdcaWordParsed = null; area.innerHTML = '';});
+ghEl('ghPdcaWordApplyBtn').addEventListener('click', ghPdcaApplyWord);
+}
+async function ghPdcaApplyWord() {
+const p = ghPdcaWordParsed;
+const year = Number(ghEl('ghPdcaWordYear').value);
+const withComment =!!(ghEl('ghPdcaWordWithComment') && ghEl('ghPdcaWordWithComment').checked);
+if (!confirm(year + '年度へWordの内容を反映します。よろしいですか？')) return;
+try {
+if (!ghPdca.years.includes(year)) {
+const c = await callGas(Object.assign({ action: 'ghPdcaCreateYear', year}, ghAuth()));
+if (c.status!== 'success') { ghMsg('', c.message || '年度作成に失敗しました。'); return;}
+}
+const majors = [1,2,3,4,5,6,7,8].map(no => {
+const m = p.majors.find(x => x.no === no);
+const def = GH_PDCA_MAJORS.find(x => x.no === no);
+const cur = ghPdca.year === year? ghPdcaMajor(no): null;
+return { no, title: (m && m.title) || def.title,
+owner: (cur && cur.owner) || def.owner};
+});
+const items = [];
+p.majors.forEach(m => m.items.slice(0, 4).forEach((i, idx) =>
+items.push({ majorNo: m.no, subNo: idx + 1, indicator: i.indicator, doText: i.doText})));
+const res = await callGas(Object.assign(
+{ action: 'ghPdcaSaveStructure', year, majors, items}, ghAuth()));
+if (res.status!== 'success') { ghMsg('', res.message || '反映に失敗しました。'); return;}
+if (withComment) {
+const versions = {};
+(res.majors || []).forEach(m => { versions[m.no] = m.version;});
+for (const m of p.majors) {
+if (!m.items.length) continue;
+await callGas(Object.assign({ action: 'ghPdcaSaveComment', year, majorNo: m.no,
+version: versions[m.no],
+items: m.items.slice(0, 4).map((i, idx) => ({ subNo: idx + 1,
+check: i.check, target: i.target, actual: i.actual, action: i.action}))}, ghAuth()));
+}
+}
+ghPdcaWordParsed = null;
+ghMsg('', '', year + '年度へWordの内容を反映しました。');
+await ghPdcaLoad(year);
+} catch (e) { ghMsg('', '反映エラー: ' + e.message);}
+}
+
+async function ghPdcaDownloadWord() {
+if (!ghPdca || ghPdca.year == null) { ghMsg('', 'PDCA年度が未作成です。'); return;}
+try {
+const majors = [1,2,3,4,5,6,7,8].map(no => {
+const m = ghPdcaMajor(no);
+return { no, title: m.title, owner: m.owner,
+items: ghPdcaItemsOf(no).map(i => ({ subNo: i.subNo, indicator: i.indicator,
+doText: i.doText, check: i.check, target: i.target, actual: i.actual, action: i.action}))};
+});
+const blob = await ghPdcaBuildWord({ year: ghPdca.year,
+schoolName: ghSettings.coverSchool || '賢明学院中学高等学校',
+principal: ghSettings.coverPrincipal || '', majors});
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'PDCA_' + ghPdca.year + '年度.docx';
+a.click();
+setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+} catch (e) { ghMsg('', 'Word生成エラー: ' + e.message);}
+}
+
+function ghPdcaOpenMajor(no) {
+ghPdcaOpenNo = no;
+ghPdcaSubNo = 1;
+ghPdcaMode = 'related';
+ghPdcaDraft = ghPdcaItemsOf(no).map(i => Object.assign({}, i));
+if (no <= 8 &&!ghPdcaDraft.length) {
+ghPdcaDraft = [{ majorNo: no, subNo: 1, indicator: '', doText: '',
+check: '', target: '', actual: '', action: ''}];
+}
+ghPdcaRender();
+window.scrollTo(0, 0);
+}
+function ghPdcaCollectDraft() {
+if (ghPdcaOpenNo == null || ghPdcaOpenNo > 8 ||!ghPdcaDraft) return;
+const item = ghPdcaDraft.find(i => i.subNo === ghPdcaSubNo);
+if (!item) return;
+const get = id => { const el = ghEl(id); return el? el.value: item[id.replace('ghPdcaF_', '')];};
+item.check = get('ghPdcaF_check');
+item.target = get('ghPdcaF_target');
+item.actual = get('ghPdcaF_actual');
+item.action = get('ghPdcaF_action');
+}
+
+function ghPdcaRenderEdit() {
+const no = ghPdcaOpenNo;
+const m = ghPdcaMajor(no);
+const canEdit = ghPdcaCanEdit() && no <= 8;
+let html = '<div class="gh-toolbar"><button type="button" id="ghPdcaBackBtn" class="btn-outline" style="padding:7px 14px;">← 一覧へ戻る</button>' +
+'<b>' + ghPdca.year + '年度　' + no + '．' + ghEsc(m.title) + '</b>' +
+(m.owner? '<span class="gh-note" style="margin:0;">担当：' + ghEsc(m.owner) + '</span>': '') + '</div>';
+if (no <= 8) {
+const item = ghPdcaDraft.find(i => i.subNo === ghPdcaSubNo) || ghPdcaDraft[0];
+const dis = canEdit? '': 'disabled';
+html += '<div class="gh-pdca-sticky" id="ghPdcaSticky">' +
+'<div class="gh-toolbar" style="margin:0 0 6px;">' +
+ghPdcaDraft.map(i => '<button type="button" class="sub-tab-btn' +
+(i.subNo === ghPdcaSubNo? ' active': '') + '" data-ghpdca-subtab="' + i.subNo + '">' +
+ghPdcaCircled(i.subNo) + '</button>').join('') +
+'<span style="flex:1;"></span>' +
+'<label><input type="checkbox" id="ghPdcaDoneChk" ' +
+(ghPdcaStatusLabel(m.status) === '完了'? 'checked': '') + ' ' + dis + '> 入力完了</label>' +
+(canEdit? '<button type="button" id="ghPdcaSaveBtn" class="btn-primary" style="padding:7px 20px;">保存</button>': '') +
+'<button type="button" id="ghPdcaFoldBtn" class="btn-outline" style="padding:7px 12px;">折りたたむ</button></div>' +
+'<div id="ghPdcaFormBody">' +
+'<p class="gh-note" style="margin:2px 0;"><b>評価指標：</b>' + ghPdcaNl(item.indicator || '（未設定）') +
+'　<b>Do：</b>' + ghPdcaNl(item.doText || '（未設定）') + '</p>' +
+'<div class="gh-pdca-form-grid">' +
+'<label>Checkコメント<textarea id="ghPdcaF_check" rows="4" ' + dis + '>' + ghEsc(item.check) + '</textarea></label>' +
+'<label>Actionコメント<textarea id="ghPdcaF_action" rows="4" ' + dis + '>' + ghEsc(item.action) + '</textarea></label>' +
+'<label>目標到達度<input type="text" id="ghPdcaF_target" value="' + ghEsc(item.target) + '" ' + dis + '></label>' +
+'<label>実際到達度<input type="text" id="ghPdcaF_actual" value="' + ghEsc(item.actual) + '" ' + dis + '></label>' +
+'</div>' +
+(canEdit? '': '<p class="gh-note">コメント編集は admin・評価編集・PDCA編集の先生のみです（閲覧のみ）。</p>') +
+'</div></div>';
+}
+html += '<div class="gh-toolbar"><b>アンケート結果</b>' +
+'<label><input type="radio" name="ghPdcaMode" value="related"' +
+(ghPdcaMode === 'related'? ' checked': '') + '> 関連絞り</label>' +
+'<label><input type="radio" name="ghPdcaMode" value="all"' +
+(ghPdcaMode === 'all'? ' checked': '') + '> 全部ON</label>' +
+'<span class="gh-note" style="margin:0;">肯定率は①とてもそう思う＋②そう思うの割合（全体）です。</span></div>' +
+'<div id="ghPdcaResults"><p class="gh-note">結果を読み込んでいます…</p></div>';
+ghEl('ghPdcaArea').innerHTML = html;
+ghEl('ghPdcaBackBtn').addEventListener('click', async () => {
+ghPdcaOpenNo = null; ghPdcaDraft = null;
+await ghPdcaLoad(ghPdca.year);
+});
+document.querySelectorAll('[data-ghpdca-subtab]').forEach(b =>
+b.addEventListener('click', () => {
+ghPdcaCollectDraft();
+ghPdcaSubNo = Number(b.getAttribute('data-ghpdca-subtab'));
+ghPdcaRenderEdit();
+}));
+const fold = ghEl('ghPdcaFoldBtn');
+if (fold) fold.addEventListener('click', () => {
+const body = ghEl('ghPdcaFormBody');
+const hidden = body.classList.toggle('hidden');
+fold.textContent = hidden? '開く': '折りたたむ';
+});
+const save = ghEl('ghPdcaSaveBtn');
+if (save) save.addEventListener('click', ghPdcaSaveComment);
+document.querySelectorAll('input[name="ghPdcaMode"]').forEach(r =>
+r.addEventListener('change', () => { ghPdcaMode = r.value; ghPdcaRenderResults();}));
+ghPdcaRenderResults();
+}
+
+async function ghPdcaSaveComment() {
+ghPdcaCollectDraft();
+const no = ghPdcaOpenNo;
+const m = ghPdcaMajor(no);
+const done = ghEl('ghPdcaDoneChk').checked;
+const status = done? '完了': (ghPdcaDraft.some(i => i.check || i.action || i.target || i.actual)? '入力中': '未着手');
+const res = await callGas(Object.assign({ action: 'ghPdcaSaveComment',
+year: ghPdca.year, majorNo: no, version: m.version, status,
+items: ghPdcaDraft.map(i => ({ subNo: i.subNo, check: i.check,
+target: i.target, actual: i.actual, action: i.action}))}, ghAuth()));
+if (res.status === 'success') {
+ghMsg('', '', '保存しました（' + res.updatedBy + ' ' + res.updatedAt + '）。');
+const year = ghPdca.year;
+const keepMajor = no, keepSub = ghPdcaSubNo, keepMode = ghPdcaMode;
+await ghPdcaLoad(year);
+ghPdcaOpenMajor(keepMajor);
+ghPdcaSubNo = keepSub; ghPdcaMode = keepMode;
+ghPdcaRenderEdit();
+} else if (res.status === 'conflict') {
+ghMsg('', res.message + '（' + (res.updatedBy || '') + ' ' + (res.updatedAt || '') + '）');
+} else ghMsg('', res.message || '保存に失敗しました。');
+}
+
+async function ghPdcaFetchResults() {
+for (const target of GH_TARGETS) {
+if (ghPdcaDataCache[target]) continue;
+ghPdcaDataCache[target] = await ghFetchTarget(target, ghPdca.year);
+}
+}
+async function ghPdcaRenderResults() {
+const area = ghEl('ghPdcaResults');
+if (!area) return;
+await ghPdcaFetchResults();
+if (!ghEl('ghPdcaResults')) return;
+const no = ghPdcaOpenNo;
+let html = '';
+for (const target of GH_TARGETS) {
+const data = ghPdcaDataCache[target];
+html += '<h3 class="gh-pdca-result-head">' + ghPdca.year + '年度</h3>';
+const hasYear = data && data.counts.some(r => r.year === ghPdca.year);
+if (!hasYear) {
+html += '<p class="gh-note">' + ghPdca.year + '年度' +
+(target === '教職員'? '教員': target) + 'データは未登録です。</p>';
+continue;
+}
+const questions = ghQuestionList(data).map(q => ({ target, no: q.no, text: q.text}));
+const related = ghPdcaRelatedQuestions(ghPdca.mapping, no, questions);
+const shown = ghPdcaMode === 'all'? related: related.filter(q => q.related);
+if (!shown.length) {
+html += '<p class="gh-note">関連する設問はありません。</p>';
+} else {
+const panels = ghYearPanels(data.years);
+html += shown.map(q => {
+const rates = data.years.map(y => {
+const r = ghSumCounts(data.counts.filter(x => x.year === y), '全体')[q.no];
+return ghPdcaPositiveRate(r? r.c: [0,0,0,0]);
+});
+const rateText = data.years.map((y, i) =>
+y + '年度 ' + (rates[i] == null? '－': rates[i].toFixed(1) + '%')).join(' → ');
+return '<div class="gh-q"><div class="gh-q-title">設問' + q.no + '　' + ghEsc(q.text) +
+(q.role? ' <span class="gh-pdca-role">' + q.role + '</span>': '') + '</div>' +
+'<p class="gh-note" style="margin:2px 0;">肯定率：' + rateText + '</p>' +
+panels.map(p => ghTeacherBarRowHtml(data, p, q.no)).join('') + '</div>';
+}).join('');
+}
+// 自由記述（保護者22〜24は全体共通）
+const freeQs = ghFreeQuestions(data.free || []);
+const freeRelated = ghPdcaRelatedQuestions(ghPdca.mapping, no,
+freeQs.map(q => ({ target, no: q.no, text: q.text, count: q.count})));
+const freeShown = ghPdcaMode === 'all'? freeRelated: freeRelated.filter(q => q.related);
+freeShown.forEach(q => {
+const list = ghFreeList(data.free, q.no);
+html += '<details class="gh-pdca-details"><summary>自由記述 設問' + q.no + '）' +
+ghEsc(q.text.slice(0, 60)) + '（' + list.length + '件）' +
+(q.role? ' <span class="gh-pdca-role">' + q.role + '</span>': '') + '</summary>' +
+ghFreeItemsHtml(list) + '</details>';
+});
+}
+ghEl('ghPdcaResults').innerHTML = html;
+}
   </script>
 </body>
 </html>
