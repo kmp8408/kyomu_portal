@@ -1251,6 +1251,18 @@
       animation: serverSpin 0.8s linear infinite;
     }
     @keyframes serverSpin { to { transform: rotate(360deg); } }
+    #serverLoadingBadge {
+      position: fixed; top: 12px; right: 12px; z-index: 9998;
+      background: #fff; border: 1px solid var(--border-light); border-radius: 999px;
+      padding: 7px 14px; font-size: 0.85rem; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      display: none; align-items: center; gap: 8px; pointer-events: none;
+    }
+    #serverLoadingBadge .spinner {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 2px solid var(--border-light); border-top-color: var(--accent);
+      animation: serverSpin 0.8s linear infinite;
+    }
 
     /* SONTAKU */
     .st-grid { border-collapse: collapse; width: 100%; table-layout: fixed; }
@@ -1495,11 +1507,12 @@
 </head>
 <body>
   <div id="serverLoadingOverlay"><div class="box"><div class="spinner"></div>サーバー読み込み中…</div></div>
+  <div id="serverLoadingBadge"><div class="spinner"></div>読み込み中…</div>
 
   <header>
     <div class="brand-area">
       <h1 id="headerBrandTitle" title="ポータル画面へ戻る">🏫 教務部ポータルくん</h1>
-      <span class="version-tag">v5.5.1</span>
+      <span class="version-tag">v5.5.2</span>
     </div>
     <div id="headerUserArea" class="user-info hidden">
       <button type="button" id="backToPortalBtn" class="btn-home hidden">🏠 ポータルへ</button>
@@ -1611,7 +1624,7 @@
         <div id="tileSontaku" class="portal-tile">
           <div>
             <div class="tile-icon">🧩</div>
-            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.7.0</span></div>
+            <div class="tile-title">時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.7.1</span></div>
             <div class="tile-desc">
               年度の時間割を作成するソフトです（教務権限のみ）。現在開発中です。
             </div>
@@ -1623,7 +1636,7 @@
         <div id="tileYuzuriai" class="portal-tile">
           <div>
             <div class="tile-icon">🔑</div>
-            <div class="tile-title">教室予約ソフトおさえとくんです <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.1</span></div>
+            <div class="tile-title">教室予約ソフトおさえとくんです <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.2</span></div>
             <div class="tile-desc">
               特別教室の予約・空き確認・取消変更ができます。
             </div>
@@ -1649,7 +1662,7 @@
         <div id="tileGh" class="portal-tile">
           <div>
             <div class="tile-icon">📊</div>
-            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.7.0</span></div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.7.1</span></div>
             <div class="tile-desc">
               学校評価アンケートの3年比較グラフを閲覧・印刷できます。元データの取込などの編集は、編集権限のある先生のみです。
             </div>
@@ -2644,7 +2657,7 @@
   <div id="stAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.7.0</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
+        <h2 style="margin-bottom:6px;">🧩 時間割作成ソフトSONTAKU <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v0.7.1</span> <span style="font-size:0.8rem;">🚧 工事中</span></h2>
         <span style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <button type="button" id="stShortcutBtn" class="btn-outline" style="padding:6px 12px; font-size:0.85rem;">⌨ ショートカット設定</button>
           <span style="font-size:0.8rem; color:var(--text-muted);">時間割作成補助Qを基にしています</span>
@@ -2967,7 +2980,7 @@
   <div id="yrAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🔑 教室予約ソフトおさえとくんです <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.1</span></h2>
+        <h2 style="margin-bottom:6px;">🔑 教室予約ソフトおさえとくんです <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.1.2</span></h2>
         <button type="button" id="yrManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="yrStatus" class="status-msg"></div>
@@ -3284,7 +3297,7 @@
   <div id="ghAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.7.0</span></h2>
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.7.1</span></h2>
         <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="ghStatus" class="status-msg"></div>
@@ -3391,7 +3404,7 @@
 
       <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
-          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.7.0</h3>
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.7.1</h3>
           <div class="gh-note" style="font-size:0.92rem; color:inherit;">
             <p><b>毎年の手順</b></p>
             <ol style="line-height:1.9;">
@@ -3528,6 +3541,8 @@
     let selectedExamBlockFilter = 'ALL';
 
     let userListCache = [];
+    let userListSavedCache = []; // 保存済み状態（未保存編集を持ち越さないため）
+    let userListLoaded = false;
     let usersCanEdit = false;
 
     const headerBrandTitle = document.getElementById('headerBrandTitle');
@@ -3645,25 +3660,52 @@
       window.print();
     }
 
-    let serverLoadingCount = 0;
-    let serverLoadingTimer = null;
-    function serverLoadingStart() {
-      serverLoadingCount++;
-      if (!serverLoadingTimer) {
-        serverLoadingTimer = setTimeout(() => {
-          document.getElementById('serverLoadingOverlay').style.display = 'flex';
-        }, 250);
+    // サーバー読み込み表示（v5.5.2）:
+    // 読み込み系は右上の小さな表示のみ（操作ブロックなし）、保存系は全画面ブロック。
+    // 700ms未満の呼び出しでは表示せず、終了後300ms保持して連続呼び出しの点滅を防ぐ。
+    const PORTAL_LOADING_DELAY_MS = 700;
+    const PORTAL_LOADING_HOLD_MS = 300;
+    function portalGasIsRead(action) {
+      const a = String(action || '');
+      return /^get/.test(a) || /(Get|List|Load|Search|History|MyList)/.test(a);
+    }
+    const serverLoadingState = {
+      read: { count: 0, timer: null, holdTimer: null, visible: false },
+      write: { count: 0, timer: null, holdTimer: null, visible: false }
+    };
+    function serverLoadingRender() {
+      const write = serverLoadingState.write;
+      const read = serverLoadingState.read;
+      document.getElementById('serverLoadingOverlay').style.display = write.visible ? 'flex' : 'none';
+      document.getElementById('serverLoadingBadge').style.display =
+        (read.visible && !write.visible) ? 'flex' : 'none';
+    }
+    function serverLoadingStart(kind) {
+      const st = serverLoadingState[kind];
+      st.count++;
+      if (st.holdTimer) { clearTimeout(st.holdTimer); st.holdTimer = null; }
+      if (!st.visible && !st.timer) {
+        st.timer = setTimeout(() => {
+          st.timer = null;
+          if (st.count > 0) { st.visible = true; serverLoadingRender(); }
+        }, PORTAL_LOADING_DELAY_MS);
       }
     }
-    function serverLoadingEnd() {
-      serverLoadingCount = Math.max(0, serverLoadingCount - 1);
-      if (serverLoadingCount === 0) {
-        if (serverLoadingTimer) { clearTimeout(serverLoadingTimer); serverLoadingTimer = null; }
-        document.getElementById('serverLoadingOverlay').style.display = 'none';
+    function serverLoadingEnd(kind) {
+      const st = serverLoadingState[kind];
+      st.count = Math.max(0, st.count - 1);
+      if (st.count > 0) return;
+      if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+      if (st.visible && !st.holdTimer) {
+        st.holdTimer = setTimeout(() => {
+          st.holdTimer = null;
+          if (st.count === 0) { st.visible = false; serverLoadingRender(); }
+        }, PORTAL_LOADING_HOLD_MS);
       }
     }
     async function callGas(payload) {
-      serverLoadingStart();
+      const loadingKind = portalGasIsRead(payload && payload.action) ? 'read' : 'write';
+      serverLoadingStart(loadingKind);
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
@@ -3678,7 +3720,7 @@
           throw new Error('サーバー応答の解析に失敗しました（GASのデプロイ設定をご確認ください）。');
         }
       } finally {
-        serverLoadingEnd();
+        serverLoadingEnd(loadingKind);
       }
     }
 
@@ -4353,6 +4395,10 @@
       savedCorrections = {};
       savedCorrMeta = {};
       correctionsLoaded = false;
+      userListCache = [];
+      userListSavedCache = [];
+      userListLoaded = false;
+      if (typeof ghResetOnLogout === 'function') ghResetOnLogout();
       editingPortalLinks = [];
       portalLinkEditorCard.classList.add('hidden');
       passwordInput.value = '';
@@ -8060,10 +8106,37 @@
 
     function openUsersApp() {
       showScreen('users');
+      if (userListLoaded) {
+        // セッション内キャッシュ表示（未保存編集は保存済み状態に戻す）。
+        // 最新化は「再読み込み」ボタンで。
+        userListCache = JSON.parse(JSON.stringify(userListSavedCache));
+        usersSaveSuccess.textContent = '';
+        usersSaveError.textContent = '';
+        usersLoadStatus.textContent = '';
+        applyUsersMode();
+        renderUsersTable();
+        return;
+      }
       fetchUsersList();
     }
 
     reloadUsersBtn.addEventListener('click', fetchUsersList);
+
+    function applyUsersMode() {
+      if (usersCanEdit) {
+        usersViewTitle.textContent = '👥 ユーザー一覧管理（管理者編集モード）';
+        usersViewDesc.textContent = 'プリセットで一括設定できるほか、権限チェックで個別にON/OFFを切り替えられます。編集後は必ず「変更を保存する」を押してください。';
+        addUserRowBtn.classList.remove('hidden');
+        usersDeleteColHeader.classList.remove('hidden');
+        usersSaveFooter.classList.remove('hidden');
+      } else {
+        usersViewTitle.textContent = '👥 ユーザー一覧（管理職閲覧モード）';
+        usersViewDesc.textContent = '登録されている教員と権限設定の一覧です（セキュリティ保護のためパスワードは非表示となっています）。';
+        addUserRowBtn.classList.add('hidden');
+        usersDeleteColHeader.classList.add('hidden');
+        usersSaveFooter.classList.add('hidden');
+      }
+    }
 
     async function fetchUsersList() {
       usersSaveSuccess.textContent = '';
@@ -8079,22 +8152,10 @@
         usersLoadStatus.textContent = '';
         if (res.status === 'success') {
           userListCache = res.users || [];
+          userListSavedCache = JSON.parse(JSON.stringify(userListCache));
+          userListLoaded = true;
           usersCanEdit = Boolean(res.canEdit);
-
-          if (usersCanEdit) {
-            usersViewTitle.textContent = '👥 ユーザー一覧管理（管理者編集モード）';
-            usersViewDesc.textContent = 'プリセットで一括設定できるほか、権限チェックで個別にON/OFFを切り替えられます。編集後は必ず「変更を保存する」を押してください。';
-            addUserRowBtn.classList.remove('hidden');
-            usersDeleteColHeader.classList.remove('hidden');
-            usersSaveFooter.classList.remove('hidden');
-          } else {
-            usersViewTitle.textContent = '👥 ユーザー一覧（管理職閲覧モード）';
-            usersViewDesc.textContent = '登録されている教員と権限設定の一覧です（セキュリティ保護のためパスワードは非表示となっています）。';
-            addUserRowBtn.classList.add('hidden');
-            usersDeleteColHeader.classList.add('hidden');
-            usersSaveFooter.classList.add('hidden');
-          }
-
+          applyUsersMode();
           renderUsersTable();
         } else {
           usersSaveError.textContent = res.message || '取得に失敗しました。';
@@ -8276,6 +8337,8 @@
         });
         usersLoadStatus.textContent = '';
         if (res.status === 'success') {
+          userListSavedCache = JSON.parse(JSON.stringify(userListCache));
+          userListLoaded = true;
           usersSaveSuccess.textContent = '✅ ' + res.message;
           const selfUpdated = userListCache.find(u => u.userId === prevSelfId) || userListCache[0];
           if (selfUpdated) {
@@ -11313,11 +11376,12 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
     // ==========================================
-    // 時間割作成ソフトSONTAKU v0.7.0（時間割作成補助Qを基にしています）
+    // 時間割作成ソフトSONTAKU v0.7.1（時間割作成補助Qを基にしています）
     // ==========================================
     const stAppView = document.getElementById('stAppView');
     const ST_DAYS = ['月', '火', '水', '木', '金'];
     let stProjects = [];
+    let stListLoaded = false; // 一覧キャッシュ（再読み込みボタンで最新化）
     let stProject = null;       // 編集中プロジェクト
     let stProjectId = null;     // 保存先ID（新規・取り込み直後はnull）
     let stDirty = false;
@@ -11452,12 +11516,14 @@
       stEl('stListPanel').classList.remove('hidden');
       stEl('stEditorPanel').classList.add('hidden');
     }
-    async function stLoadList() {
+    async function stLoadList(force) {
+      if (stListLoaded && !force) { stMsg(''); stRenderList(); return; }
       stMsg('プロジェクト一覧を読み込んでいます...');
       try {
         const res = await callGas(Object.assign({ action: 'stListProjects' }, stAuth()));
         if (res.status !== 'success') throw new Error(res.message || '読み込みに失敗しました。');
         stProjects = res.projects || [];
+        stListLoaded = true;
         stMsg('');
         stRenderList();
       } catch (err) {
@@ -11511,13 +11577,14 @@
       try {
         const res = await callGas(Object.assign({ action: 'stDeleteProject', id }, stAuth()));
         if (res.status !== 'success') throw new Error(res.message || '削除に失敗しました。');
+        stProjects = stProjects.filter(x => x.id !== id);
         stMsg('', '', '削除しました。');
-        await stLoadList();
+        stRenderList();
       } catch (err) {
         stMsg('', 'エラー: ' + err.message);
       }
     }
-    stEl('stReloadBtn').addEventListener('click', stLoadList);
+    stEl('stReloadBtn').addEventListener('click', () => stLoadList(true));
     stEl('stNewBtn').addEventListener('click', () => {
       stStartEditor({
         format: 'sontaku', version: 1, name: '',
@@ -11598,6 +11665,12 @@
         }, stAuth()));
         if (res.status !== 'success') throw new Error(res.message || '保存に失敗しました。');
         stProjectId = res.id;
+        // 一覧キャッシュへローカル反映（戻ったときに再取得しない）
+        const entry = { id: res.id, name: res.name || stProject.name,
+          updatedAt: res.updatedAt || '', updatedBy: res.updatedBy || '' };
+        const idx = stProjects.findIndex(x => x.id === res.id);
+        if (idx >= 0) stProjects[idx] = entry; else stProjects.unshift(entry);
+        stListLoaded = true;
         stDirty = false;
         stEl('stDirtyMark').textContent = '';
         stMsg('', '', '保存しました（' + (res.updatedAt || '') + '）。');
@@ -13063,6 +13136,8 @@
       stEl('stAutoFillModal').classList.add('hidden');
       stProject = null;
       stProjectId = null;
+      stProjects = [];
+      stListLoaded = false;
       stDirty = false;
       stSelected = null;
       stSyncNotes = ['', ''];
@@ -13307,7 +13382,7 @@
     if (typeof module !== 'undefined' && module.exports) module.exports = YRCore;
 
     // ==========================================
-    // 教室予約ソフトおさえとくんです v1.1.1
+    // 教室予約ソフトおさえとくんです v1.1.2
     // ==========================================
     const yrAppView = document.getElementById('yrAppView');
     let yrRooms = [];
@@ -13381,15 +13456,18 @@
 
     async function openYrApp() {
       showScreen('yr');
-      yrMsg('教室予約データを読み込んでいます...');
       try {
-        const res = await yrCall('yrGetInit');
-        yrRooms = (res.rooms || []).map(yrNormalizeRoom);
-        yrCanManage = Boolean(res.canManage);
-        yrMyUserId = String(res.myUserId || sessionAuth.userId || '');
-        yrMyName = String(res.myName || sessionAuth.teacherName || '');
-        yrLoaded = true;
-        yrSetupAfterInit();
+        if (!yrLoaded) {
+          // 教室マスタ等の初期化は初回のみ（予約の空き状況は毎回取得）
+          yrMsg('教室予約データを読み込んでいます...');
+          const res = await yrCall('yrGetInit');
+          yrRooms = (res.rooms || []).map(yrNormalizeRoom);
+          yrCanManage = Boolean(res.canManage);
+          yrMyUserId = String(res.myUserId || sessionAuth.userId || '');
+          yrMyName = String(res.myName || sessionAuth.teacherName || '');
+          yrLoaded = true;
+          yrSetupAfterInit();
+        }
         yrMsg('');
         await yrLoadMain();
         if (yrTab === 'my') await yrLoadMyList();
@@ -14966,13 +15044,22 @@ function ghPdcaCircled(n) {
 }
 
 // ============================================================
-    // 学校評価アンケート集計ソフト v1.7.0（全教員閲覧可・編集はhyoka権限、PDCA Excel入出力）
+    // 学校評価アンケート集計ソフト v1.7.1（全教員閲覧可・編集はhyoka権限、PDCA Excel入出力）
     // ============================================================
     const ghAppView = document.getElementById('ghAppView');
     let ghAvailable = {};   // target -> {year: respondents}
     let ghSettings = {};
     let ghData = null;      // 現在対象の3年分
     let ghCanEditFlag = null; // ghGetInit応答のcanEdit（未取得時はlogin権限で判定）
+    let ghInitLoaded = false; // 初期化済み（開き直しで再取得しない）
+    let ghDataCache = {};     // '対象|年度' -> ghGetData応答（セッション内キャッシュ）
+    let ghFetchError = '';
+    function ghClearDataCache() { ghDataCache = {}; ghPdcaDataCache = {}; }
+    function ghResetOnLogout() {
+      ghInitLoaded = false; ghData = null; ghAvailable = {}; ghSettings = {};
+      ghPdca = null; ghPdcaOpenNo = null; ghPdcaDraft = null;
+      ghClearDataCache();
+    }
     // 校章（提出用Word 2025.docx 内のPNGをそのまま埋め込み。表紙印刷で約2.4cm幅）
     const GH_CREST_DATA_URL = 'data:image/png;base64,' +
       'iVBORw0KGgoAAAANSUhEUgAAANEAAADkCAYAAAAGjcHxAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAIdUA' +
@@ -15285,13 +15372,21 @@ function ghPdcaCircled(n) {
       await ghLoadInit();
     }
 
-    async function ghLoadInit(keepYear) {
+    async function ghLoadInit(keepYear, force) {
+      if (ghInitLoaded && !force) {
+        // キャッシュ表示（他人の取込・修正は「再読み込み」まで反映されない）
+        ghApplyPermUI();
+        ghRefreshYearSel(keepYear);
+        await ghLoadData();
+        return;
+      }
       ghMsg('読み込んでいます...');
       try {
         const res = await callGas(Object.assign({ action: 'ghGetInit' }, ghAuth()));
         if (res.status !== 'success') { ghMsg('', res.message || '読み込みに失敗しました。'); return; }
         ghAvailable = res.available || {};
         ghSettings = res.settings || {};
+        ghInitLoaded = true;
         if (typeof res.canEdit === 'boolean') ghCanEditFlag = res.canEdit;
         ghApplyPermUI();
         ghRenderTeacherMapEditor();
@@ -15324,10 +15419,11 @@ function ghPdcaCircled(n) {
     async function ghLoadData() {
       const target = ghEl('ghTargetSel').value;
       const year = Number(ghEl('ghYearSel').value);
-      ghMsg('集計データを読み込んでいます...');
+      const cached = ghDataCache[target + '|' + year];
+      if (!cached) ghMsg('集計データを読み込んでいます...');
       try {
-        const res = await callGas(Object.assign({ action: 'ghGetData', target, year }, ghAuth()));
-        if (res.status !== 'success') { ghMsg('', res.message || '読み込みに失敗しました。'); return; }
+        const res = await ghFetchTarget(target, year);
+        if (!res) { ghMsg('', ghFetchError || '読み込みに失敗しました。'); return; }
         ghData = res;
         if (target === '保護者') {
           // 保護者の回収率は生徒の母数で計算する（既存の保護者母数データは変更しない）
@@ -15668,7 +15764,8 @@ function ghPdcaCircled(n) {
         ghEl('ghImportLog').innerHTML = log.map(ghEsc).join('<br>');
       }
       ghEl('ghImportLog').innerHTML = log.map(ghEsc).join('<br>');
-      await ghLoadInit(true);
+      ghClearDataCache();
+      await ghLoadInit(true, true);
     }
 
     // ---- 印刷 ----
@@ -15710,8 +15807,12 @@ function ghPdcaCircled(n) {
       window.print();
     }
     async function ghFetchTarget(target, year) {
+      const key = target + '|' + year;
+      if (ghDataCache[key]) return ghDataCache[key];
       const res = await callGas(Object.assign({ action: 'ghGetData', target, year }, ghAuth()));
-      return res.status === 'success' ? res : null;
+      if (res.status !== 'success') { ghFetchError = res.message || ''; return null; }
+      ghDataCache[key] = res;
+      return res;
     }
     async function ghPrintCurrent() {
       if (!ghData) return;
@@ -15849,7 +15950,7 @@ function ghPdcaCircled(n) {
     // ---- イベント配線 ----
     ghEl('ghTargetSel').addEventListener('change', async () => { ghApplyPermUI(); ghRefreshYearSel(); await ghLoadData(); });
     ghEl('ghYearSel').addEventListener('change', ghLoadData);
-    ghEl('ghReloadBtn').addEventListener('click', () => ghLoadInit(true));
+    ghEl('ghReloadBtn').addEventListener('click', () => { ghClearDataCache(); ghLoadInit(true, true); });
     ghEl('ghPrintBtn').addEventListener('click', ghPrintCurrent);
     ghEl('ghPrintCoverBtn').addEventListener('click', ghPrintCover);
     ghEl('ghPrintAllBtn').addEventListener('click', ghPrintAll);
@@ -15879,7 +15980,7 @@ function ghPdcaCircled(n) {
         action: 'ghSavePopulation', target: ghEl('ghTargetSel').value,
         year: Number(ghEl('ghYearSel').value), population
       }, ghAuth()));
-      if (res.status === 'success') { ghMsg('', '', res.message); await ghLoadData(); }
+      if (res.status === 'success') { ghMsg('', '', res.message); ghClearDataCache(); await ghLoadData(); }
       else ghMsg('', res.message || '保存に失敗しました。');
     });
     ghEl('ghSaveCoverBtn').addEventListener('click', async () => {
@@ -15900,7 +16001,7 @@ function ghPdcaCircled(n) {
       const target = ghEl('ghTargetSel').value, year = Number(ghEl('ghYearSel').value);
       if (!confirm(target + ' ' + year + '年度のデータを削除します。よろしいですか？')) return;
       const res = await callGas(Object.assign({ action: 'ghDeleteYear', target, year }, ghAuth()));
-      if (res.status === 'success') { ghMsg('', '', res.message); await ghLoadInit(); }
+      if (res.status === 'success') { ghMsg('', '', res.message); ghClearDataCache(); await ghLoadInit(false, true); }
       else ghMsg('', res.message || '削除に失敗しました。');
     });
     ghEl('ghTeacherMapAddBtn').addEventListener('click', () => {
@@ -16549,7 +16650,7 @@ function ghPdcaCircled(n) {
     }
 
 // ============================================================
-// 学校評価PDCA v1.7.0（閲覧=全員 / コメント編集=admin+hyoka+pdca /
+// 学校評価PDCA v1.7.1（閲覧=全員 / コメント編集=admin+hyoka+pdca /
 // 構成・紐づけ・年度作成=adminのみ）
 // ============================================================
 let ghPdca = null; // {year,years,majors,items,mapping,canEdit,isAdmin}
@@ -16593,7 +16694,6 @@ if (res.status!== 'success') { ghMsg('', res.message || 'PDCAの読み込みに�
 ghPdca = { year: res.year, years: res.years || [], majors: res.majors || [],
 items: res.items || [], mapping: res.mapping || [],
 canEdit:!!res.canPdcaEdit, isAdmin:!!res.isAdmin};
-ghPdcaDataCache = {};
 if (res.mappingEmpty) {
 // 初期投入（確定済み紐づけ表）。シートが空の場合のみ全認証ユーザー可
 const save = await callGas(Object.assign(
@@ -16966,9 +17066,9 @@ html += '<div class="gh-toolbar"><b>アンケート結果</b>' +
 '<span class="gh-note" style="margin:0;">肯定率は①とてもそう思う＋②そう思うの割合（全体）です。</span></div>' +
 '<div id="ghPdcaResults"><p class="gh-note">結果を読み込んでいます…</p></div>';
 ghEl('ghPdcaArea').innerHTML = html;
-ghEl('ghPdcaBackBtn').addEventListener('click', async () => {
+ghEl('ghPdcaBackBtn').addEventListener('click', () => {
 ghPdcaOpenNo = null; ghPdcaDraft = null;
-await ghPdcaLoad(ghPdca.year);
+ghPdcaRender(); // 一覧はローカル状態で表示（再読み込みしない）
 });
 document.querySelectorAll('[data-ghpdca-subtab]').forEach(b =>
 b.addEventListener('click', () => {
@@ -17001,11 +17101,16 @@ items: ghPdcaDraft.map(i => ({ subNo: i.subNo, check: i.check,
 target: i.target, actual: i.actual, action: i.action}))}, ghAuth()));
 if (res.status === 'success') {
 ghMsg('', '', '保存しました（' + res.updatedBy + ' ' + res.updatedAt + '）。');
-const year = ghPdca.year;
-const keepMajor = no, keepSub = ghPdcaSubNo, keepMode = ghPdcaMode;
-await ghPdcaLoad(year);
-ghPdcaOpenMajor(keepMajor);
-ghPdcaSubNo = keepSub; ghPdcaMode = keepMode;
+// 応答でローカル更新（再読み込み・結果再取得をしない）
+ghPdca.items = (ghPdca.items || []).filter(i => i.majorNo !== no)
+.concat(ghPdcaDraft.map(i => Object.assign({}, i, { majorNo: no })));
+const major = (ghPdca.majors || []).find(x => x.no === no);
+if (major) {
+major.status = status;
+if (res.version != null) major.version = res.version;
+major.updatedBy = res.updatedBy || major.updatedBy;
+major.updatedAt = res.updatedAt || major.updatedAt;
+}
 ghPdcaRenderEdit();
 } else if (res.status === 'conflict') {
 ghMsg('', res.message + '（' + (res.updatedBy || '') + ' ' + (res.updatedAt || '') + '）');
@@ -17014,8 +17119,9 @@ ghMsg('', res.message + '（' + (res.updatedBy || '') + ' ' + (res.updatedAt || 
 
 async function ghPdcaFetchResults() {
 for (const target of GH_TARGETS) {
-if (ghPdcaDataCache[target]) continue;
-ghPdcaDataCache[target] = await ghFetchTarget(target, ghPdca.year);
+const key = target + '|' + ghPdca.year;
+if (ghPdcaDataCache[key]) continue;
+ghPdcaDataCache[key] = await ghFetchTarget(target, ghPdca.year);
 }
 }
 async function ghPdcaRenderResults() {
@@ -17026,7 +17132,7 @@ if (!ghEl('ghPdcaResults')) return;
 const no = ghPdcaOpenNo;
 let html = '';
 for (const target of GH_TARGETS) {
-const data = ghPdcaDataCache[target];
+const data = ghPdcaDataCache[target + '|' + ghPdca.year];
 html += '<h3 class="gh-pdca-result-head">' + ghPdca.year + '年度</h3>';
 const hasYear = data && data.counts.some(r => r.year === ghPdca.year);
 if (!hasYear) {
