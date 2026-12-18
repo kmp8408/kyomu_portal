@@ -10,7 +10,7 @@
   <!-- PDF出力用ライブラリ (html2canvas + jsPDF) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- Word(.docx)入出力用ライブラリ (JSZip) 学校評価PDCA -->
+  <!-- Excel(.xlsx)生成用ライブラリ (JSZip) 学校評価PDCA -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
@@ -1649,7 +1649,7 @@
         <div id="tileGh" class="portal-tile">
           <div>
             <div class="tile-icon">📊</div>
-            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.6.0</span></div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.7.0</span></div>
             <div class="tile-desc">
               学校評価アンケートの3年比較グラフを閲覧・印刷できます。元データの取込などの編集は、編集権限のある先生のみです。
             </div>
@@ -3284,7 +3284,7 @@
   <div id="ghAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.6.0</span></h2>
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.7.0</span></h2>
         <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="ghStatus" class="status-msg"></div>
@@ -3391,7 +3391,7 @@
 
       <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
-          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.6.0</h3>
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.7.0</h3>
           <div class="gh-note" style="font-size:0.92rem; color:inherit;">
             <p><b>毎年の手順</b></p>
             <ol style="line-height:1.9;">
@@ -3408,7 +3408,7 @@
               <li>自由記述は「自由記述」タブで確認できます。基準年度に記述がある設問だけが件数付きで表示されます（生徒・保護者・教職員とも同じ扱いです）。学年のチェックとキーワードで絞り込み、元データ順／学年順／クラス順／記述の長さ順に並び替えできます。「🖨 自由記述を印刷」は表示中の設問を現在の絞り込み・並び順のまま、「🖨 全設問を印刷」は記述がある全設問をまとめてA4で印刷します。</li>
               <li>教職員の大項目・行動項目・表示順は、「データ取込・管理」タブの「教職員対応表」で編集権限のある先生が変更できます。設問が増減した場合はここで対応表を直してください。</li>
               <li>同じ対象・年度を取り込み直すと上書き確認が出ます。教職員データが後から出た場合も、その時点で取り込めば3年比較に加わります。</li>
-              <li>「🔄 PDCA」タブでは、8つの大項目（＋全体共通）について、関連するアンケート結果を見ながらCheck・目標到達度・実際到達度・Actionを入力できます。閲覧は全先生可、コメント編集はadmin・評価編集・PDCA編集（ユーザー一覧管理で「🔄PDCA編集」）の先生のみ、構成（小項目・評価指標・Do・担当者・紐づけ）の編集と年度作成はadminのみです。結果表示は「関連絞り」（既定）と「全部ON」を切り替えられます。完成Word（A3横）のダウンロードと、Plan/Do入りWordの取り込み（admin）もできます。</li>
+              <li>「🔄 PDCA」タブでは、8つの大項目（＋全体共通）について、関連するアンケート結果を見ながらCheck・目標到達度・実際到達度・Actionを入力できます。閲覧は全先生可、コメント編集はadmin・評価編集・PDCA編集（ユーザー一覧管理で「🔄PDCA編集」）の先生のみ、構成（小項目・評価指標・Do・担当者・紐づけ）の編集と年度作成はadminのみです。結果表示は「関連絞り」（既定）と「全部ON」を切り替えられます。完成Excel（A3横2ページ）のダウンロードと、Plan/Do入りExcelの取り込み（admin）もできます。</li>
               <li>閲覧・印刷・Excelダウンロードは全先生が利用できます。データの取込・削除、母数の入力、表紙情報・教職員対応表の変更は編集権限のある先生だけができます（admin、またはユーザー一覧管理で「📊評価編集」にチェックが付いた先生）。編集権限がない先生の画面には「データ取込・管理」タブと母数の入力欄は表示されません。</li>
             </ul>
           </div>
@@ -14966,7 +14966,7 @@ function ghPdcaCircled(n) {
 }
 
 // ============================================================
-    // 学校評価アンケート集計ソフト v1.6.0（全教員閲覧可・編集はhyoka権限、PDCA追加）
+    // 学校評価アンケート集計ソフト v1.7.0（全教員閲覧可・編集はhyoka権限、PDCA Excel入出力）
     // ============================================================
     const ghAppView = document.getElementById('ghAppView');
     let ghAvailable = {};   // target -> {year: respondents}
@@ -15934,58 +15934,47 @@ function ghPdcaCircled(n) {
       });
     });
     // ============================================================
-    // 学校評価PDCA Word入出力（gh_pdca_word.js）
+    // 学校評価PDCA Excel入出力（gh_pdca_excel.js）
     // ------------------------------------------------------------
     // 後で gh_js.js へ verbatim 取り込みされる前提のモジュール。
-    // 依存はブラウザのグローバル JSZip（CDN）と DOMParser のみ。
-    // DOM 依存は ghPdcaParseWord の表解析部だけに閉じ込め、
-    // 分割ロジックと XML 生成は純粋関数として分離してある
-    // （Node でも検証できるようにするため）。
+    // 読み込みは SheetJS（グローバル XLSX）、書き出しは JSZip で
+    // 書式付き .xlsx（OOXML）を直接生成する。
+    // SheetJS Community 版は書式（色・罫線・印刷設定）を書けないため、
+    // 生成は自前 XML とし、2026年度PDCA表.xlsx（KMP確認済み）の
+    // 形式（A3横2ページ・7列・見出し2段・色分け）を再現する。
     //
     // データモデル:
     //   { year, schoolName, principal,
     //     majors: [ { no, title, owner,
     //                 items: [ { subNo, indicator, doText, check,
     //                            target, actual, action } ] } ] }
-    //   - no: 大項目番号（1〜8 の数値）
-    //   - title: Plan 重点目標
-    //   - owner: 担当者。2025形式の Word には列が無いため、
-    //     読み込み時は ''、書き出し時は出力しない（保持はアプリ側）。
-    //   - subNo: 小項目番号（①=1, ②=2, ...）
-    //   - indicator: Plan 評価指標 / doText: Do 具体的取組
-    //   - check: Check 自己診断 / target: 目標到達度
-    //   - actual: 実際到達度 / action: Action 今後の改善方策
-    //   - 各テキスト内の改行は段落区切りを表す。
+    //   - owner: 担当者。Excel形式には列が無いため読み込み時は ''、
+    //     書き出し時は出力しない（保持はアプリ側）。
     // ============================================================
 
-    const GH_PDCA_W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
     const GH_PDCA_CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
-    // 7列の列幅（mm）: 番号/重点目標/評価指標/Do/Check/到達度/Action
-    // 2025形式の実測（約7.5/41.5/60.9/77.6/99.8/29.9/76.8mm）に概ね一致。
-    // 合計393.5mmで、A3横・左右余白12mmの本文幅396mmより少し狭い。
-    const GH_PDCA_COL_MM = [7.5, 42, 60, 77, 100, 30, 77];
-    const GH_PDCA_HEADINGS = ['番号', '重点目標', '評価指標', '目標達成の為の具体的取組',
-        '自己診断・別紙：関係者評価', '目標到達度・実際到達度', '今後の改善方策'];
-    const GH_PDCA_FONT = 'ＭＳ 明朝';
-    const GH_PDCA_FONT_ASCII = 'MS Mincho';
+    // 7列の列幅（2026年度PDCA表.xlsx 実測）:
+    // 番号/重点目標/評価指標/Do/Check/到達度/Action
+    const GH_PDCA_COL_W = [5, 20, 29, 37, 46, 16, 37];
+    const GH_PDCA_FONT = '游ゴシック';
+    // 見出し色（Plan青/Do緑/Check橙/Action紫/番号灰）
+    const GH_PDCA_HEAD_COLORS = ['D9D9D9', 'DDEBF7', 'DDEBF7', 'E2EFDA',
+        'FCE4D6', 'FCE4D6', 'E4DFEC'];
 
     // ---------- 小さな純粋ヘルパー ----------
 
-    // 小項目番号 → ①②③…（21以上は (21) 形式にフォールバック）
     function ghPdcaCircledChar(subNo) {
         const n = Number(subNo);
         if (n >= 1 && n <= GH_PDCA_CIRCLED.length) return GH_PDCA_CIRCLED[n - 1];
         return '(' + n + ')';
     }
 
-    // 半角数字 → 全角数字（年度・大項目番号の表示用）
     function ghPdcaFullWidthDigits(s) {
         return String(s == null ? '' : s).replace(/[0-9]/g, function (c) {
             return '０１２３４５６７８９'[Number(c)];
         });
     }
 
-    // 全角数字 → 半角数字（読み込み時の正規化用）
     function ghPdcaHalfWidthDigits(s) {
         return String(s == null ? '' : s).replace(/[０-９]/g, function (c) {
             return String('０１２３４５６７８９'.indexOf(c));
@@ -15993,7 +15982,7 @@ function ghPdcaCircled(n) {
     }
 
     // テキスト正規化: 行ごとに前後空白（全角空白含む）を落とし、
-    // 空行を除いて改行でつなぐ。段落の見た目上の空行・字下げは保持しない。
+    // 空行を除いて改行でつなぐ。
     function ghPdcaNormalizeText(s) {
         return String(s == null ? '' : s).replace(/\r\n?/g, '\n')
             .split('\n')
@@ -16002,19 +15991,13 @@ function ghPdcaCircled(n) {
             .join('\n');
     }
 
-    // ①②③④…で小項目に分割する純粋関数。
-    //   入力: セルのテキスト（段落は改行区切り）
+    // ①②③④…で小項目に分割する純粋関数（旧Word入出力と共通仕様）。
     //   出力: [{ subNo, text }]（subNo 昇順、text に①等は含まない）
-    // 仕様:
-    //   - 丸数字は行頭・行中を問わず区切りとして扱う
-    //     （到達度セルの「①96% ②90%」のような横並びに対応するため。
-    //       その代わり本文中の丸数字の参照も区切りになってしまう点に注意）。
-    //   - 丸数字が無いテキストは小項目①として扱う。空なら []。
-    //   - 最初の丸数字より前のテキスト（前置き）:
-    //       最初が②以降なら、その前置きを①として扱う
-    //       （2025形式の大項目8 Action は①が無く、無番号段落＋②の形）。
-    //       最初が①なら、前置きは①の本文の冒頭に連結する。
-    //   - 同じ番号が複数回現れたら、改行で連結して1件にまとめる。
+    //   - 丸数字は行頭・行中を問わず区切り（到達度の横並び対応）
+    //   - 丸数字が無いテキストは小項目①。空なら []
+    //   - 最初の丸数字より前の前置きは、最初が②以降なら①、
+    //     最初が①なら①本文の冒頭に連結
+    //   - 同じ番号が複数回現れたら改行で連結
     function ghPdcaSplitCircled(text) {
         const s = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
         const re = /[①-⑳]/g;
@@ -16045,7 +16028,7 @@ function ghPdcaCircled(n) {
                 marks.length > 1 ? marks[1].index : s.length));
         }
         for (let i = 0; i < marks.length; i++) {
-            if (i === 0 && preamble && marks[0].subNo === 1) continue; // 上で処理済み
+            if (i === 0 && preamble && marks[0].subNo === 1) continue;
             const start = marks[i].index + 1;
             const end = i + 1 < marks.length ? marks[i + 1].index : s.length;
             add(marks[i].subNo, s.slice(start, end));
@@ -16055,20 +16038,13 @@ function ghPdcaCircled(n) {
     }
 
     // 到達度セルのテキストを小項目ごとの目標／実際に分離する純粋関数。
-    //   出力: [{ subNo, target, actual }]（subNo 昇順）
-    // 対応する形:
-    //   (a) 2025形式: 「◆目標到達度\n①96% ②90%\n◆実際到達度\n①88% ②87%」
-    //       見出し（目標到達度／実際到達度）で区切ってから丸数字で分割する。
-    //       見出しより前に丸数字を含むテキストがあれば最初の見出し側に含める。
-    //   (b) 本モジュールの書き出し形式: 「① 目標：95％／実際：88％」
-    //       （区切りは ／ または改行。目標だけ／実際だけの形も可）
-    //   (c) 上記の区別が付かない場合は、丸数字で分割した各断片を
-    //       その小項目の target に入れ、actual は空にする
-    //       （丸数字も無ければ全文が①の target になる）。
+    //   出力: [{ subNo, target, actual }]
+    //   (a) 「◆目標到達度\n①95％ ②95％\n◆実際到達度\n①89％ ②90％」形式
+    //   (b) 「① 目標：95％／実際：88％」形式（旧書き出し互換）
+    //   (c) 区別が付かない場合は target に入れる
+    //   「①　％」のような空欄プレースホルダだけの値は空として扱う。
     function ghPdcaParseAttainment(text) {
         const s = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
-        // 見出しは「◆目標到達度」「目標到達度：」等の形を想定
-        // （全角山括弧は unicode エスケープで書く）
         const headRe = /(?:◆|\u3010|\[)?\s*(目標到達度|実際到達度)\s*(?:\u3011|\]|[:：])?/g;
         const heads = [];
         let m;
@@ -16081,6 +16057,10 @@ function ghPdcaCircled(n) {
             if (!byNo[subNo]) byNo[subNo] = { subNo: subNo, target: '', actual: '' };
             return byNo[subNo];
         }
+        function clean(v) {
+            const t = ghPdcaNormalizeText(v);
+            return /^[%％\s　]*$/.test(t) ? '' : t;
+        }
         if (heads.length > 0) {
             const sections = { target: '', actual: '' };
             const preamble = s.slice(0, heads[0].index);
@@ -16092,7 +16072,7 @@ function ghPdcaCircled(n) {
             }
             ['target', 'actual'].forEach(function (kind) {
                 ghPdcaSplitCircled(sections[kind]).forEach(function (part) {
-                    slot(part.subNo)[kind] = part.text;
+                    slot(part.subNo)[kind] = clean(part.text);
                 });
             });
         } else {
@@ -16103,14 +16083,14 @@ function ghPdcaCircled(n) {
                 const targetOnly = part.text.match(/^目標\s*[:：]\s*([\s\S]*)$/);
                 const actualOnly = part.text.match(/^実際\s*[:：]\s*([\s\S]*)$/);
                 if (both) {
-                    item.target = ghPdcaNormalizeText(both[1]);
-                    item.actual = ghPdcaNormalizeText(both[2]);
+                    item.target = clean(both[1]);
+                    item.actual = clean(both[2]);
                 } else if (targetOnly) {
-                    item.target = ghPdcaNormalizeText(targetOnly[1]);
+                    item.target = clean(targetOnly[1]);
                 } else if (actualOnly) {
-                    item.actual = ghPdcaNormalizeText(actualOnly[1]);
+                    item.actual = clean(actualOnly[1]);
                 } else {
-                    item.target = part.text; // 区別が付かない場合は target に入れる
+                    item.target = clean(part.text);
                     item.actual = '';
                 }
             });
@@ -16119,168 +16099,69 @@ function ghPdcaCircled(n) {
             .map(function (subNo) { return byNo[subNo]; });
     }
 
-    // ---------- Word 読み込み（DOM 依存はここだけ） ----------
-
-    function ghPdcaChildElements(node, localName) {
-        const out = [];
-        if (!node || !node.childNodes) return out;
-        for (let i = 0; i < node.childNodes.length; i++) {
-            const child = node.childNodes[i];
-            if (child.localName === localName) out.push(child);
-        }
-        return out;
-    }
-
-    function ghPdcaDescendants(node, localName) {
-        if (node.getElementsByTagNameNS) {
-            return Array.prototype.slice.call(
-                node.getElementsByTagNameNS(GH_PDCA_W_NS, localName));
-        }
-        return Array.prototype.slice.call(node.getElementsByTagName('w:' + localName));
-    }
-
-    // 段落内のテキストを取り出す（w:t の連結、w:br は改行、w:tab はタブ。
-    // 削除済みテキスト w:delText は拾わない）。
-    function ghPdcaNodeText(node) {
-        let out = '';
-        if (!node || !node.childNodes) return out;
-        for (let i = 0; i < node.childNodes.length; i++) {
-            const child = node.childNodes[i];
-            if (child.localName === 't') out += child.textContent || '';
-            else if (child.localName === 'br' || child.localName === 'cr') out += '\n';
-            else if (child.localName === 'tab') out += '\t';
-            else out += ghPdcaNodeText(child);
-        }
-        return out;
-    }
-
-    // セルのテキスト（直下の段落を改行でつなぐ。入れ子の表は対象外）。
-    function ghPdcaCellText(tc) {
-        const paras = ghPdcaChildElements(tc, 'p').map(ghPdcaNodeText);
-        return ghPdcaNormalizeText(paras.join('\n'));
-    }
-
-    function ghPdcaAttr(el, localName) {
-        if (!el) return null;
-        if (el.getAttributeNS) {
-            const v = el.getAttributeNS(GH_PDCA_W_NS, localName);
-            if (v != null) return v;
-        }
-        return el.getAttribute ? el.getAttribute('w:' + localName) : null;
-    }
-
-    // 行のセルテキスト配列。gridSpan で結合された分は空文字で埋めて
-    // 列位置をそろえる。
-    function ghPdcaRowCellTexts(tr) {
-        const out = [];
-        ghPdcaChildElements(tr, 'tc').forEach(function (tc) {
-            out.push(ghPdcaCellText(tc));
-            const tcPr = ghPdcaChildElements(tc, 'tcPr')[0];
-            const gridSpan = tcPr ? ghPdcaChildElements(tcPr, 'gridSpan')[0] : null;
-            const span = gridSpan ? parseInt(ghPdcaAttr(gridSpan, 'val'), 10) : 1;
-            for (let i = 1; i < span; i++) out.push('');
-        });
-        return out;
-    }
-
     // 先頭列のテキストから大項目番号（1〜8）を取り出す。違えば null。
-    // 全角数字・前後の括弧や句点は許容する。
     function ghPdcaMajorNo(text) {
         const s = ghPdcaHalfWidthDigits(text).replace(/[\s　]/g, '');
         const m = s.match(/^[（(]?([1-8])[）).．、]?$/);
         return m ? Number(m[1]) : null;
     }
 
-    // .docx（ArrayBuffer）を読み、PDCAデータに変換する。
-    //   戻り値: { year?, majors: [{ no, title, owner: '', items: [...] }] }
-    //   year は表題の「○○○○年度」から取れた場合のみ数値で入る。
-    // 対象の表は、見出し行（最初の大項目行より前の行）に
-    // 「重点目標」と「評価指標」の両方を含むもの。列順は2025形式の
-    // 番号|重点目標|評価指標|Do|Check|到達度|Action 固定で読む。
-    // 先頭列が空の行は直前の大項目の継続行として各列に連結する
-    // （2025形式の大項目8 Check の続きがこの形）。
-    // 対象の表が無ければ Error を投げる。
-    async function ghPdcaParseWord(arrayBuffer) {
-        if (typeof JSZip === 'undefined') {
-            throw new Error('JSZipが読み込まれていません（Word読み込みにはJSZipが必要です）');
-        }
-        if (typeof DOMParser === 'undefined') {
-            throw new Error('DOMParserが利用できません（Word読み込みにはDOMParserが必要です）');
-        }
-        let zip;
-        try {
-            zip = await JSZip.loadAsync(arrayBuffer);
-        } catch (e) {
-            throw new Error('Wordファイル（.docx）として読み込めませんでした: ' +
-                (e && e.message ? e.message : e));
-        }
-        const entry = zip.file('word/document.xml');
-        if (!entry) {
-            throw new Error('word/document.xmlが見つかりませんでした（.docxではない可能性があります）');
-        }
-        const xml = await entry.async('string');
-        const doc = new DOMParser().parseFromString(xml, 'application/xml');
-        if (!doc || !doc.documentElement || doc.documentElement.localName === 'parsererror' ||
-                (doc.getElementsByTagName &&
-                 doc.getElementsByTagName('parsererror').length > 0)) {
-            throw new Error('WordファイルのXMLを解析できませんでした');
-        }
+    // ---------- Excel 読み込み ----------
 
-        // 年度: 文書順で最初に現れる「○○○○年度」（通常は表題）
+    // シートの行配列（2次元）からPDCAデータを作る純粋関数。
+    // 列順は 番号|重点目標|評価指標|Do|Check|到達度|Action 固定。
+    // 見出し行（重点目標・評価指標を含む）を検出してから大項目行を読む。
+    // 先頭列が空の行は直前の大項目の継続行として各列に連結する。
+    // 表が見つからなければ Error を投げる。
+    function ghPdcaRowsToData(rows) {
         let year = null;
-        const paras = ghPdcaDescendants(doc, 'p');
-        for (let i = 0; i < paras.length && year == null; i++) {
-            const m = ghPdcaNodeText(paras[i]).match(/([0-9０-９]{4})\s*年度/);
-            if (m) year = Number(ghPdcaHalfWidthDigits(m[1]));
-        }
-
+        let schoolName = '';
+        let principal = '';
         const rawMajors = [];
         let foundTable = false;
-        ghPdcaDescendants(doc, 'tbl').forEach(function (tbl) {
-            // 入れ子の表は対象外
-            let anc = tbl.parentNode;
-            while (anc) {
-                if (anc.localName === 'tbl') return;
-                anc = anc.parentNode;
+        let current = null;
+        (rows || []).forEach(function (row) {
+            const cells = (row || []).slice(0, 7).map(function (v) {
+                return v == null ? '' : String(v);
+            });
+            while (cells.length < 7) cells.push('');
+            const joined = cells.join('');
+            if (year == null) {
+                const ym = joined.match(/([0-9０-９]{4})\s*年度/);
+                if (ym) year = Number(ghPdcaHalfWidthDigits(ym[1]));
             }
-            const rows = ghPdcaChildElements(tbl, 'tr').map(ghPdcaRowCellTexts);
-            let firstData = -1;
-            for (let i = 0; i < rows.length; i++) {
-                if (ghPdcaMajorNo(rows[i][0]) != null) { firstData = i; break; }
+            const sm = joined.match(/学[\s　]*校[\s　]*名[：:]\s*(.+)/);
+            if (sm && !schoolName) schoolName = sm[1].trim();
+            const pm = joined.match(/評価責任者[：:]\s*校長[\s　]*(.*)/);
+            if (pm && !principal) principal = pm[1].trim();
+            if (joined.indexOf('重点目標') >= 0 && joined.indexOf('評価指標') >= 0) {
+                foundTable = true;
+                current = null;
+                return;
             }
-            if (firstData <= 0) return; // 大項目行が無い／見出し行が無い
-            const headerText = rows.slice(0, firstData)
-                .map(function (r) { return r.join(''); }).join('');
-            if (headerText.indexOf('重点目標') < 0 ||
-                    headerText.indexOf('評価指標') < 0) return;
-            foundTable = true;
+            if (!foundTable) return;
+            const no = ghPdcaMajorNo(cells[0]);
             const fields = ['title', 'indicator', 'doText', 'check', 'attainment', 'action'];
-            let current = null;
-            for (let i = firstData; i < rows.length; i++) {
-                const cells = rows[i].slice(0, 7);
-                while (cells.length < 7) cells.push('');
-                const no = ghPdcaMajorNo(cells[0]);
-                if (no != null) {
-                    current = { no: no };
-                    fields.forEach(function (f, idx) { current[f] = cells[idx + 1]; });
-                    rawMajors.push(current);
-                } else if (cells[0].trim() === '' && current) {
-                    // 継続行: 直前の大項目の各列に連結する
-                    fields.forEach(function (f, idx) {
-                        if (cells[idx + 1]) {
-                            current[f] = current[f] ?
-                                current[f] + '\n' + cells[idx + 1] : cells[idx + 1];
-                        }
-                    });
-                }
-                // 先頭列に番号以外の文字がある行は読み飛ばす
+            if (no != null) {
+                current = { no: no };
+                fields.forEach(function (f, idx) {
+                    current[f] = ghPdcaNormalizeText(cells[idx + 1]);
+                });
+                rawMajors.push(current);
+            } else if (cells[0].trim() === '' && current &&
+                    cells.slice(1).some(function (c) { return c.trim() !== ''; })) {
+                fields.forEach(function (f, idx) {
+                    const v = ghPdcaNormalizeText(cells[idx + 1]);
+                    if (v) current[f] = current[f] ? current[f] + '\n' + v : v;
+                });
+            } else if (cells[0].trim() !== '') {
+                current = null; // 評価責任者行など
             }
         });
         if (!foundTable || rawMajors.length === 0) {
             throw new Error('PDCAの表が見つかりませんでした' +
                 '（見出しに「重点目標」「評価指標」を含む表が必要です）');
         }
-
         const majors = rawMajors.map(function (raw) {
             const maps = { indicator: {}, doText: {}, check: {}, action: {}, attainment: {} };
             ['indicator', 'doText', 'check', 'action'].forEach(function (f) {
@@ -16311,16 +16192,41 @@ function ghPdcaCircled(n) {
                 });
             return { no: raw.no, title: raw.title, owner: '', items: items };
         });
-
-        const result = {};
+        const result = { majors: majors };
         if (year != null) result.year = year;
-        result.majors = majors;
+        if (schoolName) result.schoolName = schoolName;
+        if (principal) result.principal = principal;
         return result;
     }
 
-    // ---------- Word 書き出し（XML生成は純粋関数） ----------
+    // .xlsx（ArrayBuffer）を SheetJS で読み、PDCAデータに変換する。
+    // 全シートを試し、最初に表が見つかったシートを採用する。
+    function ghPdcaParseExcel(arrayBuffer) {
+        if (typeof XLSX === 'undefined') {
+            throw new Error('Excel解析ライブラリ(SheetJS)が読み込まれていません。');
+        }
+        let wb;
+        try {
+            wb = XLSX.read(arrayBuffer, { type: 'array' });
+        } catch (e) {
+            throw new Error('Excelファイル（.xlsx）として読み込めませんでした: ' +
+                (e && e.message ? e.message : e));
+        }
+        let lastError = null;
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[i]],
+                { header: 1, raw: false, defval: '' });
+            try {
+                return ghPdcaRowsToData(rows);
+            } catch (e) {
+                lastError = e;
+            }
+        }
+        throw lastError || new Error('PDCAの表が見つかりませんでした');
+    }
 
-    // XMLエスケープ。XMLで使えない制御文字は取り除く。
+    // ---------- Excel 書き出し（OOXML生成は純粋関数） ----------
+
     function ghPdcaXmlEsc(s) {
         return String(s == null ? '' : s)
             .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
@@ -16331,215 +16237,256 @@ function ghPdcaCircled(n) {
             .replace(/'/g, '&apos;');
     }
 
-    function ghPdcaMmToTwips(mm) {
-        return Math.round(mm * 1440 / 25.4);
-    }
-
-    function ghPdcaRunXml(text, pt, bold) {
-        const halfPt = Math.round((pt || 9) * 2);
-        return '<w:r><w:rPr>' +
-            '<w:rFonts w:ascii="' + GH_PDCA_FONT_ASCII + '" w:hAnsi="' + GH_PDCA_FONT_ASCII +
-            '" w:eastAsia="' + GH_PDCA_FONT + '" w:cs="' + GH_PDCA_FONT_ASCII + '"/>' +
-            (bold ? '<w:b/>' : '') +
-            '<w:sz w:val="' + halfPt + '"/><w:szCs w:val="' + halfPt + '"/>' +
-            '</w:rPr><w:t xml:space="preserve">' + ghPdcaXmlEsc(text) + '</w:t></w:r>';
-    }
-
-    // 段落XML。text 内の改行は段落内の改行（w:br）にする。
-    // opts: { pt, bold, align: 'center'|'right', before, after }（before/after は twips）
-    function ghPdcaParaXml(text, opts) {
-        opts = opts || {};
-        let pPr = '<w:pPr><w:spacing w:before="' + (opts.before || 0) +
-            '" w:after="' + (opts.after || 0) + '" w:line="240" w:lineRule="auto"/>';
-        if (opts.align) pPr += '<w:jc w:val="' + opts.align + '"/>';
-        pPr += '</w:pPr>';
-        const runs = String(text == null ? '' : text).split('\n')
-            .map(function (line) { return ghPdcaRunXml(line, opts.pt, opts.bold); })
-            .join('<w:r><w:br/></w:r>');
-        return '<w:p>' + pPr + runs + '</w:p>';
-    }
-
-    // セルXML。parasXml は段落XMLの配列（空でも空段落を1つ入れる）。
-    // opts: { widthMm, gridSpan, vMerge: 'restart'|'continue', vAlign }
-    function ghPdcaCellXml(parasXml, opts) {
-        opts = opts || {};
-        let tcPr = '<w:tcPr>';
-        if (opts.widthMm) {
-            tcPr += '<w:tcW w:w="' + ghPdcaMmToTwips(opts.widthMm) + '" w:type="dxa"/>';
-        }
-        if (opts.gridSpan && opts.gridSpan > 1) {
-            tcPr += '<w:gridSpan w:val="' + opts.gridSpan + '"/>';
-        }
-        if (opts.vMerge === 'restart') tcPr += '<w:vMerge w:val="restart"/>';
-        else if (opts.vMerge === 'continue') tcPr += '<w:vMerge/>';
-        tcPr += '<w:vAlign w:val="' + (opts.vAlign || 'top') + '"/></w:tcPr>';
-        const body = parasXml && parasXml.length ? parasXml.join('') : ghPdcaParaXml('');
-        return '<w:tc>' + tcPr + body + '</w:tc>';
-    }
-
-    // 小項目テキスト列のセル段落: 項目ごとに「①本文」段落。
-    // 本文中の改行は無番号の続き段落にする。全項目空なら空段落1つ。
-    function ghPdcaItemParasXml(items, field) {
+    // 小項目テキスト列のセル文字列: 項目ごとに「①本文」。
+    // 全項目空なら空文字（Check/Actionの記入欄を空けておくため）。
+    function ghPdcaItemCellText(items, field) {
         const hasAny = items.some(function (item) {
             return String(item[field] || '').trim() !== '';
         });
-        if (!hasAny) return [ghPdcaParaXml('')];
-        const paras = [];
-        items.forEach(function (item, idx) {
-            const lines = String(item[field] || '').split('\n');
-            const circled = ghPdcaCircledChar(item.subNo != null ? item.subNo : idx + 1);
-            paras.push(ghPdcaParaXml(circled + lines[0], { pt: 9 }));
-            lines.slice(1).forEach(function (line) {
-                paras.push(ghPdcaParaXml(line, { pt: 9 }));
-            });
-        });
-        return paras;
-    }
-
-    // 到達度セルの段落: 小項目ごとに「① 目標：…／実際：…」。
-    function ghPdcaAttainmentParasXml(items) {
-        const hasAny = items.some(function (item) {
-            return String(item.target || '').trim() !== '' ||
-                String(item.actual || '').trim() !== '';
-        });
-        if (!hasAny) return [ghPdcaParaXml('')];
+        if (!hasAny && (field === 'check' || field === 'action')) return '';
         return items.map(function (item, idx) {
             const circled = ghPdcaCircledChar(item.subNo != null ? item.subNo : idx + 1);
-            const target = String(item.target || '').replace(/\s*\n\s*/g, ' ');
-            const actual = String(item.actual || '').replace(/\s*\n\s*/g, ' ');
-            return ghPdcaParaXml(circled + ' 目標：' + target + '／実際：' + actual,
-                { pt: 9 });
-        });
+            return circled + String(item[field] || '');
+        }).join('\n');
     }
 
-    // 大項目の配列から7列表のXMLを作る（見出し2段＋データ行）。
-    // 見出し1段目: 番号（縦結合）| Ｐｌａｎ（2列結合）| Ｄｏ |
-    //              Ｃｈｅｃｋ（2列結合）| Ａｃｔｉｏｎ
-    // 見出し2段目: 重点目標|評価指標|目標達成の為の具体的取組|
-    //              自己診断・別紙：関係者評価|目標到達度・実際到達度|今後の改善方策
-    function ghPdcaTableXml(majors) {
-        const col = GH_PDCA_COL_MM;
-        const totalTwips = ghPdcaMmToTwips(col.reduce(function (a, b) { return a + b; }, 0));
-        const border = '<w:tblBorders>' +
-            ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (edge) {
-                return '<w:' + edge + ' w:val="single" w:sz="4" w:space="0" w:color="auto"/>';
-            }).join('') + '</w:tblBorders>';
-        let xml = '<w:tbl><w:tblPr>' +
-            '<w:tblW w:w="' + totalTwips + '" w:type="dxa"/>' + border +
-            '<w:tblLayout w:type="fixed"/>' +
-            '<w:tblCellMar>' +
-            '<w:top w:w="30" w:type="dxa"/><w:left w:w="40" w:type="dxa"/>' +
-            '<w:bottom w:w="30" w:type="dxa"/><w:right w:w="40" w:type="dxa"/>' +
-            '</w:tblCellMar></w:tblPr>';
-        xml += '<w:tblGrid>' + col.map(function (mm) {
-            return '<w:gridCol w:w="' + ghPdcaMmToTwips(mm) + '"/>';
-        }).join('') + '</w:tblGrid>';
-
-        function headerCell(text, widthMm, opts) {
-            opts = opts || {};
-            opts.widthMm = widthMm;
-            opts.vAlign = 'center';
-            return ghPdcaCellXml(
-                [ghPdcaParaXml(text, { pt: 11, bold: !!opts.bold, align: 'center' })], opts);
+    // 到達度セルの文字列（2026形式）:
+    //   ◆目標到達度\n①95％　②95％\n③…\n◆実際到達度\n①89％　②90％…
+    // 空の値は「　％」プレースホルダにする。
+    function ghPdcaAttainmentCellText(items) {
+        function section(field) {
+            const parts = items.map(function (item, idx) {
+                const circled = ghPdcaCircledChar(item.subNo != null ? item.subNo : idx + 1);
+                const v = String(item[field] || '').replace(/\s*\n\s*/g, ' ').trim();
+                return circled + (v || '　％');
+            });
+            const lines = [];
+            for (let i = 0; i < parts.length; i += 2) {
+                lines.push(parts.slice(i, i + 2).join('　'));
+            }
+            return lines.join('\n');
         }
-        // 見出し1段目（ページをまたいだら繰り返す）
-        xml += '<w:tr><w:trPr><w:tblHeader/></w:trPr>' +
-            headerCell(GH_PDCA_HEADINGS[0], col[0], { vMerge: 'restart' }) +
-            headerCell('Ｐｌａｎ', col[1] + col[2], { gridSpan: 2, bold: true }) +
-            headerCell('Ｄｏ', col[3], { bold: true }) +
-            headerCell('Ｃｈｅｃｋ', col[4] + col[5], { gridSpan: 2, bold: true }) +
-            headerCell('Ａｃｔｉｏｎ', col[6], { bold: true }) +
-            '</w:tr>';
-        // 見出し2段目
-        xml += '<w:tr><w:trPr><w:tblHeader/></w:trPr>' +
-            ghPdcaCellXml([ghPdcaParaXml('')],
-                { widthMm: col[0], vMerge: 'continue', vAlign: 'center' }) +
-            GH_PDCA_HEADINGS.slice(1).map(function (h, idx) {
-                return headerCell(h, col[idx + 1], {});
-            }).join('') +
-            '</w:tr>';
-
-        (majors || []).forEach(function (major) {
-            const items = Array.isArray(major.items) ? major.items : [];
-            const titleParas = String(major.title || '').split('\n')
-                .map(function (line) { return ghPdcaParaXml(line, { pt: 9 }); });
-            xml += '<w:tr>' +
-                ghPdcaCellXml([ghPdcaParaXml(
-                    major.no == null ? '' : ghPdcaFullWidthDigits(String(major.no)),
-                    { pt: 10, align: 'center' })], { widthMm: col[0] }) +
-                ghPdcaCellXml(titleParas, { widthMm: col[1] }) +
-                ghPdcaCellXml(ghPdcaItemParasXml(items, 'indicator'), { widthMm: col[2] }) +
-                ghPdcaCellXml(ghPdcaItemParasXml(items, 'doText'), { widthMm: col[3] }) +
-                ghPdcaCellXml(ghPdcaItemParasXml(items, 'check'), { widthMm: col[4] }) +
-                ghPdcaCellXml(ghPdcaAttainmentParasXml(items), { widthMm: col[5] }) +
-                ghPdcaCellXml(ghPdcaItemParasXml(items, 'action'), { widthMm: col[6] }) +
-                '</w:tr>';
-        });
-        xml += '</w:tbl>';
-        return xml;
+        return '◆目標到達度\n' + section('target') +
+            '\n◆実際到達度\n' + section('actual');
     }
 
-    // word/document.xml の文字列を作る純粋関数。
-    //   data: { year, schoolName, principal, majors }
-    // A3横（420×297mm）、余白は上下7mm・左右12mm。
-    // 大項目1〜4の表、評価責任者の行、大項目5〜8の表の順に出力する
-    // （どちらかの表が空でも見出しだけの表を出す）。
-    // year が無ければ表題は「○○○○年度」になる。
-    function ghPdcaDocumentXml(data) {
+    // セル文字列の概算行数（列幅から1行の全角文字数を推定）
+    function ghPdcaEstimateLines(text, colWidth) {
+        const perLine = Math.max(4, colWidth / 2.05);
+        return String(text || '').split('\n').reduce(function (sum, line) {
+            let w = 0;
+            for (let i = 0; i < line.length; i++) {
+                w += line.charCodeAt(i) < 0x100 ? 0.55 : 1;
+            }
+            return sum + Math.max(1, Math.ceil(w / perLine));
+        }, 0);
+    }
+
+    // 大項目行の高さ（pt）。Check/Action記入スペースも確保しつつ、
+    // A3横1ページ（倍率82%で内容高さ約960pt）に収まる範囲にする。
+    function ghPdcaRowHeight(major) {
+        const items = Array.isArray(major.items) ? major.items : [];
+        const texts = [
+            String(major.no == null ? '' : major.no),
+            String(major.title || ''),
+            ghPdcaItemCellText(items, 'indicator'),
+            ghPdcaItemCellText(items, 'doText'),
+            ghPdcaItemCellText(items, 'check'),
+            ghPdcaAttainmentCellText(items),
+            ghPdcaItemCellText(items, 'action')
+        ];
+        let lines = 0;
+        texts.forEach(function (t, idx) {
+            lines = Math.max(lines, ghPdcaEstimateLines(t, GH_PDCA_COL_W[idx]));
+        });
+        return Math.min(275, Math.max(105, lines * 13.5 + 14));
+    }
+
+    // スタイル定義。cellXfs のインデックスを定数で参照する。
+    //   0:既定 1:表題 2:学校名 3:評価責任者
+    //   4〜8:見出し1段目（灰/青/緑/橙/紫） 9〜13:見出し2段目（同順）
+    //   14:番号 15:本文
+    function ghPdcaStylesXml() {
+        function font(sz, bold) {
+            return '<font><name val="' + GH_PDCA_FONT + '"/><family val="2"/>' +
+                (bold ? '<b/>' : '') + '<sz val="' + sz + '"/></font>';
+        }
+        const fonts = [font(10), font(16, true), font(12), font(12, true),
+            font(10, true), font(11, true)];
+        const fillColors = ['D9D9D9', 'DDEBF7', 'E2EFDA', 'FCE4D6', 'E4DFEC'];
+        const fills = ['<fill><patternFill patternType="none"/></fill>',
+            '<fill><patternFill patternType="gray125"/></fill>']
+            .concat(fillColors.map(function (c) {
+                return '<fill><patternFill patternType="solid">' +
+                    '<fgColor rgb="FF' + c + '"/><bgColor rgb="FF' + c + '"/>' +
+                    '</patternFill></fill>';
+            }));
+        const thin = '<left style="thin"><color rgb="FF808080"/></left>' +
+            '<right style="thin"><color rgb="FF808080"/></right>' +
+            '<top style="thin"><color rgb="FF808080"/></top>' +
+            '<bottom style="thin"><color rgb="FF808080"/></bottom><diagonal/>';
+        const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>',
+            '<border>' + thin + '</border>'];
+        function xf(fontId, fillId, borderId, align) {
+            return '<xf numFmtId="0" fontId="' + fontId + '" fillId="' + fillId +
+                '" borderId="' + borderId + '" xfId="0"' +
+                (fontId ? ' applyFont="1"' : '') +
+                (fillId ? ' applyFill="1"' : '') +
+                (borderId ? ' applyBorder="1"' : '') +
+                (align ? ' applyAlignment="1"><alignment ' + align + '/></xf>' : '/>');
+        }
+        const center = 'horizontal="center" vertical="center" wrapText="1"';
+        const xfs = [
+            xf(0, 0, 0),
+            xf(1, 0, 0, 'horizontal="center" vertical="center"'),
+            xf(2, 0, 0, 'horizontal="left" vertical="center"'),
+            xf(2, 0, 0, 'horizontal="right" vertical="center"')
+        ];
+        // 見出し1段目（太字12）・2段目（太字10）: 灰/青/緑/橙/紫
+        [3, 4].forEach(function (fontId) {
+            for (let i = 0; i < 5; i++) xfs.push(xf(fontId, i + 2, 1, center));
+        });
+        xfs.push(xf(5, 0, 1, 'horizontal="center" vertical="top" wrapText="1"'));
+        xfs.push(xf(0, 0, 1, 'horizontal="left" vertical="top" wrapText="1"'));
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+            '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+            '<fonts count="' + fonts.length + '">' + fonts.join('') + '</fonts>' +
+            '<fills count="' + fills.length + '">' + fills.join('') + '</fills>' +
+            '<borders count="' + borders.length + '">' + borders.join('') + '</borders>' +
+            '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+            '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>' +
+            '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+            '</styleSheet>';
+    }
+
+    // 見出し色→スタイルID（段: 0=1段目, 1=2段目 / 色index: 0灰1青2緑3橙4紫）
+    function ghPdcaHeadStyle(row, colorIdx) {
+        return 4 + row * 5 + colorIdx;
+    }
+    const GH_PDCA_COL_COLOR = [0, 1, 1, 2, 3, 3, 4];
+
+    function ghPdcaCellXml(ref, styleId, text) {
+        if (text == null || text === '') {
+            return '<c r="' + ref + '" s="' + styleId + '"/>';
+        }
+        return '<c r="' + ref + '" s="' + styleId + '" t="inlineStr"><is>' +
+            '<t xml:space="preserve">' + ghPdcaXmlEsc(text) + '</t></is></c>';
+    }
+
+    // 見出し2行分の行XML
+    function ghPdcaHeaderRowsXml(startRow) {
+        const cols = 'ABCDEFG';
+        let xml = '<row r="' + startRow + '" ht="24" customHeight="1">';
+        const head1 = ['', 'Ｐｌａｎ', '', 'Ｄｏ', 'Ｃｈｅｃｋ', '', 'Ａｃｔｉｏｎ'];
+        for (let c = 0; c < 7; c++) {
+            xml += ghPdcaCellXml(cols[c] + startRow,
+                ghPdcaHeadStyle(0, GH_PDCA_COL_COLOR[c]), head1[c]);
+        }
+        xml += '</row><row r="' + (startRow + 1) + '" ht="33.75" customHeight="1">';
+        const head2 = ['', '◆重点目標', '◆評価指標', '◆目標達成の為の具体的取組',
+            '◆自己診断\n◆別紙：関係者評価', '◆目標到達度\n◆実際到達度',
+            '◆今後の改善方策'];
+        for (let c = 0; c < 7; c++) {
+            xml += ghPdcaCellXml(cols[c] + (startRow + 1),
+                ghPdcaHeadStyle(1, GH_PDCA_COL_COLOR[c]), head2[c]);
+        }
+        return xml + '</row>';
+    }
+
+    function ghPdcaMajorRowXml(rowNo, major, height) {
+        const cols = 'ABCDEFG';
+        const items = Array.isArray(major.items) ? major.items : [];
+        const texts = [
+            major.no == null ? '' : ghPdcaFullWidthDigits(String(major.no)),
+            String(major.title || ''),
+            ghPdcaItemCellText(items, 'indicator'),
+            ghPdcaItemCellText(items, 'doText'),
+            ghPdcaItemCellText(items, 'check'),
+            ghPdcaAttainmentCellText(items),
+            ghPdcaItemCellText(items, 'action')
+        ];
+        let xml = '<row r="' + rowNo + '" ht="' + height.toFixed(2) +
+            '" customHeight="1">';
+        for (let c = 0; c < 7; c++) {
+            xml += ghPdcaCellXml(cols[c] + rowNo, c === 0 ? 14 : 15, texts[c]);
+        }
+        return xml + '</row>';
+    }
+
+    // ワークシートXML（A3横・倍率82%・2ページ、2026形式）
+    function ghPdcaSheetXml(data) {
         data = data || {};
         const majors = Array.isArray(data.majors) ? data.majors : [];
-        const first = majors.filter(function (m) {
-            return m.no == null || Number(m.no) <= 4;
+        const byNo = {};
+        majors.forEach(function (m) { byNo[Number(m.no)] = m; });
+        const ordered = [1, 2, 3, 4, 5, 6, 7, 8].map(function (no) {
+            return byNo[no] || { no: no, title: '', items: [] };
         });
-        const second = majors.filter(function (m) {
-            return m.no != null && Number(m.no) > 4;
-        });
+        // ページごとの行高合計が印刷可能高さを超えたら比例縮小する
+        function heights(list, fixed) {
+            const hs = list.map(ghPdcaRowHeight);
+            const total = fixed + hs.reduce(function (a, b) { return a + b; }, 0);
+            const limit = 955;
+            if (total > limit) {
+                const scale = (limit - fixed) / (total - fixed);
+                return hs.map(function (h) { return Math.max(60, h * scale); });
+            }
+            return hs;
+        }
+        const h1 = heights(ordered.slice(0, 4), 27.75 + 21.75 + 24 + 33.75);
+        const h2 = heights(ordered.slice(4), 24 + 24 + 33.75);
         const yearText = data.year == null || data.year === '' ?
             '○○○○' : ghPdcaFullWidthDigits(String(data.year));
         const title = yearText + '年度　自己評価の結果の報告書（各分掌よりの報告）';
         const school = '学　校　名：' + (data.schoolName || '');
         const principal = '評価責任者：校長' +
             (data.principal ? '　' + data.principal : '');
-        const sectPr = '<w:sectPr>' +
-            '<w:pgSz w:w="' + ghPdcaMmToTwips(420) + '" w:h="' + ghPdcaMmToTwips(297) +
-            '" w:orient="landscape"/>' +
-            '<w:pgMar w:top="' + ghPdcaMmToTwips(7) + '" w:right="' + ghPdcaMmToTwips(12) +
-            '" w:bottom="' + ghPdcaMmToTwips(7) + '" w:left="' + ghPdcaMmToTwips(12) +
-            '" w:header="283" w:footer="283" w:gutter="0"/>' +
-            '<w:cols w:space="425"/></w:sectPr>';
+
+        let rows = '';
+        rows += '<row r="1" ht="27.75" customHeight="1">' +
+            ghPdcaCellXml('A1', 1, title) + '</row>';
+        rows += '<row r="2" ht="21.75" customHeight="1">' +
+            ghPdcaCellXml('A2', 2, school) + '</row>';
+        rows += ghPdcaHeaderRowsXml(3);
+        ordered.slice(0, 4).forEach(function (m, i) {
+            rows += ghPdcaMajorRowXml(5 + i, m, h1[i]);
+        });
+        rows += '<row r="9" ht="24" customHeight="1">' +
+            ghPdcaCellXml('A9', 3, principal) + '</row>';
+        rows += ghPdcaHeaderRowsXml(10);
+        ordered.slice(4).forEach(function (m, i) {
+            rows += ghPdcaMajorRowXml(12 + i, m, h2[i]);
+        });
+
+        const colsXml = GH_PDCA_COL_W.map(function (w, i) {
+            return '<col min="' + (i + 1) + '" max="' + (i + 1) +
+                '" width="' + w + '" customWidth="1"/>';
+        }).join('');
+        const merges = ['A1:G1', 'A2:G2', 'B3:C3', 'E3:F3', 'A9:G9',
+            'B10:C10', 'E10:F10'];
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-            '<w:document xmlns:w="' + GH_PDCA_W_NS + '"' +
-            ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-            '<w:body>' +
-            ghPdcaParaXml(title, { pt: 12, align: 'center', after: 60 }) +
-            ghPdcaParaXml(school, { pt: 10.5, align: 'right', after: 60 }) +
-            ghPdcaTableXml(first) +
-            ghPdcaParaXml(principal, { pt: 10.5, align: 'right', before: 60, after: 60 }) +
-            ghPdcaTableXml(second) +
-            sectPr +
-            '</w:body></w:document>';
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+            '<sheetPr><pageSetUpPr fitToPage="0"/></sheetPr>' +
+            '<dimension ref="A1:G15"/>' +
+            '<sheetViews><sheetView workbookViewId="0"/></sheetViews>' +
+            '<sheetFormatPr defaultRowHeight="15"/>' +
+            '<cols>' + colsXml + '</cols>' +
+            '<sheetData>' + rows + '</sheetData>' +
+            '<mergeCells count="' + merges.length + '">' +
+            merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') +
+            '</mergeCells>' +
+            '<printOptions horizontalCentered="1"/>' +
+            '<pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" ' +
+            'header="0.3" footer="0.3"/>' +
+            '<pageSetup paperSize="8" orientation="landscape" scale="82"/>' +
+            '<rowBreaks count="1" manualBreakCount="1">' +
+            '<brk id="8" min="0" max="16383" man="1"/></rowBreaks>' +
+            '</worksheet>';
     }
 
-    function ghPdcaStylesXml() {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-            '<w:styles xmlns:w="' + GH_PDCA_W_NS + '">' +
-            '<w:docDefaults><w:rPrDefault><w:rPr>' +
-            '<w:rFonts w:ascii="' + GH_PDCA_FONT_ASCII + '" w:hAnsi="' + GH_PDCA_FONT_ASCII +
-            '" w:eastAsia="' + GH_PDCA_FONT + '" w:cs="' + GH_PDCA_FONT_ASCII + '"/>' +
-            '<w:sz w:val="18"/><w:szCs w:val="18"/>' +
-            '<w:lang w:val="ja-JP" w:eastAsia="ja-JP"/>' +
-            '</w:rPr></w:rPrDefault>' +
-            '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>' +
-            '</w:pPr></w:pPrDefault></w:docDefaults>' +
-            '<w:style w:type="paragraph" w:default="1" w:styleId="Normal">' +
-            '<w:name w:val="Normal"/><w:qFormat/></w:style>' +
-            '</w:styles>';
-    }
-
-    // .docx を構成するパーツ一式（ファイル名 → XML文字列）。
-    // 最小構成: [Content_Types].xml / _rels/.rels / word/document.xml /
-    //           word/_rels/document.xml.rels / word/styles.xml
-    function ghPdcaWordParts(data) {
+    // .xlsx を構成するパーツ一式（ファイル名 → XML文字列）
+    function ghPdcaExcelParts(data) {
         const parts = {};
         parts['[Content_Types].xml'] =
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
@@ -16547,48 +16494,62 @@ function ghPdcaCircled(n) {
             '<Default Extension="rels" ' +
             'ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
             '<Default Extension="xml" ContentType="application/xml"/>' +
-            '<Override PartName="/word/document.xml" ContentType=' +
-            '"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
-            '<Override PartName="/word/styles.xml" ContentType=' +
-            '"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+            '<Override PartName="/xl/workbook.xml" ContentType=' +
+            '"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+            '<Override PartName="/xl/worksheets/sheet1.xml" ContentType=' +
+            '"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+            '<Override PartName="/xl/styles.xml" ContentType=' +
+            '"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
             '</Types>';
         parts['_rels/.rels'] =
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
             '<Relationship Id="rId1" ' +
             'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" ' +
-            'Target="word/document.xml"/>' +
+            'Target="xl/workbook.xml"/>' +
             '</Relationships>';
-        parts['word/document.xml'] = ghPdcaDocumentXml(data);
-        parts['word/_rels/document.xml.rels'] =
+        parts['xl/workbook.xml'] =
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+            '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+            '<workbookPr/><bookViews><workbookView activeTab="0"/></bookViews>' +
+            '<sheets><sheet name="PDCA" sheetId="1" r:id="rId1"/></sheets>' +
+            '<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">' +
+            "'PDCA'!$A$1:$G$15</definedName></definedNames>" +
+            '<calcPr calcId="124519" fullCalcOnLoad="1"/>' +
+            '</workbook>';
+        parts['xl/_rels/workbook.xml.rels'] =
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
             '<Relationship Id="rId1" ' +
+            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" ' +
+            'Target="worksheets/sheet1.xml"/>' +
+            '<Relationship Id="rId2" ' +
             'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" ' +
             'Target="styles.xml"/>' +
             '</Relationships>';
-        parts['word/styles.xml'] = ghPdcaStylesXml();
+        parts['xl/styles.xml'] = ghPdcaStylesXml();
+        parts['xl/worksheets/sheet1.xml'] = ghPdcaSheetXml(data);
         return parts;
     }
 
-    // PDCAデータから .docx の Blob を生成する。
-    //   data: { year, schoolName, principal, majors }
-    async function ghPdcaBuildWord(data) {
+    // PDCAデータから書式付き .xlsx の Blob を生成する。
+    async function ghPdcaBuildExcel(data) {
         if (typeof JSZip === 'undefined') {
-            throw new Error('JSZipが読み込まれていません（Word生成にはJSZipが必要です）');
+            throw new Error('JSZipが読み込まれていません（Excel生成にはJSZipが必要です）');
         }
         const zip = new JSZip();
-        const parts = ghPdcaWordParts(data);
+        const parts = ghPdcaExcelParts(data);
         Object.keys(parts).forEach(function (name) { zip.file(name, parts[name]); });
         return zip.generateAsync({
             type: 'blob',
-            mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             compression: 'DEFLATE'
         });
     }
 
 // ============================================================
-// 学校評価PDCA v1.6.0（閲覧=全員 / コメント編集=admin+hyoka+pdca /
+// 学校評価PDCA v1.7.0（閲覧=全員 / コメント編集=admin+hyoka+pdca /
 // 構成・紐づけ・年度作成=adminのみ）
 // ============================================================
 let ghPdca = null; // {year,years,majors,items,mapping,canEdit,isAdmin}
@@ -16597,7 +16558,7 @@ let ghPdcaSubNo = 1;
 let ghPdcaMode = 'related'; // 'related'=関連絞り（既定） / 'all'=全部ON
 let ghPdcaDraft = null; // 編集中大項目の小項目コピー
 let ghPdcaDataCache = {}; // target -> ghGetData応答（PDCA年度）
-let ghPdcaWordParsed = null;
+let ghPdcaExcelParsed = null;
 
 function ghPdcaCanEdit() {
 if (ghPdca && typeof ghPdca.canEdit === 'boolean') return ghPdca.canEdit;
@@ -16654,10 +16615,10 @@ let html = '<div class="gh-toolbar"><label>PDCA年度 <select id="ghPdcaYearSel"
 (yearOpts || '<option value="">（未作成）</option>') + '</select></label>' +
 '<span class="gh-note" style="margin:0;">閲覧は全先生可。コメント編集は admin・評価編集・PDCA編集の先生のみ。構成の編集は admin のみ。</span>' +
 '<span style="flex:1;"></span>' +
-'<button type="button" id="ghPdcaWordDlBtn" class="btn-outline" style="padding:7px 14px;">⬇ 完成Wordダウンロード</button></div>';
+'<button type="button" id="ghPdcaExcelDlBtn" class="btn-outline" style="padding:7px 14px;">⬇ 完成Excelダウンロード</button></div>';
 if (ghPdca.year == null) {
 html += '<p class="gh-note">PDCA年度がまだ作成されていません。' +
-(ghPdcaIsAdmin()? '下の管理欄で年度を作成するか、Plan/Do入りWordを取り込んでください。'
+(ghPdcaIsAdmin()? '下の管理欄で年度を作成するか、Plan/Do入りExcelを取り込んでください。'
 : '管理者（admin）が年度を作成すると表示されます。') + '</p>';
 } else {
 html += '<div class="gh-pdca-scroll"><table class="gh-pdca-table"><thead><tr>' +
@@ -16696,9 +16657,9 @@ let html = '<div class="gh-section"><h3>PDCA管理（adminのみ）</h3>' +
 '<div class="gh-toolbar"><label>新規年度 <input type="number" id="ghPdcaNewYear" value="' + curYear + '" style="width:90px;"></label>' +
 '<label><input type="checkbox" id="ghPdcaCopyPrev" checked> 前年度の構成をコピー</label>' +
 '<button type="button" id="ghPdcaCreateYearBtn" class="btn-outline" style="padding:7px 14px;">年度を作成</button></div>' +
-'<div class="gh-toolbar"><label>Plan/Do入りWord取込 <input type="file" id="ghPdcaWordFile" accept=".docx"></label>' +
+'<div class="gh-toolbar"><label>Plan/Do入りExcel取込 <input type="file" id="ghPdcaExcelFile" accept=".xlsx,.xlsm"></label>' +
 '<span class="gh-note" style="margin:0;">取り込むとプレビューを表示します。反映は構成（評価指標・Do）のみで、既存コメントは保持されます。</span></div>' +
-'<div id="ghPdcaWordPreview"></div>';
+'<div id="ghPdcaExcelPreview"></div>';
 if (ghPdca.year!= null) {
 html += '<details class="gh-pdca-details"><summary>構成編集（担当者・小項目の評価指標／Do）</summary>' +
 '<div id="ghPdcaStructArea">' + ghPdcaStructHtml() + '</div>' +
@@ -16774,8 +16735,8 @@ const yearSel = ghEl('ghPdcaYearSel');
 if (yearSel) yearSel.addEventListener('change', () => ghPdcaLoad(Number(yearSel.value)));
 document.querySelectorAll('[data-ghpdca-open]').forEach(b =>
 b.addEventListener('click', () => ghPdcaOpenMajor(Number(b.getAttribute('data-ghpdca-open')))));
-const dl = ghEl('ghPdcaWordDlBtn');
-if (dl) dl.addEventListener('click', ghPdcaDownloadWord);
+const dl = ghEl('ghPdcaExcelDlBtn');
+if (dl) dl.addEventListener('click', ghPdcaDownloadExcel);
 if (!ghPdcaIsAdmin()) return;
 const createBtn = ghEl('ghPdcaCreateYearBtn');
 if (createBtn) createBtn.addEventListener('click', async () => {
@@ -16795,15 +16756,15 @@ await ghPdcaLoad(year);
 }
 } else ghMsg('', res.message || '年度作成に失敗しました。');
 });
-const wordFile = ghEl('ghPdcaWordFile');
-if (wordFile) wordFile.addEventListener('change', async e => {
+const excelFile = ghEl('ghPdcaExcelFile');
+if (excelFile) excelFile.addEventListener('change', async e => {
 const f = (e.target.files || [])[0];
 e.target.value = '';
 if (!f) return;
 try {
-ghPdcaWordParsed = await ghPdcaParseWord(await f.arrayBuffer());
-ghPdcaRenderWordPreview();
-} catch (err) { ghMsg('', 'Word取込エラー: ' + err.message);}
+ghPdcaExcelParsed = await ghPdcaParseExcel(await f.arrayBuffer());
+ghPdcaRenderExcelPreview();
+} catch (err) { ghMsg('', 'Excel取込エラー: ' + err.message);}
 });
 const structSave = ghEl('ghPdcaStructSaveBtn');
 if (structSave) structSave.addEventListener('click', async () => {
@@ -16864,9 +16825,9 @@ b.closest('[data-ghpdca-sub]').remove();
 });
 }
 
-function ghPdcaRenderWordPreview() {
-const p = ghPdcaWordParsed;
-const area = ghEl('ghPdcaWordPreview');
+function ghPdcaRenderExcelPreview() {
+const p = ghPdcaExcelParsed;
+const area = ghEl('ghPdcaExcelPreview');
 if (!p ||!area) return;
 const itemCount = p.majors.reduce((a, m) => a + m.items.length, 0);
 const hasComment = p.majors.some(m => m.items.some(i => i.check || i.action || i.target || i.actual));
@@ -16874,19 +16835,19 @@ area.innerHTML = '<div class="gh-pdca-preview"><b>取込プレビュー</b>' +
 (p.year? '（' + p.year + '年度）': '') + '：大項目' + p.majors.length + '件・小項目' + itemCount + '件' +
 '<ul>' + p.majors.map(m => '<li>' + m.no + '．' + ghEsc(m.title.slice(0, 50)) +
 '（小項目' + m.items.length + '件）</li>').join('') + '</ul>' +
-'<div class="gh-toolbar"><label>反映先年度 <input type="number" id="ghPdcaWordYear" value="' +
+'<div class="gh-toolbar"><label>反映先年度 <input type="number" id="ghPdcaExcelYear" value="' +
 (p.year || ghPdca.year || new Date().getFullYear()) + '" style="width:90px;"></label>' +
-(hasComment? '<label><input type="checkbox" id="ghPdcaWordWithComment"> Check・到達度・Actionも取り込む（既存コメントを上書き）</label>': '') +
-'<button type="button" id="ghPdcaWordApplyBtn" class="btn-primary" style="padding:7px 18px;">この内容を反映</button>' +
-'<button type="button" id="ghPdcaWordCancelBtn" class="btn-outline" style="padding:7px 14px;">取消</button></div></div>';
-ghEl('ghPdcaWordCancelBtn').addEventListener('click', () => { ghPdcaWordParsed = null; area.innerHTML = '';});
-ghEl('ghPdcaWordApplyBtn').addEventListener('click', ghPdcaApplyWord);
+(hasComment? '<label><input type="checkbox" id="ghPdcaExcelWithComment"> Check・到達度・Actionも取り込む（既存コメントを上書き）</label>': '') +
+'<button type="button" id="ghPdcaExcelApplyBtn" class="btn-primary" style="padding:7px 18px;">この内容を反映</button>' +
+'<button type="button" id="ghPdcaExcelCancelBtn" class="btn-outline" style="padding:7px 14px;">取消</button></div></div>';
+ghEl('ghPdcaExcelCancelBtn').addEventListener('click', () => { ghPdcaExcelParsed = null; area.innerHTML = '';});
+ghEl('ghPdcaExcelApplyBtn').addEventListener('click', ghPdcaApplyExcel);
 }
-async function ghPdcaApplyWord() {
-const p = ghPdcaWordParsed;
-const year = Number(ghEl('ghPdcaWordYear').value);
-const withComment =!!(ghEl('ghPdcaWordWithComment') && ghEl('ghPdcaWordWithComment').checked);
-if (!confirm(year + '年度へWordの内容を反映します。よろしいですか？')) return;
+async function ghPdcaApplyExcel() {
+const p = ghPdcaExcelParsed;
+const year = Number(ghEl('ghPdcaExcelYear').value);
+const withComment =!!(ghEl('ghPdcaExcelWithComment') && ghEl('ghPdcaExcelWithComment').checked);
+if (!confirm(year + '年度へExcelの内容を反映します。よろしいですか？')) return;
 try {
 if (!ghPdca.years.includes(year)) {
 const c = await callGas(Object.assign({ action: 'ghPdcaCreateYear', year}, ghAuth()));
@@ -16916,13 +16877,13 @@ items: m.items.slice(0, 4).map((i, idx) => ({ subNo: idx + 1,
 check: i.check, target: i.target, actual: i.actual, action: i.action}))}, ghAuth()));
 }
 }
-ghPdcaWordParsed = null;
-ghMsg('', '', year + '年度へWordの内容を反映しました。');
+ghPdcaExcelParsed = null;
+ghMsg('', '', year + '年度へExcelの内容を反映しました。');
 await ghPdcaLoad(year);
 } catch (e) { ghMsg('', '反映エラー: ' + e.message);}
 }
 
-async function ghPdcaDownloadWord() {
+async function ghPdcaDownloadExcel() {
 if (!ghPdca || ghPdca.year == null) { ghMsg('', 'PDCA年度が未作成です。'); return;}
 try {
 const majors = [1,2,3,4,5,6,7,8].map(no => {
@@ -16931,15 +16892,15 @@ return { no, title: m.title, owner: m.owner,
 items: ghPdcaItemsOf(no).map(i => ({ subNo: i.subNo, indicator: i.indicator,
 doText: i.doText, check: i.check, target: i.target, actual: i.actual, action: i.action}))};
 });
-const blob = await ghPdcaBuildWord({ year: ghPdca.year,
+const blob = await ghPdcaBuildExcel({ year: ghPdca.year,
 schoolName: ghSettings.coverSchool || '賢明学院中学高等学校',
 principal: ghSettings.coverPrincipal || '', majors});
 const a = document.createElement('a');
 a.href = URL.createObjectURL(blob);
-a.download = 'PDCA_' + ghPdca.year + '年度.docx';
+a.download = 'PDCA_' + ghPdca.year + '年度.xlsx';
 a.click();
 setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-} catch (e) { ghMsg('', 'Word生成エラー: ' + e.message);}
+} catch (e) { ghMsg('', 'Excel生成エラー: ' + e.message);}
 }
 
 function ghPdcaOpenMajor(no) {
