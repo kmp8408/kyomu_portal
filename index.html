@@ -1147,6 +1147,31 @@
     .abc-hyotei-2 { background-color: #fef3c7 !important; color: #92400e !important; }
     .abc-hyotei-1 { background-color: #fee2e2 !important; color: #b91c1c !important; }
 
+    td.abc-input-cell input.abc-small-inp {
+      width: calc(40px * var(--abc-scale));
+      min-width: calc(36px * var(--abc-scale));
+      text-align: center;
+    }
+    td.abc-input-cell input.abc-mikomi-100 {
+      background-color: #dbeafe !important; color: #1d4ed8 !important; font-weight: bold;
+    }
+    td.abc-input-cell input.abc-mikomi-80 {
+      background-color: #cffafe !important; color: #0e7490 !important; font-weight: bold;
+    }
+    td.abc-input-cell input.abc-mikomi-x {
+      background-color: #ede9fe !important; color: #6d28d9 !important; font-weight: bold;
+    }
+    td.abc-input-cell input.abc-mismatch {
+      border: 2px solid var(--danger) !important;
+      background-color: #fef2f2 !important;
+      color: var(--danger) !important;
+      font-weight: bold;
+    }
+    .abc-mikomi-cand-btn {
+      display: block; width: 100%; text-align: left;
+      padding: 9px 12px; margin-bottom: 8px; font-size: 0.9rem;
+    }
+
     /* モーダル */
     .modal-backdrop {
       position: fixed;
@@ -1616,9 +1641,9 @@
         <div id="tileAbc" class="portal-tile">
           <div>
             <div class="tile-icon">🧮</div>
-            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.3.7</span></div>
+            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.4.0</span></div>
             <div class="tile-desc">
-              前期・後期の知識点・思考点・主体性から、観点別評価・仮評定・年度評定および見込み点をブラウザ上で自動計算します（Excel入出力・コピペ対応）。
+              前期・後期の知識点・思考点・主体性から、観点別評価・仮評定・年度評定を自動計算します。詳細モード（素点・平常点・除外）と見込み点の代入にも対応（Excel入出力・コピペ対応）。
             </div>
           </div>
           <span class="tile-badge">全教員利用可（ブラウザ計算）</span>
@@ -2205,9 +2230,14 @@
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <h2>🧮 ABC計算くんR</h2>
-          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.3.7</span>
+          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.4.0</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">表示：</span>
+          <div class="abc-mode-switch">
+            <button type="button" id="abcViewSimpleBtn" class="abc-mode-btn active">簡易</button>
+            <button type="button" id="abcViewDetailBtn" class="abc-mode-btn">詳細</button>
+          </div>
           <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">評定基準：</span>
           <div class="abc-mode-switch">
             <button type="button" id="abcModeHsBtn" class="abc-mode-btn active">高校（5・4・3・1）</button>
@@ -2257,6 +2287,17 @@
         </div>
       </div>
 
+      <!-- 見込み（セルへ代入）モーダル -->
+      <div id="abcMikomiApplyModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 560px;">
+          <strong style="color: #0369a1; font-size: 0.95rem;">🎯 見込み点の代入</strong>
+          <div id="abcMikomiApplyBody" style="margin-top: 10px;"></div>
+          <div style="text-align: right; margin-top: 12px;">
+            <button type="button" id="closeAbcMikomiApplyBtn" class="btn-outline">キャンセル</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 操作ツールバー（Excel入出力・コピペ・表示倍率・行操作） -->
       <div class="abc-toolbar">
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
@@ -2265,6 +2306,7 @@
           <button type="button" id="abcDownloadExcelBtn" class="btn-success" style="padding: 6px 13px; font-size: 0.85rem;">📥 Excelダウンロード</button>
           <button type="button" id="abcCopyTableBtn" class="btn-outline" style="padding: 6px 13px; font-size: 0.85rem;">📋 表全体をコピー（Excel貼付用）</button>
           <button type="button" id="abcMikomiOpenBtn" class="btn-outline" style="padding: 6px 13px; font-size: 0.85rem;">📐 見込み点計算機</button>
+          <button type="button" id="abcMikomiBtn" class="btn-outline" style="padding: 6px 13px; font-size: 0.85rem;" title="空欄の点数セルを選択して押すと、同じ生徒の同種の点数から見込み点を計算して代入します">🎯 見込み</button>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           <div style="display: inline-flex; align-items: center; gap: 4px; background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px;">
@@ -2285,55 +2327,14 @@
       <div id="abcInfoBanner" class="success-msg hidden" style="background: var(--success-light); border: 1px solid #a7f3d0; padding: 8px 14px; border-radius: 6px; margin-bottom: 12px;"></div>
 
       <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
-        💡 <strong>入力・コピペのヒント：</strong>白いセルのみ入力可能です（点数は<strong>0以上の整数値</strong>、主体性は <strong>A / B / C</strong>）。Excelやスプレッドシートで複数セルをコピーし、この表の任意の入力セルを選択して <strong>Ctrl+V（貼り付け）</strong> すると一括反映されます（計算列をまたぐ表全体のコピペにも対応）。
+        💡 <strong>入力・コピペのヒント：</strong>白いセルのみ入力可能です（点数は<strong>空欄か0〜100の整数</strong>、主体性は <strong>A / B / C</strong>、中間仮評定は<strong>空欄か1〜5</strong>）。Excelやスプレッドシートで複数セルをコピーし、この表の任意の入力セルを選択して <strong>Ctrl+V（貼り付け）</strong> すると一括反映されます（計算列をまたぐ表全体のコピペにも対応。詳細モードでは詳細の列順で貼り付けられます）。<br />
+        🎯 <strong>見込み：</strong>空欄の点数セル（知識素点・思考素点・素点合計・知識点・思考点）を選択して「見込み」ボタンを押すと、同じ生徒の同種の点数から見込み点を計算して代入します。<span style="background:#dbeafe; color:#1d4ed8; font-weight:bold; padding:0 4px;">青＝100%</span>、<span style="background:#cffafe; color:#0e7490; font-weight:bold; padding:0 4px;">水色＝80%</span>で表示され、平均点計算からは除外されます（素点は横の「除外」が1になります）。
       </p>
 
-      <!-- メイン成績テーブル -->
+      <!-- メイン成績テーブル（ヘッダーは簡易/詳細で動的生成） -->
       <div class="abc-table-wrap">
         <table class="abc-grid-table" id="abcMainTable">
-          <thead>
-            <tr class="abc-group-row">
-              <th colspan="3" style="background-color: #f1f5f9;">生徒情報（省略可）</th>
-              <th colspan="6" class="abc-grp-zenki">前期（100点満点換算整数値で入力）</th>
-              <th colspan="6" class="abc-grp-kouki">後期（100点満点換算整数値で入力）</th>
-              <th colspan="6" class="abc-grp-year">年度（自動算出）</th>
-            </tr>
-            <tr class="abc-avg-row">
-              <th colspan="3" style="background-color: #f8fafc; color: var(--text-muted);">平均点 →</th>
-              <th id="abcAvgZenkiK">-</th>
-              <th id="abcAvgZenkiS">-</th>
-              <th colspan="4" style="background-color: #f8fafc;"></th>
-              <th id="abcAvgKoukiK">-</th>
-              <th id="abcAvgKoukiS">-</th>
-              <th colspan="4" style="background-color: #f8fafc;"></th>
-              <th id="abcAvgYearK">-</th>
-              <th id="abcAvgYearS">-</th>
-              <th colspan="4" style="background-color: #f8fafc;"></th>
-            </tr>
-            <tr class="abc-col-row">
-              <th style="min-width: 56px;">クラス</th>
-              <th style="min-width: 52px;">番号</th>
-              <th style="min-width: 110px;">名前</th>
-              <th style="min-width: 64px; background:#eff6ff;">知識点</th>
-              <th style="min-width: 64px; background:#eff6ff;">思考点</th>
-              <th style="min-width: 46px;">知識</th>
-              <th style="min-width: 46px;">思考</th>
-              <th style="min-width: 62px; background:#eff6ff;">主体性</th>
-              <th style="min-width: 56px;">仮評定</th>
-              <th style="min-width: 64px; background:#f0fdf4;">知識点</th>
-              <th style="min-width: 64px; background:#f0fdf4;">思考点</th>
-              <th style="min-width: 46px;">知識</th>
-              <th style="min-width: 46px;">思考</th>
-              <th style="min-width: 62px; background:#f0fdf4;">主体性</th>
-              <th style="min-width: 56px;">仮評定</th>
-              <th style="min-width: 62px;">知識点</th>
-              <th style="min-width: 62px;">思考点</th>
-              <th style="min-width: 46px;">知識</th>
-              <th style="min-width: 46px;">思考</th>
-              <th style="min-width: 54px;">主体性</th>
-              <th style="min-width: 52px;">評定</th>
-            </tr>
-          </thead>
+          <thead id="abcTableHead"></thead>
           <tbody id="abcTableBody"></tbody>
         </table>
       </div>
@@ -7136,13 +7137,12 @@
     }
     
     // ==========================================
-    // 4-3. ABC計算くんR モジュール（ver1.32完全準拠・ブラウザ完結）
+    // 4-3. ABC計算くんR モジュール（ブラウザ完結）
+    // v1.4.0: 簡易/詳細モード＋見込み点代入
     // ==========================================
-    const ABC_VERSION = 'v1.3.7';
+    const ABC_VERSION = 'v1.4.0';
 
     // cluc!AA2:AJ30 平均点別判定基準表
-    // [平均点下限, C上限(col2), _, _, _, B上限(col6), _, _, B上限2(col9), 100]
-    // 実質判定: score <= ac ? 'C' : (score <= ai ? 'B' : 'A')
     const ABC_AVG_THRESHOLDS = [
       { minAvg: 0,  cMax: 19, bMax: 48 },
       { minAvg: 28, cMax: 19, bMax: 51 },
@@ -7177,32 +7177,15 @@
 
     // cluc!AR2:AT28 3観点 → 評定変換表（hs: 高校, jhs: 中学）
     const ABC_HYOTEI_MAP = {
-      'AAA': { hs: 5, jhs: 5 },
-      'AAB': { hs: 5, jhs: 5 },
-      'ABA': { hs: 5, jhs: 5 },
-      'BAA': { hs: 5, jhs: 5 },
-      'BAB': { hs: 4, jhs: 4 },
-      'AAC': { hs: 4, jhs: 4 },
-      'ACA': { hs: 4, jhs: 4 },
-      'CAA': { hs: 4, jhs: 4 },
-      'ABB': { hs: 4, jhs: 4 },
-      'BBA': { hs: 4, jhs: 4 },
-      'ABC': { hs: 3, jhs: 3 },
-      'ACB': { hs: 3, jhs: 3 },
-      'BAC': { hs: 3, jhs: 3 },
-      'BCA': { hs: 3, jhs: 3 },
-      'CAB': { hs: 3, jhs: 3 },
-      'CBA': { hs: 3, jhs: 3 },
-      'BBB': { hs: 3, jhs: 3 },
-      'ACC': { hs: 3, jhs: 3 },
-      'CAC': { hs: 3, jhs: 3 },
-      'CCA': { hs: 3, jhs: 3 },
-      'BBC': { hs: 3, jhs: 3 },
-      'BCB': { hs: 3, jhs: 3 },
-      'CBB': { hs: 3, jhs: 3 },
-      'CCB': { hs: 1, jhs: 2 },
-      'CBC': { hs: 1, jhs: 2 },
-      'BCC': { hs: 1, jhs: 2 },
+      'AAA': { hs: 5, jhs: 5 }, 'AAB': { hs: 5, jhs: 5 }, 'ABA': { hs: 5, jhs: 5 },
+      'BAA': { hs: 5, jhs: 5 }, 'BAB': { hs: 4, jhs: 4 }, 'AAC': { hs: 4, jhs: 4 },
+      'ACA': { hs: 4, jhs: 4 }, 'CAA': { hs: 4, jhs: 4 }, 'ABB': { hs: 4, jhs: 4 },
+      'BBA': { hs: 4, jhs: 4 }, 'ABC': { hs: 3, jhs: 3 }, 'ACB': { hs: 3, jhs: 3 },
+      'BAC': { hs: 3, jhs: 3 }, 'BCA': { hs: 3, jhs: 3 }, 'CAB': { hs: 3, jhs: 3 },
+      'CBA': { hs: 3, jhs: 3 }, 'BBB': { hs: 3, jhs: 3 }, 'ACC': { hs: 3, jhs: 3 },
+      'CAC': { hs: 3, jhs: 3 }, 'CCA': { hs: 3, jhs: 3 }, 'BBC': { hs: 3, jhs: 3 },
+      'BCB': { hs: 3, jhs: 3 }, 'CBB': { hs: 3, jhs: 3 },
+      'CCB': { hs: 1, jhs: 2 }, 'CBC': { hs: 1, jhs: 2 }, 'BCC': { hs: 1, jhs: 2 },
       'CCC': { hs: 1, jhs: 1 }
     };
 
@@ -7213,18 +7196,111 @@
       'CC': 'C'
     };
 
-    // 入力可能列（Excelメインシートの列インデックス 0..23 に対応）
-    // 0:クラス, 1:番号, 2:名前, 3:前期知識点, 4:前期思考点, 7:前期主体性, 10:後期知識点, 11:後期思考点, 14:後期主体性
-    const ABC_INPUT_COLS = [0, 1, 2, 3, 4, 7, 9, 10, 13];
-    const ABC_SCORE_COLS = [3, 4, 9, 10];
-    const ABC_SHUTAI_COLS = [7, 13];
+    // ---- 列定義 ----
+    // type: text / score(0〜100) / excl(除外・0以上の整数) / hyoteiIn(1〜5) / shutai(A/B/C) / auto(計算列)
+    // kind: 見込みの同種グループ。test: そのテストの除外キー。avg: 平均点表示・計算対象
+    const ABC_EXCL_KEYS = ['zMidEx', 'zFinEx', 'kMidEx', 'kFinEx'];
+    const ABC_TESTS = [
+      { k: 'zMidK', s: 'zMidS', t: 'zMidT', ex: 'zMidEx' },
+      { k: 'zFinK', s: 'zFinS', t: 'zFinT', ex: 'zFinEx' },
+      { k: 'kMidK', s: 'kMidS', t: 'kMidT', ex: 'kMidEx' },
+      { k: 'kFinK', s: 'kFinS', t: 'kFinT', ex: 'kFinEx' }
+    ];
+    const ABC_FIELD_LABELS = {
+      cls: 'クラス', num: '番号', name: '名前',
+      zMidK: '前期中間知識素点', zMidS: '前期中間思考素点', zMidT: '前期中間素点合計', zMidEx: '前期中間除外', zMidHyotei: '前期中間仮評定',
+      zFinK: '前期期末知識素点', zFinS: '前期期末思考素点', zFinT: '前期期末素点合計', zFinEx: '前期期末除外',
+      zHei1: '前期平常点1', zHei2: '前期平常点2',
+      zK: '前期知識点', zS: '前期思考点', zH: '前期主体性',
+      kMidK: '後期中間知識素点', kMidS: '後期中間思考素点', kMidT: '後期中間素点合計', kMidEx: '後期中間除外',
+      kFinK: '後期期末知識素点', kFinS: '後期期末思考素点', kFinT: '後期期末素点合計', kFinEx: '後期期末除外',
+      kHei1: '後期平常点1', kHei2: '後期平常点2',
+      kK: '後期知識点', kS: '後期思考点', kH: '後期主体性'
+    };
+    const ABC_ALL_INPUT_KEYS = Object.keys(ABC_FIELD_LABELS);
+    const ABC_SCORE_KEYS = ABC_ALL_INPUT_KEYS.filter(k =>
+      !['cls', 'num', 'name', 'zH', 'kH', 'zMidHyotei'].concat(ABC_EXCL_KEYS).includes(k));
+    const ABC_AVG_KEYS = ['zMidK', 'zMidS', 'zMidT', 'zFinK', 'zFinS', 'zFinT',
+      'kMidK', 'kMidS', 'kMidT', 'kFinK', 'kFinS', 'kFinT', 'zK', 'zS', 'kK', 'kS'];
+    const ABC_MIKOMI_KINDS = {
+      kSoten: ['zMidK', 'zFinK', 'kMidK', 'kFinK'],
+      sSoten: ['zMidS', 'zFinS', 'kMidS', 'kFinS'],
+      tSoten: ['zMidT', 'zFinT', 'kMidT', 'kFinT'],
+      kScore: ['zK', 'kK'],
+      sScore: ['zS', 'kS']
+    };
+    function abcMikomiKindOf(key) {
+      for (const kind of Object.keys(ABC_MIKOMI_KINDS)) {
+        if (ABC_MIKOMI_KINDS[kind].includes(key)) return kind;
+      }
+      return null;
+    }
+    function abcTestOf(key) {
+      return ABC_TESTS.find(t => t.k === key || t.s === key || t.t === key) || null;
+    }
 
-    let abcSchoolMode = 'hs'; // 'hs' (デフォルト高校) or 'jhs' (中学)
+    function abcDetailCols(prefix) { // prefix: 'z' 前期 / 'k' 後期
+      const cols = [
+        { key: prefix + 'MidK', label: '中間知識素点', type: 'score', avg: true },
+        { key: prefix + 'MidS', label: '中間思考素点', type: 'score', avg: true },
+        { key: prefix + 'MidT', label: '中間素点合計', type: 'score', avg: true },
+        { key: prefix + 'MidEx', label: '除外', type: 'excl' }
+      ];
+      if (prefix === 'z') cols.push({ key: 'zMidHyotei', label: '中間仮評定', type: 'hyoteiIn' });
+      cols.push(
+        { key: prefix + 'FinK', label: '期末知識素点', type: 'score', avg: true },
+        { key: prefix + 'FinS', label: '期末思考素点', type: 'score', avg: true },
+        { key: prefix + 'FinT', label: '期末素点合計', type: 'score', avg: true },
+        { key: prefix + 'FinEx', label: '除外', type: 'excl' },
+        { key: prefix + 'Hei1', label: '平常点1', type: 'score' },
+        { key: prefix + 'Hei2', label: '平常点2', type: 'score' }
+      );
+      return cols;
+    }
+    function abcTermCols(prefix, detail) {
+      const cols = detail ? abcDetailCols(prefix) : [];
+      const bg = prefix === 'z' ? '#eff6ff' : '#f0fdf4';
+      cols.push(
+        { key: prefix + 'K', label: '知識点', type: 'score', avg: true, bg },
+        { key: prefix + 'S', label: '思考点', type: 'score', avg: true, bg },
+        { key: prefix + 'KGrade', label: '知識', type: 'auto' },
+        { key: prefix + 'SGrade', label: '思考', type: 'auto' },
+        { key: prefix + 'H', label: '主体性', type: 'shutai', bg },
+        { key: prefix + 'Hyotei', label: '仮評定', type: 'auto' }
+      );
+      return cols;
+    }
+    function abcColsForMode(mode) {
+      const detail = mode === 'detail';
+      const cols = [
+        { key: 'cls', label: 'クラス', type: 'text', group: 'info' },
+        { key: 'num', label: '番号', type: 'text', group: 'info' },
+        { key: 'name', label: '名前', type: 'text', group: 'info' }
+      ];
+      abcTermCols('z', detail).forEach(c => cols.push(Object.assign({ group: 'zenki' }, c)));
+      abcTermCols('k', detail).forEach(c => cols.push(Object.assign({ group: 'kouki' }, c)));
+      [
+        { key: 'yKScore', label: '知識点', type: 'auto', avgKey: 'yK' },
+        { key: 'ySScore', label: '思考点', type: 'auto', avgKey: 'yS' },
+        { key: 'yKGrade', label: '知識', type: 'auto' },
+        { key: 'ySGrade', label: '思考', type: 'auto' },
+        { key: 'yHGrade', label: '主体性', type: 'auto' },
+        { key: 'yHyotei', label: '評定', type: 'auto' }
+      ].forEach(c => cols.push(Object.assign({ group: 'year' }, c)));
+      return cols;
+    }
+
+    let abcSchoolMode = 'hs'; // 'hs' 高校 / 'jhs' 中学
+    let abcViewMode = 'simple'; // 'simple' 簡易 / 'detail' 詳細（保存しない・常時簡易で開く）
     let abcInitialized = false;
-    let abcRowsData = []; // 各要素: { cls, num, name, zK, zS, zH, kK, kS, kH }
+    let abcRowsData = []; // { cls, num, name, zMidK, ..., zK, zS, zH, kK, kS, kH, mikomi: {キー: 1|0.8|'x'} }
+    let abcAvgMap = {}; // 直近の平均点（見込み計算用）
+    let abcLastFocus = null; // { r, key } 最後に選択したセル
 
     const abcModeHsBtn = document.getElementById('abcModeHsBtn');
     const abcModeJhsBtn = document.getElementById('abcModeJhsBtn');
+    const abcViewSimpleBtn = document.getElementById('abcViewSimpleBtn');
+    const abcViewDetailBtn = document.getElementById('abcViewDetailBtn');
     const abcMikomiScore = document.getElementById('abcMikomiScore');
     const abcMikomiBaseAvg = document.getElementById('abcMikomiBaseAvg');
     const abcMikomiRatio = document.getElementById('abcMikomiRatio');
@@ -7232,9 +7308,13 @@
     const abcMikomiResult = document.getElementById('abcMikomiResult');
     const abcMikomiError = document.getElementById('abcMikomiError');
     const abcMikomiModal = document.getElementById('abcMikomiModal');
+    const abcMikomiApplyModal = document.getElementById('abcMikomiApplyModal');
+    const abcMikomiApplyBody = document.getElementById('abcMikomiApplyBody');
     document.getElementById('abcMikomiOpenBtn').addEventListener('click', () => abcMikomiModal.classList.remove('hidden'));
     document.getElementById('closeAbcMikomiModalBtn').addEventListener('click', () => abcMikomiModal.classList.add('hidden'));
     abcMikomiModal.addEventListener('click', (e) => { if (e.target === abcMikomiModal) abcMikomiModal.classList.add('hidden'); });
+    document.getElementById('closeAbcMikomiApplyBtn').addEventListener('click', () => abcMikomiApplyModal.classList.add('hidden'));
+    abcMikomiApplyModal.addEventListener('click', (e) => { if (e.target === abcMikomiApplyModal) abcMikomiApplyModal.classList.add('hidden'); });
 
     const abcUploadExcelBtn = document.getElementById('abcUploadExcelBtn');
     const abcExcelFileInput = document.getElementById('abcExcelFileInput');
@@ -7245,19 +7325,35 @@
     const abcClearAllBtn = document.getElementById('abcClearAllBtn');
     const abcErrorBanner = document.getElementById('abcErrorBanner');
     const abcInfoBanner = document.getElementById('abcInfoBanner');
+    const abcTableHead = document.getElementById('abcTableHead');
     const abcTableBody = document.getElementById('abcTableBody');
 
     function createEmptyAbcRow() {
-      return { cls: '', num: '', name: '', zK: '', zS: '', zH: '', kK: '', kS: '', kH: '' };
+      const row = { mikomi: {} };
+      ABC_ALL_INPUT_KEYS.forEach(k => { row[k] = ABC_EXCL_KEYS.includes(k) ? '0' : ''; });
+      return row;
+    }
+    function abcEnsureRow(row) {
+      if (!row.mikomi || typeof row.mikomi !== 'object') row.mikomi = {};
+      ABC_ALL_INPUT_KEYS.forEach(k => {
+        if (row[k] === undefined || row[k] === null) row[k] = ABC_EXCL_KEYS.includes(k) ? '0' : '';
+        else row[k] = String(row[k]);
+      });
+      return row;
+    }
+    function abcRowHasInput(row) {
+      return ABC_ALL_INPUT_KEYS.some(k => !ABC_EXCL_KEYS.includes(k) && String(row[k] || '').trim() !== '');
     }
 
     function getSampleAbcRows() {
       const samples = [
-        { cls: 'A', num: '1', name: '賢明太郎', zK: '81', zS: '72', zH: 'A', kK: '100', kS: '65', kH: 'A' },
-        { cls: 'A', num: '2', name: '賢明次郎', zK: '90', zS: '85', zH: 'A', kK: '93',  kS: '65', kH: 'A' },
-        { cls: 'A', num: '3', name: '賢明花子', zK: '',   zS: '',   zH: 'A', kK: '97',  kS: '65', kH: 'A' },
+        { cls: 'A', num: '1', name: '賢明太郎', zK: '81', zS: '72', zH: 'A', kK: '100', kS: '65', kH: 'A',
+          zMidK: '40', zMidS: '35', zMidT: '75', zFinK: '42', zFinS: '38', zFinT: '80', zHei1: '80', zHei2: '85' },
+        { cls: 'A', num: '2', name: '賢明次郎', zK: '90', zS: '85', zH: 'A', kK: '93', kS: '65', kH: 'A',
+          zMidK: '45', zMidS: '40', zMidT: '85', zFinK: '44', zFinS: '41', zFinT: '85', zHei1: '90', zHei2: '88' },
+        { cls: 'A', num: '3', name: '賢明花子', zK: '', zS: '', zH: 'A', kK: '97', kS: '65', kH: 'A' },
         { cls: 'A', num: '4', name: '賢明梅子', zK: '88', zS: '86', zH: 'A', kK: '100', kS: '65', kH: 'A' }
-      ];
+      ].map(r => abcEnsureRow(Object.assign(createEmptyAbcRow(), r)));
       while (samples.length < 45) samples.push(createEmptyAbcRow());
       return samples;
     }
@@ -7270,13 +7366,18 @@
 
     function openAbcApp() {
       showScreen('abc');
+      // 常時簡易モードで開く（詳細設定は保存しない）
+      abcViewMode = 'simple';
+      abcViewSimpleBtn.classList.add('active');
+      abcViewDetailBtn.classList.remove('active');
       if (!abcInitialized) {
         abcRowsData = createEmptyAbcRowsList(45);
         abcInitialized = true;
-        renderAbcTableRows();
-        recalcAllAbc();
         updateAbcMikomi();
       }
+      renderAbcTableHead();
+      renderAbcTableRows();
+      recalcAllAbc();
     }
 
     function showAbcBanner(type, msg) {
@@ -7289,9 +7390,7 @@
       } else {
         abcInfoBanner.textContent = msg;
         abcInfoBanner.classList.remove('hidden');
-        setTimeout(() => {
-          abcInfoBanner.classList.add('hidden');
-        }, 4000);
+        setTimeout(() => { abcInfoBanner.classList.add('hidden'); }, 5000);
       }
     }
 
@@ -7302,7 +7401,6 @@
       abcModeJhsBtn.classList.remove('active');
       recalcAllAbc();
     });
-
     abcModeJhsBtn.addEventListener('click', () => {
       abcSchoolMode = 'jhs';
       abcModeJhsBtn.classList.add('active');
@@ -7310,23 +7408,32 @@
       recalcAllAbc();
     });
 
-    // 見込み点計算機
+    // 簡易／詳細切り替え（設定は保存しない）
+    function setAbcViewMode(mode) {
+      abcViewMode = mode;
+      abcViewSimpleBtn.classList.toggle('active', mode === 'simple');
+      abcViewDetailBtn.classList.toggle('active', mode === 'detail');
+      renderAbcTableHead();
+      renderAbcTableRows();
+      recalcAllAbc();
+    }
+    abcViewSimpleBtn.addEventListener('click', () => setAbcViewMode('simple'));
+    abcViewDetailBtn.addEventListener('click', () => setAbcViewMode('detail'));
+
+    // 見込み点計算機（従来通り残す）
     function updateAbcMikomi() {
       abcMikomiError.textContent = '';
       const rawScore = String(abcMikomiScore.value || '').trim();
       const rawBase = String(abcMikomiBaseAvg.value || '').trim();
       const ratio = Number(abcMikomiRatio.value);
       const rawTarget = String(abcMikomiTargetAvg.value || '').trim();
-
       if (rawScore === '' || rawBase === '' || rawTarget === '') {
         abcMikomiResult.textContent = '- 点';
         return;
       }
-
       const scoreNum = Number(rawScore);
       const baseNum = Number(rawBase);
       const targetNum = Number(rawTarget);
-
       if (!Number.isInteger(scoreNum) || scoreNum < 0) {
         abcMikomiError.textContent = '⚠️ 「生徒が持っている点数」は0以上の整数値で入力してください。';
         abcMikomiResult.textContent = 'エラー';
@@ -7337,26 +7444,31 @@
         abcMikomiResult.textContent = 'エラー';
         return;
       }
-
-      // Excel: ROUND((F1/F2*F4*F3), 0)
       const val = Math.round((scoreNum / baseNum) * targetNum * ratio);
       abcMikomiResult.textContent = `${val} 点`;
     }
-
     [abcMikomiScore, abcMikomiBaseAvg, abcMikomiRatio, abcMikomiTargetAvg].forEach(el => {
       el.addEventListener('input', updateAbcMikomi);
       el.addEventListener('change', updateAbcMikomi);
     });
 
-    // 整数値バリデーション（空欄はOK、0以上の整数のみ許可）
-    function parseStrictNonNegInt(rawVal) {
+    // 整数値バリデーション（空欄はOK。max指定時は上限も）
+    function parseStrictNonNegInt(rawVal, maxVal) {
       const s = String(rawVal ?? '').normalize('NFKC').trim();
       if (s === '') return { valid: true, isEmpty: true, num: null };
-      if (!/^\d+$/.test(s)) {
-        return { valid: false, isEmpty: false, num: null };
-      }
+      if (!/^\d+$/.test(s)) return { valid: false, isEmpty: false, num: null };
       const n = parseInt(s, 10);
+      if (maxVal !== undefined && n > maxVal) return { valid: false, isEmpty: false, num: null };
       return { valid: true, isEmpty: false, num: n };
+    }
+    function parseAbcField(key, rawVal) {
+      if (ABC_SCORE_KEYS.includes(key)) return parseStrictNonNegInt(rawVal, 100);
+      if (key === 'zMidHyotei') {
+        const p = parseStrictNonNegInt(rawVal, 5);
+        if (p.valid && !p.isEmpty && p.num < 1) return { valid: false, isEmpty: false, num: null };
+        return p;
+      }
+      return parseStrictNonNegInt(rawVal); // 除外など
     }
 
     // 主体性バリデーション（空欄, A, B, C のみ許可）
@@ -7374,27 +7486,19 @@
       const avg = sum / nums.length;
       return Math.round((avg + Number.EPSILON) * 10) / 10;
     }
-
     // Excelの INT((a + b) / 2 + 0.5)
     function calcExcelHalfUpMean(a, b) {
       return Math.floor((a + b) / 2 + 0.5);
     }
-
-    // 平均点に応じた境界値取得（VLOOKUP(..., TRUE) 近似一致）
     function getThresholdsForAvg(avgVal) {
       if (avgVal === null || avgVal <= 0) return null;
       let matched = ABC_AVG_THRESHOLDS[0];
       for (let i = 0; i < ABC_AVG_THRESHOLDS.length; i++) {
-        if (avgVal >= ABC_AVG_THRESHOLDS[i].minAvg) {
-          matched = ABC_AVG_THRESHOLDS[i];
-        } else {
-          break;
-        }
+        if (avgVal >= ABC_AVG_THRESHOLDS[i].minAvg) matched = ABC_AVG_THRESHOLDS[i];
+        else break;
       }
       return matched;
     }
-
-    // 点数 -> A / B / C 判定
     function judgeAbcGrade(scoreNum, avgVal) {
       if (scoreNum === null || avgVal === null || avgVal <= 0) return '';
       const th = getThresholdsForAvg(avgVal);
@@ -7403,91 +7507,111 @@
       if (scoreNum <= th.bMax) return 'B';
       return 'A';
     }
-
     function gradeSpanHtml(g) {
       if (!g) return '';
       return `<span class="abc-grade-${g}">${g}</span>`;
     }
-
     function applyHyoteiCellStyle(td, val) {
+      if (!td) return;
       td.className = 'abc-auto-cell';
-      if (val !== '') {
-        td.classList.add('abc-hyotei-' + val);
-      }
+      if (val !== '') td.classList.add('abc-hyotei-' + val);
       td.textContent = val;
+    }
+    function abcMikomiClass(ratio) {
+      if (ratio === 1) return 'abc-mikomi-100';
+      if (ratio === 0.8) return 'abc-mikomi-80';
+      return 'abc-mikomi-x';
+    }
+    function abcMikomiTitle(ratio) {
+      if (ratio === 1) return '見込み点（100%）';
+      if (ratio === 0.8) return '見込み点（80%）';
+      return '見込み点（Excel取込・割合不明）';
+    }
+
+    // ヘッダー生成（簡易/詳細）
+    function renderAbcTableHead() {
+      const cols = abcColsForMode(abcViewMode);
+      const counts = { info: 0, zenki: 0, kouki: 0, year: 0 };
+      cols.forEach(c => counts[c.group]++);
+      let html = '<tr class="abc-group-row">'
+        + `<th colspan="${counts.info}" style="background-color: #f1f5f9;">生徒情報（省略可）</th>`
+        + `<th colspan="${counts.zenki}" class="abc-grp-zenki">前期（100点満点換算整数値で入力）</th>`
+        + `<th colspan="${counts.kouki}" class="abc-grp-kouki">後期（100点満点換算整数値で入力）</th>`
+        + `<th colspan="${counts.year}" class="abc-grp-year">年度（自動算出）</th></tr>`;
+      html += '<tr class="abc-avg-row"><th colspan="3" style="background-color: #f8fafc; color: var(--text-muted);">平均点 →</th>';
+      cols.slice(3).forEach(c => {
+        const avgKey = c.avg ? c.key : c.avgKey;
+        html += avgKey
+          ? `<th data-avg="${avgKey}">-</th>`
+          : '<th style="background-color: #f8fafc;"></th>';
+      });
+      html += '</tr><tr class="abc-col-row">';
+      cols.forEach(c => {
+        const w = c.key === 'name' ? 110 : (c.label.length >= 6 ? 76 : (c.type === 'excl' || c.type === 'hyoteiIn' ? 52 : 60));
+        html += `<th style="min-width: ${w}px;${c.bg ? ' background:' + c.bg + ';' : ''}">${c.label}</th>`;
+      });
+      html += '</tr>';
+      abcTableHead.innerHTML = html;
     }
 
     // テーブルDOM行の生成
     function renderAbcTableRows() {
+      const cols = abcColsForMode(abcViewMode);
       abcTableBody.innerHTML = '';
       abcRowsData.forEach((row, rIdx) => {
+        abcEnsureRow(row);
         const tr = document.createElement('tr');
         tr.dataset.ridx = rIdx;
-        tr.innerHTML = `
-          <td class="abc-input-cell"><input type="text" size="4" class="abc-cls-inp" data-r="${rIdx}" data-c="0" data-key="cls" value="${escapeHtml(row.cls)}" /></td>
-          <td class="abc-input-cell"><input type="text" size="3" class="abc-num-inp" data-r="${rIdx}" data-c="1" data-key="num" value="${escapeHtml(row.num)}" /></td>
-          <td class="abc-input-cell"><input type="text" size="12" class="abc-name-inp" data-r="${rIdx}" data-c="2" data-key="name" value="${escapeHtml(row.name)}" /></td>
-          <td class="abc-input-cell"><input type="text" size="4" inputmode="numeric" class="abc-score-inp" data-r="${rIdx}" data-c="3" data-key="zK" value="${escapeHtml(row.zK)}" /></td>
-          <td class="abc-input-cell"><input type="text" size="4" inputmode="numeric" class="abc-score-inp" data-r="${rIdx}" data-c="4" data-key="zS" value="${escapeHtml(row.zS)}" /></td>
-          <td class="abc-auto-cell" data-out="zKGrade"></td>
-          <td class="abc-auto-cell" data-out="zSGrade"></td>
-          <td class="abc-input-cell">
-            <select data-r="${rIdx}" data-c="7" data-key="zH">
-              <option value="" ${row.zH === '' ? 'selected' : ''}></option>
-              <option value="A" ${row.zH === 'A' ? 'selected' : ''}>A</option>
-              <option value="B" ${row.zH === 'B' ? 'selected' : ''}>B</option>
-              <option value="C" ${row.zH === 'C' ? 'selected' : ''}>C</option>
-            </select>
-          </td>
-          <td class="abc-auto-cell" data-out="zHyotei"></td>
-          <td class="abc-input-cell"><input type="text" size="4" inputmode="numeric" class="abc-score-inp" data-r="${rIdx}" data-c="9" data-key="kK" value="${escapeHtml(row.kK)}" /></td>
-          <td class="abc-input-cell"><input type="text" size="4" inputmode="numeric" class="abc-score-inp" data-r="${rIdx}" data-c="10" data-key="kS" value="${escapeHtml(row.kS)}" /></td>
-          <td class="abc-auto-cell" data-out="kKGrade"></td>
-          <td class="abc-auto-cell" data-out="kSGrade"></td>
-          <td class="abc-input-cell">
-            <select data-r="${rIdx}" data-c="13" data-key="kH">
-              <option value="" ${row.kH === '' ? 'selected' : ''}></option>
-              <option value="A" ${row.kH === 'A' ? 'selected' : ''}>A</option>
-              <option value="B" ${row.kH === 'B' ? 'selected' : ''}>B</option>
-              <option value="C" ${row.kH === 'C' ? 'selected' : ''}>C</option>
-            </select>
-          </td>
-          <td class="abc-auto-cell" data-out="kHyotei"></td>
-          <td class="abc-auto-cell" data-out="yKScore"></td>
-          <td class="abc-auto-cell" data-out="ySScore"></td>
-          <td class="abc-auto-cell" data-out="yKGrade"></td>
-          <td class="abc-auto-cell" data-out="ySGrade"></td>
-          <td class="abc-auto-cell" data-out="yHGrade"></td>
-          <td class="abc-auto-cell" data-out="yHyotei"></td>
-        `;
+        tr.innerHTML = cols.map((c, cIdx) => {
+          if (c.type === 'auto') return `<td class="abc-auto-cell" data-out="${c.key}"></td>`;
+          if (c.type === 'shutai') {
+            return `<td class="abc-input-cell"><select data-r="${rIdx}" data-c="${cIdx}" data-key="${c.key}">`
+              + `<option value="" ${row[c.key] === '' ? 'selected' : ''}></option>`
+              + ['A', 'B', 'C'].map(v => `<option value="${v}" ${row[c.key] === v ? 'selected' : ''}>${v}</option>`).join('')
+              + '</select></td>';
+          }
+          const cls = c.key === 'cls' ? 'abc-cls-inp' : c.key === 'num' ? 'abc-num-inp'
+            : c.key === 'name' ? 'abc-name-inp'
+            : (c.type === 'excl' || c.type === 'hyoteiIn') ? 'abc-small-inp' : 'abc-score-inp';
+          const mikomi = row.mikomi[c.key];
+          const mikomiCls = mikomi !== undefined ? ' ' + abcMikomiClass(mikomi) : '';
+          const title = mikomi !== undefined ? ` title="${abcMikomiTitle(mikomi)}"` : '';
+          return `<td class="abc-input-cell"><input type="text" size="4" ${c.type !== 'text' ? 'inputmode="numeric"' : ''} class="${cls}${mikomiCls}" data-r="${rIdx}" data-c="${cIdx}" data-key="${c.key}" value="${escapeHtml(row[c.key])}"${title} /></td>`;
+        }).join('');
         abcTableBody.appendChild(tr);
       });
-
-      // イベント登録
       abcTableBody.querySelectorAll('input, select').forEach(el => {
         el.addEventListener('input', handleAbcCellChange);
         el.addEventListener('change', handleAbcCellChange);
         el.addEventListener('paste', handleAbcCellPaste);
         el.addEventListener('keydown', handleAbcCellKeydown);
+        el.addEventListener('focus', () => {
+          abcLastFocus = { r: Number(el.dataset.r), key: el.dataset.key };
+        });
       });
     }
 
     function handleAbcCellChange(e) {
       const el = e.target;
       const r = Number(el.dataset.r);
-      const c = Number(el.dataset.c);
       const key = el.dataset.key;
       let val = el.value;
-
-      if (ABC_SCORE_COLS.includes(c)) {
+      if (ABC_SCORE_KEYS.includes(key) || ABC_EXCL_KEYS.includes(key) || key === 'zMidHyotei') {
         val = val.normalize('NFKC');
         if (el.value !== val) el.value = val;
       }
-      abcRowsData[r][key] = val;
+      const row = abcRowsData[r];
+      // 手入力で書き換えたら見込み色は消す
+      if (row.mikomi[key] !== undefined && val !== row[key]) {
+        delete row.mikomi[key];
+        el.classList.remove('abc-mikomi-100', 'abc-mikomi-80', 'abc-mikomi-x');
+        el.removeAttribute('title');
+      }
+      row[key] = val;
       recalcAllAbc();
     }
 
-    // Enter / 矢印キーでのセル移動サポート
+    // Enterキーでのセル移動
     function handleAbcCellKeydown(e) {
       if (e.key !== 'Enter') return;
       e.preventDefault();
@@ -7505,91 +7629,69 @@
     }
 
     // Excel / スプレッドシートからの一括貼り付け（Ctrl+V）
+    // 簡易モードは従来の列順、詳細モードは詳細の列順で貼り付けられる
     function handleAbcCellPaste(e) {
       const clipText = (e.clipboardData || window.clipboardData).getData('text');
       if (!clipText) return;
-
-      // 単一セルへの単純テキスト貼り付け（タブや改行を含まない場合）は通常入力に任せる
-      if (!clipText.includes('\t') && !clipText.includes('\n') && !clipText.includes('\r')) {
-        return;
-      }
+      if (!clipText.includes('\t') && !clipText.includes('\n') && !clipText.includes('\r')) return;
 
       e.preventDefault();
       const startEl = e.target;
       const startR = Number(startEl.dataset.r);
       const startC = Number(startEl.dataset.c);
+      const cols = abcColsForMode(abcViewMode);
+      const inputCols = cols.map((c, i) => c.type !== 'auto' ? i : -1).filter(i => i >= 0);
+      const colKeyMap = {};
+      cols.forEach((c, i) => { if (c.type !== 'auto') colKeyMap[i] = c.key; });
 
-      const pastedLines = clipText
-        .replace(/\r\n/g, '\n')
-        .replace(/\r/g, '\n')
-        .split('\n');
-      if (pastedLines.length > 0 && pastedLines[pastedLines.length - 1] === '') {
-        pastedLines.pop();
-      }
+      const pastedLines = clipText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+      if (pastedLines.length > 0 && pastedLines[pastedLines.length - 1] === '') pastedLines.pop();
       const grid = pastedLines.map(line => line.split('\t'));
       if (grid.length === 0) return;
 
       const width = grid[0].length;
-      const isFullTablePaste = (startC === 0 && width >= 15);
-      const isBlockPaste = (!isFullTablePaste && (startC + width - 1) > 13);
+      const isFullTablePaste = (startC === 0 && width >= cols.length - 6);
+      const lastInputC = inputCols[inputCols.length - 1];
+      const isBlockPaste = (!isFullTablePaste && (startC + width - 1) > lastInputC);
 
-      // 貼り付け行数分足りなければ自動で行追加
-      while (abcRowsData.length < startR + grid.length) {
-        abcRowsData.push(createEmptyAbcRow());
-      }
+      while (abcRowsData.length < startR + grid.length) abcRowsData.push(createEmptyAbcRow());
 
-      const colKeyMap = {
-        0: 'cls', 1: 'num', 2: 'name',
-        3: 'zK', 4: 'zS', 7: 'zH',
-        9: 'kK', 10: 'kS', 13: 'kH'
-      };
-
-      const startInputIdx = ABC_INPUT_COLS.indexOf(startC);
+      const startInputIdx = inputCols.indexOf(startC);
       let invalidCellsCount = 0;
 
       for (let dr = 0; dr < grid.length; dr++) {
         const targetR = startR + dr;
         const pRow = grid[dr];
-
         for (let dc = 0; dc < pRow.length; dc++) {
           let targetC = null;
           if (isFullTablePaste || isBlockPaste) {
-            // メインシートの列位置そのまま（計算列はスキップして白いセルだけ取り込む）
             const candidateC = startC + dc;
-            if (colKeyMap[candidateC] !== undefined) {
-              targetC = candidateC;
-            }
-          } else if (startInputIdx >= 0 && (startInputIdx + dc) < ABC_INPUT_COLS.length) {
-            // 白い入力セルだけをコピーした場合（例：知識点・思考点の2列コピーなど）
-            targetC = ABC_INPUT_COLS[startInputIdx + dc];
+            if (colKeyMap[candidateC] !== undefined) targetC = candidateC;
+          } else if (startInputIdx >= 0 && (startInputIdx + dc) < inputCols.length) {
+            targetC = inputCols[startInputIdx + dc];
           }
-
           if (targetC === null) continue;
           const key = colKeyMap[targetC];
-          let cellVal = String(pRow[dc] ?? '').normalize('NFKC').trim();
-
-          if (ABC_SHUTAI_COLS.includes(targetC)) {
+          const cellVal = String(pRow[dc] ?? '').normalize('NFKC').trim();
+          const row = abcEnsureRow(abcRowsData[targetR]);
+          if (key === 'zH' || key === 'kH') {
             const normH = normalizeShutaiVal(cellVal);
-            if (normH.valid) {
-              abcRowsData[targetR][key] = normH.val;
-            } else {
-              invalidCellsCount++;
-            }
-          } else if (ABC_SCORE_COLS.includes(targetC)) {
-            abcRowsData[targetR][key] = cellVal;
-            const parsed = parseStrictNonNegInt(cellVal);
-            if (!parsed.valid) invalidCellsCount++;
+            if (normH.valid) row[key] = normH.val;
+            else invalidCellsCount++;
           } else {
-            abcRowsData[targetR][key] = cellVal;
+            if (row.mikomi[key] !== undefined && cellVal !== row[key]) delete row.mikomi[key];
+            row[key] = cellVal;
+            if (ABC_SCORE_KEYS.includes(key) || ABC_EXCL_KEYS.includes(key) || key === 'zMidHyotei') {
+              if (!parseAbcField(key, cellVal).valid) invalidCellsCount++;
+            }
           }
         }
       }
 
       renderAbcTableRows();
       recalcAllAbc();
-
       if (invalidCellsCount > 0) {
-        showAbcBanner('error', `⚠️ 貼り付けたデータに整数値以外（または不正な文字）が ${invalidCellsCount} 箇所含まれています（赤枠のセルを修正してください）。`);
+        showAbcBanner('error', `⚠️ 貼り付けたデータに不正な値が ${invalidCellsCount} 箇所含まれています（赤枠のセルを修正してください）。点数は空欄か0〜100の整数、中間仮評定は空欄か1〜5です。`);
       } else {
         showAbcBanner('info', `✅ ${grid.length} 行分のデータを貼り付けました。`);
       }
@@ -7597,123 +7699,207 @@
 
     // 全行のバリデーション・平均点・ABC判定・年度算出・評定計算
     function recalcAllAbc() {
-      const zKList = [];
-      const zSList = [];
-      const kKList = [];
-      const kSList = [];
-      const yKList = [];
-      const ySList = [];
-
       let invalidCount = 0;
+      let mismatchCount = 0;
+      const avgLists = {};
+      ABC_AVG_KEYS.concat(['yK', 'yS']).forEach(k => { avgLists[k] = []; });
 
-      // 1パス目：各行の数値検証と年度点数算出・平均用配列収集
       const rowParsed = abcRowsData.map((row, rIdx) => {
-        const pZK = parseStrictNonNegInt(row.zK);
-        const pZS = parseStrictNonNegInt(row.zS);
-        const pKK = parseStrictNonNegInt(row.kK);
-        const pKS = parseStrictNonNegInt(row.kS);
+        abcEnsureRow(row);
+        const parsed = {};
+        ABC_SCORE_KEYS.concat(ABC_EXCL_KEYS, ['zMidHyotei']).forEach(key => {
+          parsed[key] = parseAbcField(key, row[key]);
+          if (!parsed[key].valid) invalidCount++;
+        });
 
         const tr = abcTableBody.children[rIdx];
         if (tr) {
-          const inpZK = tr.querySelector('[data-key="zK"]');
-          const inpZS = tr.querySelector('[data-key="zS"]');
-          const inpKK = tr.querySelector('[data-key="kK"]');
-          const inpKS = tr.querySelector('[data-key="kS"]');
-
-          inpZK.classList.toggle('abc-invalid', !pZK.valid);
-          inpZS.classList.toggle('abc-invalid', !pZS.valid);
-          inpKK.classList.toggle('abc-invalid', !pKK.valid);
-          inpKS.classList.toggle('abc-invalid', !pKS.valid);
+          Object.keys(parsed).forEach(key => {
+            const inp = tr.querySelector(`[data-key="${key}"]`);
+            if (inp) inp.classList.toggle('abc-invalid', !parsed[key].valid);
+          });
+          // 素点合計 ≠ 知識素点＋思考素点 は赤字警告
+          ABC_TESTS.forEach(t => {
+            const inpT = tr.querySelector(`[data-key="${t.t}"]`);
+            if (!inpT) return;
+            const pk = parsed[t.k], ps = parsed[t.s], pt = parsed[t.t];
+            const mismatch = pk.valid && ps.valid && pt.valid && !pk.isEmpty && !ps.isEmpty && !pt.isEmpty
+              && (pk.num + ps.num !== pt.num);
+            inpT.classList.toggle('abc-mismatch', mismatch);
+            if (mismatch) inpT.title = `素点合計が知識素点＋思考素点（${pk.num + ps.num}）と合っていません`;
+            else if (row.mikomi[t.t] === undefined) inpT.removeAttribute('title');
+          });
         }
+        ABC_TESTS.forEach(t => {
+          const pk = parsed[t.k], ps = parsed[t.s], pt = parsed[t.t];
+          if (pk.valid && ps.valid && pt.valid && !pk.isEmpty && !ps.isEmpty && !pt.isEmpty
+            && pk.num + ps.num !== pt.num) mismatchCount++;
+        });
 
-        if (!pZK.valid) invalidCount++;
-        if (!pZS.valid) invalidCount++;
-        if (!pKK.valid) invalidCount++;
-        if (!pKS.valid) invalidCount++;
+        // 平均用収集（見込み点と、除外=1のテストの素点は平均から除外）
+        ABC_AVG_KEYS.forEach(key => {
+          const p = parsed[key];
+          if (!p.valid || p.isEmpty) return;
+          if (row.mikomi[key] !== undefined) return;
+          const test = abcTestOf(key);
+          if (test && parsed[test.ex].valid && parsed[test.ex].num === 1) return;
+          avgLists[key].push(p.num);
+        });
 
-        if (pZK.valid && !pZK.isEmpty) zKList.push(pZK.num);
-        if (pZS.valid && !pZS.isEmpty) zSList.push(pZS.num);
-        if (pKK.valid && !pKK.isEmpty) kKList.push(pKK.num);
-        if (pKS.valid && !pKS.isEmpty) kSList.push(pKS.num);
-
-        const yKNum = (pZK.valid && !pZK.isEmpty && pKK.valid && !pKK.isEmpty)
-          ? calcExcelHalfUpMean(pZK.num, pKK.num)
-          : null;
-        const ySNum = (pZS.valid && !pZS.isEmpty && pKS.valid && !pKS.isEmpty)
-          ? calcExcelHalfUpMean(pZS.num, pKS.num)
-          : null;
-
-        if (yKNum !== null) yKList.push(yKNum);
-        if (ySNum !== null) ySList.push(ySNum);
-
-        return { pZK, pZS, pKK, pKS, yKNum, ySNum };
+        const yKNum = (parsed.zK.valid && !parsed.zK.isEmpty && parsed.kK.valid && !parsed.kK.isEmpty)
+          ? calcExcelHalfUpMean(parsed.zK.num, parsed.kK.num) : null;
+        const ySNum = (parsed.zS.valid && !parsed.zS.isEmpty && parsed.kS.valid && !parsed.kS.isEmpty)
+          ? calcExcelHalfUpMean(parsed.zS.num, parsed.kS.num) : null;
+        if (yKNum !== null && row.mikomi.zK === undefined && row.mikomi.kK === undefined) avgLists.yK.push(yKNum);
+        if (ySNum !== null && row.mikomi.zS === undefined && row.mikomi.kS === undefined) avgLists.yS.push(ySNum);
+        return { parsed, yKNum, ySNum };
       });
 
       if (invalidCount > 0) {
-        showAbcBanner('error', `⚠️ 点数欄に整数値以外の入力が ${invalidCount} 箇所あります（赤枠のセルは計算から除外されます。0以上の整数を入力してください）。`);
+        showAbcBanner('error', `⚠️ 入力値に不正なものが ${invalidCount} 箇所あります（赤枠のセルは計算から除外されます。点数は空欄か0〜100の整数、中間仮評定は空欄か1〜5、除外は0以上の整数）。`);
+      } else if (mismatchCount > 0) {
+        showAbcBanner('error', `⚠️ 素点合計が知識素点＋思考素点と合わない箇所が ${mismatchCount} 件あります（赤字のセルを確認してください）。`);
       } else {
         abcErrorBanner.classList.add('hidden');
       }
 
-      // 平均点算出
-      const avgZK = calcExcelAvg1(zKList);
-      const avgZS = calcExcelAvg1(zSList);
-      const avgKK = calcExcelAvg1(kKList);
-      const avgKS = calcExcelAvg1(kSList);
-      const avgYK = calcExcelAvg1(yKList);
-      const avgYS = calcExcelAvg1(ySList);
+      abcAvgMap = {};
+      Object.keys(avgLists).forEach(k => { abcAvgMap[k] = calcExcelAvg1(avgLists[k]); });
+      abcTableHead.querySelectorAll('[data-avg]').forEach(th => {
+        const v = abcAvgMap[th.dataset.avg];
+        th.textContent = (v !== null && v !== undefined) ? v.toFixed(1) : '-';
+      });
 
-      document.getElementById('abcAvgZenkiK').textContent = avgZK !== null ? avgZK.toFixed(1) : '-';
-      document.getElementById('abcAvgZenkiS').textContent = avgZS !== null ? avgZS.toFixed(1) : '-';
-      document.getElementById('abcAvgKoukiK').textContent = avgKK !== null ? avgKK.toFixed(1) : '-';
-      document.getElementById('abcAvgKoukiS').textContent = avgKS !== null ? avgKS.toFixed(1) : '-';
-      document.getElementById('abcAvgYearK').textContent  = avgYK !== null ? avgYK.toFixed(1) : '-';
-      document.getElementById('abcAvgYearS').textContent  = avgYS !== null ? avgYS.toFixed(1) : '-';
-
-      // 2パス目：観点ABC・仮評定・年度評定の描画（3観点の組み合わせは内部計算のみ）
       abcRowsData.forEach((row, rIdx) => {
         const tr = abcTableBody.children[rIdx];
         if (!tr) return;
-        const { pZK, pZS, pKK, pKS, yKNum, ySNum } = rowParsed[rIdx];
+        const { parsed, yKNum, ySNum } = rowParsed[rIdx];
+        const out = name => tr.querySelector(`[data-out="${name}"]`);
 
-        // 前期
-        const zKG = (pZK.valid && !pZK.isEmpty) ? judgeAbcGrade(pZK.num, avgZK) : '';
-        const zSG = (pZS.valid && !pZS.isEmpty) ? judgeAbcGrade(pZS.num, avgZS) : '';
+        const zKG = (parsed.zK.valid && !parsed.zK.isEmpty) ? judgeAbcGrade(parsed.zK.num, abcAvgMap.zK) : '';
+        const zSG = (parsed.zS.valid && !parsed.zS.isEmpty) ? judgeAbcGrade(parsed.zS.num, abcAvgMap.zS) : '';
         const zHG = row.zH || '';
         const z3 = (zKG && zSG && zHG) ? (zKG + zSG + zHG) : '';
         const zHyotei = (z3.length === 3 && ABC_HYOTEI_MAP[z3]) ? ABC_HYOTEI_MAP[z3][abcSchoolMode] : '';
+        if (out('zKGrade')) out('zKGrade').innerHTML = gradeSpanHtml(zKG);
+        if (out('zSGrade')) out('zSGrade').innerHTML = gradeSpanHtml(zSG);
+        applyHyoteiCellStyle(out('zHyotei'), zHyotei);
 
-        tr.querySelector('[data-out="zKGrade"]').innerHTML = gradeSpanHtml(zKG);
-        tr.querySelector('[data-out="zSGrade"]').innerHTML = gradeSpanHtml(zSG);
-        applyHyoteiCellStyle(tr.querySelector('[data-out="zHyotei"]'), zHyotei);
-
-        // 後期
-        const kKG = (pKK.valid && !pKK.isEmpty) ? judgeAbcGrade(pKK.num, avgKK) : '';
-        const kSG = (pKS.valid && !pKS.isEmpty) ? judgeAbcGrade(pKS.num, avgKS) : '';
+        const kKG = (parsed.kK.valid && !parsed.kK.isEmpty) ? judgeAbcGrade(parsed.kK.num, abcAvgMap.kK) : '';
+        const kSG = (parsed.kS.valid && !parsed.kS.isEmpty) ? judgeAbcGrade(parsed.kS.num, abcAvgMap.kS) : '';
         const kHG = row.kH || '';
         const k3 = (kKG && kSG && kHG) ? (kKG + kSG + kHG) : '';
         const kHyotei = (k3.length === 3 && ABC_HYOTEI_MAP[k3]) ? ABC_HYOTEI_MAP[k3][abcSchoolMode] : '';
+        if (out('kKGrade')) out('kKGrade').innerHTML = gradeSpanHtml(kKG);
+        if (out('kSGrade')) out('kSGrade').innerHTML = gradeSpanHtml(kSG);
+        applyHyoteiCellStyle(out('kHyotei'), kHyotei);
 
-        tr.querySelector('[data-out="kKGrade"]').innerHTML = gradeSpanHtml(kKG);
-        tr.querySelector('[data-out="kSGrade"]').innerHTML = gradeSpanHtml(kSG);
-        applyHyoteiCellStyle(tr.querySelector('[data-out="kHyotei"]'), kHyotei);
-
-        // 年度
-        const yKG = (yKNum !== null) ? judgeAbcGrade(yKNum, avgYK) : '';
-        const ySG = (ySNum !== null) ? judgeAbcGrade(ySNum, avgYS) : '';
+        const yKG = (yKNum !== null) ? judgeAbcGrade(yKNum, abcAvgMap.yK) : '';
+        const ySG = (ySNum !== null) ? judgeAbcGrade(ySNum, abcAvgMap.yS) : '';
         const yComb = zHG + kHG;
         const yHG = (yComb.length === 2 && ABC_SHUTAI_YEAR_MAP[yComb]) ? ABC_SHUTAI_YEAR_MAP[yComb] : '';
         const y3 = (yKG && ySG && yHG) ? (yKG + ySG + yHG) : '';
         const yHyotei = (y3.length === 3 && ABC_HYOTEI_MAP[y3]) ? ABC_HYOTEI_MAP[y3][abcSchoolMode] : '';
-
-        tr.querySelector('[data-out="yKScore"]').textContent = yKNum !== null ? yKNum : '';
-        tr.querySelector('[data-out="ySScore"]').textContent = ySNum !== null ? ySNum : '';
-        tr.querySelector('[data-out="yKGrade"]').innerHTML = gradeSpanHtml(yKG);
-        tr.querySelector('[data-out="ySGrade"]').innerHTML = gradeSpanHtml(ySG);
-        tr.querySelector('[data-out="yHGrade"]').innerHTML = gradeSpanHtml(yHG);
-        applyHyoteiCellStyle(tr.querySelector('[data-out="yHyotei"]'), yHyotei);
+        if (out('yKScore')) out('yKScore').textContent = yKNum !== null ? yKNum : '';
+        if (out('ySScore')) out('ySScore').textContent = ySNum !== null ? ySNum : '';
+        if (out('yKGrade')) out('yKGrade').innerHTML = gradeSpanHtml(yKG);
+        if (out('ySGrade')) out('ySGrade').innerHTML = gradeSpanHtml(ySG);
+        if (out('yHGrade')) out('yHGrade').innerHTML = gradeSpanHtml(yHG);
+        applyHyoteiCellStyle(out('yHyotei'), yHyotei);
       });
     }
+
+    // ---- 見込み点の代入 ----
+    function abcApplyMikomiValue(r, key, value, ratio, note) {
+      const row = abcEnsureRow(abcRowsData[r]);
+      row[key] = String(value);
+      if (ratio !== null && ratio !== undefined) row.mikomi[key] = ratio;
+      const test = abcTestOf(key);
+      if (test && ratio !== null && ratio !== undefined) row[test.ex] = '1'; // 横の除外を1にして平均から除外
+      renderAbcTableRows();
+      recalcAllAbc();
+      const el = abcTableBody.querySelector(`[data-r="${r}"][data-key="${key}"]`);
+      if (el) el.focus();
+      showAbcBanner('info', note);
+    }
+
+    function abcOpenMikomiApply() {
+      if (!abcLastFocus) {
+        showAbcBanner('info', '🎯 見込み点を入れる空欄の点数セルを選択してから「見込み」を押してください。');
+        return;
+      }
+      const { r, key } = abcLastFocus;
+      const row = abcRowsData[r];
+      if (!row) return;
+      abcEnsureRow(row);
+      const kind = abcMikomiKindOf(key);
+      if (!kind) {
+        showAbcBanner('info', '🎯 見込み点を入れられるのは知識素点・思考素点・素点合計・知識点・思考点の空欄セルです。');
+        return;
+      }
+      if (String(row[key] || '').trim() !== '') return; // 既に値が入っている場合は何もしない
+
+      // 素点合計は左2列（知識素点・思考素点）が揃えば自動で足し算
+      const test = abcTestOf(key);
+      if (test && test.t === key) {
+        const pk = parseAbcField(test.k, row[test.k]);
+        const ps = parseAbcField(test.s, row[test.s]);
+        if (pk.valid && ps.valid && !pk.isEmpty && !ps.isEmpty) {
+          const sum = pk.num + ps.num;
+          const rk = row.mikomi[test.k], rs = row.mikomi[test.s];
+          let ratio = null;
+          if (rk !== undefined && rs !== undefined) ratio = (rk === rs) ? rk : 'x';
+          else if (rk !== undefined) ratio = rk;
+          else if (rs !== undefined) ratio = rs;
+          abcApplyMikomiValue(r, key, sum, ratio,
+            `🎯 ${ABC_FIELD_LABELS[key]}に ${pk.num}＋${ps.num}＝${sum} を代入しました。`);
+          return;
+        }
+      }
+
+      const targetAvg = abcAvgMap[key];
+      if (!targetAvg || targetAvg <= 0) {
+        showAbcBanner('info', `🎯 ${ABC_FIELD_LABELS[key]}の平均点がまだないため、見込み点を計算できません。`);
+        return;
+      }
+      // 同じ生徒の同種フィールド（見込み点そのものは元にしない）
+      const candidates = ABC_MIKOMI_KINDS[kind]
+        .filter(srcKey => srcKey !== key)
+        .map(srcKey => ({ srcKey, p: parseAbcField(srcKey, row[srcKey]), avg: abcAvgMap[srcKey] }))
+        .filter(c => c.p.valid && !c.p.isEmpty && c.avg && c.avg > 0 && row.mikomi[c.srcKey] === undefined);
+      if (candidates.length === 0) {
+        showAbcBanner('info', `🎯 見込みの元になる同種の点数（${ABC_FIELD_LABELS[key].replace(/^(前期|後期)(中間|期末)?/, '')}）がこの生徒にありません。`);
+        return;
+      }
+
+      const studentLabel = [row.cls, row.num, row.name].filter(Boolean).join(' ');
+      abcMikomiApplyBody.innerHTML =
+        `<p style="font-size:0.88rem; margin:0 0 8px;">${studentLabel ? escapeHtml(studentLabel) + '　' : ''}<b>${ABC_FIELD_LABELS[key]}</b>（平均 ${targetAvg.toFixed(1)}）の見込み点を、どの点数から計算しますか？</p>`
+        + candidates.map(c =>
+          `<button type="button" class="btn-outline abc-mikomi-cand-btn" data-src="${c.srcKey}">${ABC_FIELD_LABELS[c.srcKey]}：${c.p.num} 点（平均 ${c.avg.toFixed(1)}）</button>`
+        ).join('');
+      abcMikomiApplyModal.classList.remove('hidden');
+      abcMikomiApplyBody.querySelectorAll('[data-src]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cand = candidates.find(c => c.srcKey === btn.dataset.src);
+          const calc = ratio => Math.min(100, Math.max(0, Math.round(cand.p.num / cand.avg * targetAvg * ratio)));
+          abcMikomiApplyBody.innerHTML =
+            `<p style="font-size:0.88rem; margin:0 0 8px;">${ABC_FIELD_LABELS[cand.srcKey]} ${cand.p.num} 点（平均 ${cand.avg.toFixed(1)}）から <b>${ABC_FIELD_LABELS[key]}</b>（平均 ${targetAvg.toFixed(1)}）を見込みます。欠席理由を選んでください。</p>`
+            + `<button type="button" class="btn-outline abc-mikomi-cand-btn" data-ratio="1"><span style="background:#dbeafe; color:#1d4ed8; font-weight:bold; padding:0 4px;">100%</span>（公欠・忌引・出席停止等）→ <b>${calc(1)} 点</b></button>`
+            + `<button type="button" class="btn-outline abc-mikomi-cand-btn" data-ratio="0.8"><span style="background:#cffafe; color:#0e7490; font-weight:bold; padding:0 4px;">80%</span>（病欠・自己都合等）→ <b>${calc(0.8)} 点</b></button>`;
+          abcMikomiApplyBody.querySelectorAll('[data-ratio]').forEach(rbtn => {
+            rbtn.addEventListener('click', () => {
+              const ratio = Number(rbtn.dataset.ratio);
+              const value = calc(ratio);
+              abcMikomiApplyModal.classList.add('hidden');
+              abcApplyMikomiValue(r, key, value, ratio,
+                `🎯 ${ABC_FIELD_LABELS[key]}に見込み点 ${value} 点（${ratio === 1 ? '100%' : '80%'}）を代入しました。平均点計算からは除外されます。`);
+            });
+          });
+        });
+      });
+    }
+    document.getElementById('abcMikomiBtn').addEventListener('click', abcOpenMikomiApply);
 
     // 行追加・サンプル・クリアボタン
     abcAddRowsBtn.addEventListener('click', () => {
@@ -7722,65 +7908,39 @@
       recalcAllAbc();
       showAbcBanner('info', '✅ 入力行を10行追加しました。');
     });
-
     abcLoadSampleBtn.addEventListener('click', () => {
-      const hasAny = abcRowsData.some(r => r.cls || r.num || r.name || r.zK || r.zS || r.zH || r.kK || r.kS || r.kH);
+      const hasAny = abcRowsData.some(r => abcRowHasInput(r));
       if (hasAny && !confirm('現在の入力内容を消去して、サンプルデータを読み込みますか？')) return;
       abcRowsData = getSampleAbcRows();
       renderAbcTableRows();
       recalcAllAbc();
       showAbcBanner('info', '✅ サンプルデータを読み込みました。');
     });
-
     abcClearAllBtn.addEventListener('click', () => {
       if (!confirm('入力されている成績データをすべてクリアしますか？')) return;
-      abcRowsData = [];
-      for (let i = 0; i < 45; i++) abcRowsData.push(createEmptyAbcRow());
+      abcRowsData = createEmptyAbcRowsList(45);
       renderAbcTableRows();
       recalcAllAbc();
       showAbcBanner('info', '🗑️ すべての入力データをクリアしました。');
     });
 
-    // 表全体をTSV形式でクリップボードへコピー（Excel貼り付け用）
+    // 表全体をTSV形式でクリップボードへコピー（Excel貼り付け用・現在の表示モードの列順）
+    function abcFullLabel(col) {
+      if (col.type !== 'auto' && ABC_FIELD_LABELS[col.key]) return ABC_FIELD_LABELS[col.key];
+      const prefix = col.group === 'zenki' ? '前期' : col.group === 'kouki' ? '後期' : col.group === 'year' ? '年度' : '';
+      return prefix + col.label;
+    }
     abcCopyTableBtn.addEventListener('click', async () => {
-      const lines = [];
-      lines.push([
-        'クラス', '番号', '名前',
-        '前期知識点', '前期思考点', '前期知識', '前期思考', '前期主体性', '前期仮評定',
-        '後期知識点', '後期思考点', '後期知識', '後期思考', '後期主体性', '後期仮評定',
-        '年度知識点', '年度思考点', '年度知識', '年度思考', '年度主体性', '年度評定'
-      ].join('\t'));
-
+      const cols = abcColsForMode(abcViewMode);
+      const lines = [cols.map(abcFullLabel).join('\t')];
       abcRowsData.forEach((row, rIdx) => {
-        const hasInput = row.cls || row.num || row.name || row.zK || row.zS || row.zH || row.kK || row.kS || row.kH;
-        if (!hasInput) return;
+        if (!abcRowHasInput(row)) return;
         const tr = abcTableBody.children[rIdx];
         if (!tr) return;
-        lines.push([
-          row.cls,
-          row.num,
-          row.name,
-          row.zK,
-          row.zS,
-          tr.querySelector('[data-out="zKGrade"]').textContent,
-          tr.querySelector('[data-out="zSGrade"]').textContent,
-          row.zH,
-          tr.querySelector('[data-out="zHyotei"]').textContent,
-          row.kK,
-          row.kS,
-          tr.querySelector('[data-out="kKGrade"]').textContent,
-          tr.querySelector('[data-out="kSGrade"]').textContent,
-          row.kH,
-          tr.querySelector('[data-out="kHyotei"]').textContent,
-          tr.querySelector('[data-out="yKScore"]').textContent,
-          tr.querySelector('[data-out="ySScore"]').textContent,
-          tr.querySelector('[data-out="yKGrade"]').textContent,
-          tr.querySelector('[data-out="ySGrade"]').textContent,
-          tr.querySelector('[data-out="yHGrade"]').textContent,
-          tr.querySelector('[data-out="yHyotei"]').textContent
-        ].join('\t'));
+        lines.push(cols.map(c => c.type === 'auto'
+          ? (tr.querySelector(`[data-out="${c.key}"]`)?.textContent || '')
+          : row[c.key]).join('\t'));
       });
-
       try {
         await navigator.clipboard.writeText(lines.join('\n'));
         showAbcBanner('info', `📋 入力済み行（${lines.length - 1} 件）をクリップボードにコピーしました。Excelへそのまま貼り付けできます。`);
@@ -7790,7 +7950,7 @@
     });
 
     // ==========================================
-    // 表示倍率（ズーム）制御：全体表示・拡大・縮小
+    // 表示倍率（ズーム）制御
     // ==========================================
     const abcTableWrap = document.querySelector('.abc-table-wrap');
     const abcMainTable = document.getElementById('abcMainTable');
@@ -7800,30 +7960,22 @@
     const abcZoomFitBtn = document.getElementById('abcZoomFitBtn');
     const abcZoomLabel = document.getElementById('abcZoomLabel');
     let currentAbcScale = 1.0;
-
     function applyAbcZoom(newScale) {
       currentAbcScale = Math.min(1.5, Math.max(0.4, Math.round(newScale * 100) / 100));
-      if (abcTableWrap) {
-        abcTableWrap.style.setProperty('--abc-scale', currentAbcScale);
-      }
-      if (abcZoomLabel) {
-        abcZoomLabel.textContent = Math.round(currentAbcScale * 100) + '%';
-      }
+      if (abcTableWrap) abcTableWrap.style.setProperty('--abc-scale', currentAbcScale);
+      if (abcZoomLabel) abcZoomLabel.textContent = Math.round(currentAbcScale * 100) + '%';
     }
-
     if (abcZoomOutBtn) abcZoomOutBtn.addEventListener('click', () => applyAbcZoom(currentAbcScale - 0.1));
     if (abcZoomInBtn) abcZoomInBtn.addEventListener('click', () => applyAbcZoom(currentAbcScale + 0.1));
     if (abcZoomResetBtn) abcZoomResetBtn.addEventListener('click', () => applyAbcZoom(1.0));
     if (abcZoomFitBtn) {
       abcZoomFitBtn.addEventListener('click', () => {
         if (!abcTableWrap || !abcMainTable) return;
-        // 一旦 1.0 に戻して自然幅を計測し、ラッパー幅に収まる倍率を計算
         abcTableWrap.style.setProperty('--abc-scale', 1);
         const wrapW = abcTableWrap.clientWidth - 4;
         const tableW = abcMainTable.scrollWidth;
         if (tableW > 0 && wrapW > 0) {
-          const fitScale = Math.min(1.0, Math.max(0.4, Math.floor((wrapW / tableW) * 100) / 100));
-          applyAbcZoom(fitScale);
+          applyAbcZoom(Math.min(1.0, Math.max(0.4, Math.floor((wrapW / tableW) * 100) / 100)));
         } else {
           applyAbcZoom(1.0);
         }
@@ -7831,7 +7983,7 @@
     }
 
     // ==========================================
-    // Excelアップロード（ABC計算くんR形式 / 一般成績表 / CSV に対応）
+    // Excelアップロード（従来の簡易形式／詳細形式／一般成績表に対応）
     // ==========================================
     function processUploadedAbcFile(file) {
       if (!file) return;
@@ -7839,11 +7991,8 @@
         showAbcBanner('error', '⚠️ Excel解析ライブラリ(SheetJS)が読み込まれていません。ページを再読み込みしてお試しください。');
         return;
       }
-
       const reader = new FileReader();
-      reader.onerror = () => {
-        showAbcBanner('error', '⚠️ ファイルの読み込み中にエラーが発生しました。');
-      };
+      reader.onerror = () => showAbcBanner('error', '⚠️ ファイルの読み込み中にエラーが発生しました。');
       reader.onload = (ev) => {
         try {
           const data = new Uint8Array(ev.target.result);
@@ -7851,13 +8000,11 @@
           const sheetName = wb.SheetNames.includes('メイン') ? 'メイン' : wb.SheetNames[0];
           const sheet = wb.Sheets[sheetName];
           const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-
           if (!rows || rows.length === 0) {
             showAbcBanner('error', `⚠️ 「${file.name}」のシート（${sheetName}）にデータが見つかりませんでした。`);
             return;
           }
 
-          // ABC計算くんR形式の場合：高校/中学モードや見込み点計算機の値を復元
           const titleCell = rows[0] ? String(rows[0][0] || '') : '';
           if (titleCell.includes('ABC計算くん')) {
             if (titleCell.includes('中学')) {
@@ -7879,99 +8026,104 @@
             updateAbcMikomi();
           }
 
-          // ヘッダー行（セル単位で「知識点」「思考点」または「クラス」＆「名前」が一致する行）を探索
           let headerRowIdx = -1;
           for (let r = 0; r < Math.min(rows.length, 25); r++) {
             const cells = (rows[r] || []).map(c => String(c || '').trim());
-            if (cells.includes('知識点') || cells.includes('思考点') || (cells.includes('クラス') && cells.includes('名前'))) {
+            if (cells.includes('知識点') || cells.includes('思考点') || cells.includes('前期知識点')
+              || cells.some(c => c.includes('知識素点')) || (cells.includes('クラス') && cells.includes('名前'))) {
               headerRowIdx = r;
               break;
             }
           }
 
-          // 列インデックスの動的マッピング（標準ABC計算くんRレイアウトをデフォルトとし、一般表にも対応）
-          let colMap = { cls: 0, num: 1, name: 2, zK: 3, zS: 4, zH: 7, kK: 9, kS: 10, kH: 13 };
+          // 列マッピング：詳細形式の固有名を優先し、従来形式の繰り返し見出しは出現順で割り当てる
+          const colMap = {}; // キー -> 列index
+          const mikomiExclMap = {}; // 知識点/思考点キー -> 除外列index
+          let isDetailFile = false;
           if (headerRowIdx >= 0) {
             const hdr = rows[headerRowIdx].map(c => String(c || '').trim());
-            const kScoreCols = [];
-            const sScoreCols = [];
-            const hCols = [];
+            const repeatQueues = {
+              '知識点': ['zK', 'kK'], '思考点': ['zS', 'kS'], '主体性': ['zH', 'kH'],
+              '知識素点': ['zMidK', 'zFinK', 'kMidK', 'kFinK'],
+              '思考素点': ['zMidS', 'zFinS', 'kMidS', 'kFinS'],
+              '素点合計': ['zMidT', 'zFinT', 'kMidT', 'kFinT'],
+              '除外': ['zMidEx', 'zFinEx', 'kMidEx', 'kFinEx'],
+              '平常点1': ['zHei1', 'kHei1'], '平常点2': ['zHei2', 'kHei2']
+            };
+            const labelToKey = {};
+            Object.keys(ABC_FIELD_LABELS).forEach(k => { labelToKey[ABC_FIELD_LABELS[k]] = k; });
             hdr.forEach((h, idx) => {
               if (h === 'クラス') colMap.cls = idx;
               else if (h === '番号' || h === '出席番号') colMap.num = idx;
               else if (h === '名前' || h === '氏名' || h === '生徒名') colMap.name = idx;
-              else if (h === '知識点') kScoreCols.push(idx);
-              else if (h === '思考点') sScoreCols.push(idx);
-              else if (h === '主体性') hCols.push(idx);
+              else if (h === '前期知識点除外') mikomiExclMap.zK = idx;
+              else if (h === '前期思考点除外') mikomiExclMap.zS = idx;
+              else if (h === '後期知識点除外') mikomiExclMap.kK = idx;
+              else if (h === '後期思考点除外') mikomiExclMap.kS = idx;
+              else if (labelToKey[h] && !['cls', 'num', 'name'].includes(labelToKey[h])) {
+                colMap[labelToKey[h]] = idx;
+                if (!['zK', 'zS', 'zH', 'kK', 'kS', 'kH'].includes(labelToKey[h])) isDetailFile = true;
+              } else if (repeatQueues[h] && repeatQueues[h].length > 0) {
+                const key = repeatQueues[h].shift();
+                if (colMap[key] === undefined) colMap[key] = idx;
+                if (['知識素点', '思考素点', '素点合計', '除外', '平常点1', '平常点2'].includes(h)) isDetailFile = true;
+              }
             });
-            if (kScoreCols.length >= 1) colMap.zK = kScoreCols[0];
-            if (kScoreCols.length >= 2) colMap.kK = kScoreCols[1];
-            if (sScoreCols.length >= 1) colMap.zS = sScoreCols[0];
-            if (sScoreCols.length >= 2) colMap.kS = sScoreCols[1];
-            if (hCols.length >= 1) colMap.zH = hCols[0];
-            if (hCols.length >= 2) colMap.kH = hCols[1];
+          } else {
+            Object.assign(colMap, { cls: 0, num: 1, name: 2, zK: 3, zS: 4, zH: 7, kK: 9, kS: 10, kH: 13 });
           }
+          if (colMap.cls === undefined) colMap.cls = 0;
+          if (colMap.num === undefined) colMap.num = 1;
+          if (colMap.name === undefined) colMap.name = 2;
 
           const startDataRow = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
           const imported = [];
           let invalidItems = 0;
-
           for (let r = startDataRow; r < rows.length; r++) {
             const row = rows[r];
             if (!row) continue;
             const col0 = String(row[0] ?? '').trim();
-            const col5 = String(row[5] ?? '').trim();
-            // フッター行（「↓」「この行以降は計算されません〜」）で終了
-            if ((r > startDataRow && col0 === '↓') || col5.includes('この行以降は計算されません')) break;
-
-            const cls = String(row[colMap.cls] ?? '').trim();
-            const num = String(row[colMap.num] ?? '').trim();
-            const name = String(row[colMap.name] ?? '').trim();
-            const zK = String(row[colMap.zK] ?? '').normalize('NFKC').trim();
-            const zS = String(row[colMap.zS] ?? '').normalize('NFKC').trim();
-            const zHCheck = normalizeShutaiVal(row[colMap.zH]);
-            const kK = String(row[colMap.kK] ?? '').normalize('NFKC').trim();
-            const kS = String(row[colMap.kS] ?? '').normalize('NFKC').trim();
-            const kHCheck = normalizeShutaiVal(row[colMap.kH]);
-
-            if (!zHCheck.valid || !kHCheck.valid) invalidItems++;
-            if (!parseStrictNonNegInt(zK).valid || !parseStrictNonNegInt(zS).valid || !parseStrictNonNegInt(kK).valid || !parseStrictNonNegInt(kS).valid) {
-              invalidItems++;
-            }
-
-            const hasAny = cls || num || name || zK || zS || zHCheck.val || kK || kS || kHCheck.val;
-            if (hasAny) {
-              imported.push({
-                cls,
-                num,
-                name,
-                zK,
-                zS,
-                zH: zHCheck.valid ? zHCheck.val : '',
-                kK,
-                kS,
-                kH: kHCheck.valid ? kHCheck.val : ''
-              });
-            }
+            if ((r > startDataRow && col0 === '↓')
+              || row.some(c => String(c ?? '').includes('この行以降は計算されません'))) break;
+            const rec = createEmptyAbcRow();
+            Object.keys(colMap).forEach(key => {
+              rec[key] = String(row[colMap[key]] ?? '').normalize('NFKC').trim();
+            });
+            ['zH', 'kH'].forEach(key => {
+              const chk = normalizeShutaiVal(rec[key]);
+              if (!chk.valid) invalidItems++;
+              rec[key] = chk.valid ? chk.val : '';
+            });
+            ABC_SCORE_KEYS.concat(ABC_EXCL_KEYS, ['zMidHyotei']).forEach(key => {
+              if (colMap[key] !== undefined && !parseAbcField(key, rec[key]).valid) invalidItems++;
+            });
+            // 知識点・思考点の見込み除外欄（1なら見込み点として平均から除外。割合は不明）
+            Object.keys(mikomiExclMap).forEach(key => {
+              const v = String(row[mikomiExclMap[key]] ?? '').trim();
+              if (v === '1' && rec[key] !== '') rec.mikomi[key] = 'x';
+            });
+            if (abcRowHasInput(rec)) imported.push(rec);
           }
 
-          const loadedStudentCount = imported.length;
-          if (loadedStudentCount === 0) {
+          if (imported.length === 0) {
             showAbcBanner('error', `⚠️ 「${file.name}」（シート：${sheetName}）を読み込みましたが、取り込める生徒データ行が見つかりませんでした。`);
             return;
           }
-
+          const loadedStudentCount = imported.length;
           while (imported.length < 45) imported.push(createEmptyAbcRow());
           abcRowsData = imported;
+          // ファイルの形式に合わせて表示モードを切り替える
+          abcViewMode = isDetailFile ? 'detail' : 'simple';
+          abcViewSimpleBtn.classList.toggle('active', abcViewMode === 'simple');
+          abcViewDetailBtn.classList.toggle('active', abcViewMode === 'detail');
+          renderAbcTableHead();
           renderAbcTableRows();
           recalcAllAbc();
 
           if (invalidItems > 0) {
-            showAbcBanner('error', `⚠️ 「${file.name}」から ${loadedStudentCount} 名分を読み込みましたが、整数値以外または不正な値が ${invalidItems} 箇所あります（赤枠を確認してください）。`);
+            showAbcBanner('error', `⚠️ 「${file.name}」から ${loadedStudentCount} 名分を読み込みましたが、不正な値が ${invalidItems} 箇所あります（赤枠を確認してください）。`);
           } else {
-            abcInfoBanner.textContent = `✅ Excelファイル「${file.name}」（シート：${sheetName}）から ${loadedStudentCount} 名分のデータを読み込みました。`;
-            abcInfoBanner.classList.remove('hidden');
-            abcErrorBanner.classList.add('hidden');
+            showAbcBanner('info', `✅ Excelファイル「${file.name}」（シート：${sheetName}）から ${loadedStudentCount} 名分のデータを読み込みました${isDetailFile ? '（詳細モードで表示しています）' : ''}。`);
           }
         } catch (err) {
           showAbcBanner('error', '⚠️ Excelファイルの解析に失敗しました: ' + err.message);
@@ -7984,14 +8136,9 @@
       abcExcelFileInput.value = '';
       abcExcelFileInput.click();
     });
-
     abcExcelFileInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) {
-        processUploadedAbcFile(e.target.files[0]);
-      }
+      if (e.target.files && e.target.files[0]) processUploadedAbcFile(e.target.files[0]);
     });
-
-    // テーブル領域へのExcelファイル直接ドラッグ＆ドロップにも対応
     if (abcTableWrap) {
       abcTableWrap.addEventListener('dragover', (e) => {
         if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
@@ -8009,17 +8156,15 @@
       });
     }
 
-    // Excelダウンロード（ABC計算くんRレイアウト互換の.xlsxファイルを生成）
+    // Excelダウンロード（現在の表示モードの列構成＋知識点・思考点の見込み除外欄）
     abcDownloadExcelBtn.addEventListener('click', () => {
       if (typeof XLSX === 'undefined') {
         alert('Excel出力ライブラリ(SheetJS)が読み込まれていません。');
         return;
       }
-
       const modeLabel = abcSchoolMode === 'hs' ? '高校基準' : '中学基準';
+      const cols = abcColsForMode(abcViewMode);
       const aoa = [];
-
-      // 1〜9行目：ABC計算くんRのヘッダー＆見込み点エリア
       aoa.push([`ABC計算くんR（${ABC_VERSION} / ${modeLabel}）`, '', '', '', '見込み点', Number(abcMikomiScore.value) || '', '←生徒が持っている点数']);
       aoa.push(['', '', '', '', '計算機', Number(abcMikomiBaseAvg.value) || '', '←その時の平均点']);
       aoa.push(['', '', '', '', '', Number(abcMikomiRatio.value), '←欠席理由(80%or100%)']);
@@ -8027,83 +8172,55 @@
       const mikomiText = abcMikomiResult.textContent.replace(' 点', '');
       aoa.push(['', '', '', '', '', /^\d+$/.test(mikomiText) ? Number(mikomiText) : '', '←見込み点']);
       aoa.push(['クラス番号名前入力省略可能']);
-      aoa.push(['↓', '', '', '平均', '平均', '', '', '', '', '平均', '平均', '', '', '', '', '平均', '平均']);
-      aoa.push([
-        '↓', '', '',
-        document.getElementById('abcAvgZenkiK').textContent !== '-' ? Number(document.getElementById('abcAvgZenkiK').textContent) : '',
-        document.getElementById('abcAvgZenkiS').textContent !== '-' ? Number(document.getElementById('abcAvgZenkiS').textContent) : '',
-        '', '', '', '',
-        document.getElementById('abcAvgKoukiK').textContent !== '-' ? Number(document.getElementById('abcAvgKoukiK').textContent) : '',
-        document.getElementById('abcAvgKoukiS').textContent !== '-' ? Number(document.getElementById('abcAvgKoukiS').textContent) : '',
-        '', '', '', '',
-        document.getElementById('abcAvgYearK').textContent !== '-' ? Number(document.getElementById('abcAvgYearK').textContent) : '',
-        document.getElementById('abcAvgYearS').textContent !== '-' ? Number(document.getElementById('abcAvgYearS').textContent) : ''
-      ]);
-      aoa.push(['↓', '', '', '前期（それぞれ100点満点換算整数値で入力）', '', '', '', '', '', '後期（それぞれ100点満点換算整数値で入力）', '', '', '', '', '', '年度（自動算出）']);
-      aoa.push([
-        'クラス', '番号', '名前',
-        '知識点', '思考点', '知識', '思考', '主体性', '仮評定',
-        '知識点', '思考点', '知識', '思考', '主体性', '仮評定',
-        '知識点', '思考点', '知識', '思考', '主体性', '評定'
-      ]);
+      aoa.push(['↓', '', ''].concat(cols.slice(3).map(c => (c.avg || c.avgKey) ? '平均' : '')));
+      aoa.push(['↓', '', ''].concat(cols.slice(3).map(c => {
+        const avgKey = c.avg ? c.key : c.avgKey;
+        const v = avgKey ? abcAvgMap[avgKey] : null;
+        return (v !== null && v !== undefined) ? v : '';
+      })));
+      const groupRow = ['↓', '', ''];
+      let zenkiDone = false, koukiDone = false, yearDone = false;
+      cols.slice(3).forEach(c => {
+        if (c.group === 'zenki' && !zenkiDone) { groupRow.push('前期（それぞれ100点満点換算整数値で入力）'); zenkiDone = true; }
+        else if (c.group === 'kouki' && !koukiDone) { groupRow.push('後期（それぞれ100点満点換算整数値で入力）'); koukiDone = true; }
+        else if (c.group === 'year' && !yearDone) { groupRow.push('年度（自動算出）'); yearDone = true; }
+        else groupRow.push('');
+      });
+      aoa.push(groupRow);
+      // 見出しは固有名（前期中間知識素点など）で出し、再取込で一意に判別できるようにする。
+      // 末尾に知識点・思考点の見込み除外欄を付ける（1=見込み点で平均から除外）。
+      aoa.push(cols.map(abcFullLabel).concat(['前期知識点除外', '前期思考点除外', '後期知識点除外', '後期思考点除外']));
 
-      // 最後の入力済み行まで出力（最低10行）
       let lastNonEmpty = 9;
       abcRowsData.forEach((row, idx) => {
-        if (row.cls || row.num || row.name || row.zK || row.zS || row.zH || row.kK || row.kS || row.kH) {
-          lastNonEmpty = Math.max(lastNonEmpty, idx);
-        }
+        if (abcRowHasInput(row)) lastNonEmpty = Math.max(lastNonEmpty, idx);
       });
-
       for (let rIdx = 0; rIdx <= lastNonEmpty; rIdx++) {
-        const row = abcRowsData[rIdx];
+        const row = abcEnsureRow(abcRowsData[rIdx]);
         const tr = abcTableBody.children[rIdx];
-        const pZK = parseStrictNonNegInt(row.zK);
-        const pZS = parseStrictNonNegInt(row.zS);
-        const pKK = parseStrictNonNegInt(row.kK);
-        const pKS = parseStrictNonNegInt(row.kS);
-
-        const yKStr = tr ? tr.querySelector('[data-out="yKScore"]').textContent : '';
-        const ySStr = tr ? tr.querySelector('[data-out="ySScore"]').textContent : '';
-        const zHyoStr = tr ? tr.querySelector('[data-out="zHyotei"]').textContent : '';
-        const kHyoStr = tr ? tr.querySelector('[data-out="kHyotei"]').textContent : '';
-        const yHyoStr = tr ? tr.querySelector('[data-out="yHyotei"]').textContent : '';
-
-        aoa.push([
-          row.cls,
-          /^\d+$/.test(row.num) ? Number(row.num) : row.num,
-          row.name,
-          (pZK.valid && !pZK.isEmpty) ? pZK.num : row.zK,
-          (pZS.valid && !pZS.isEmpty) ? pZS.num : row.zS,
-          tr ? tr.querySelector('[data-out="zKGrade"]').textContent : '',
-          tr ? tr.querySelector('[data-out="zSGrade"]').textContent : '',
-          row.zH,
-          zHyoStr !== '' ? Number(zHyoStr) : '',
-          (pKK.valid && !pKK.isEmpty) ? pKK.num : row.kK,
-          (pKS.valid && !pKS.isEmpty) ? pKS.num : row.kS,
-          tr ? tr.querySelector('[data-out="kKGrade"]').textContent : '',
-          tr ? tr.querySelector('[data-out="kSGrade"]').textContent : '',
-          row.kH,
-          kHyoStr !== '' ? Number(kHyoStr) : '',
-          yKStr !== '' ? Number(yKStr) : '',
-          ySStr !== '' ? Number(ySStr) : '',
-          tr ? tr.querySelector('[data-out="yKGrade"]').textContent : '',
-          tr ? tr.querySelector('[data-out="ySGrade"]').textContent : '',
-          tr ? tr.querySelector('[data-out="yHGrade"]').textContent : '',
-          yHyoStr !== '' ? Number(yHyoStr) : ''
-        ]);
+        const line = cols.map(c => {
+          if (c.type === 'auto') {
+            const txt = tr ? (tr.querySelector(`[data-out="${c.key}"]`)?.textContent || '') : '';
+            return txt !== '' && /^\d+$/.test(txt) ? Number(txt) : txt;
+          }
+          const v = row[c.key];
+          if (c.key === 'num') return /^\d+$/.test(v) ? Number(v) : v;
+          if (c.type === 'score' || c.type === 'excl' || c.type === 'hyoteiIn') {
+            const p = parseAbcField(c.key, v);
+            return (p.valid && !p.isEmpty) ? p.num : v;
+          }
+          return v;
+        });
+        line.push(row.mikomi.zK !== undefined ? 1 : 0, row.mikomi.zS !== undefined ? 1 : 0,
+          row.mikomi.kK !== undefined ? 1 : 0, row.mikomi.kS !== undefined ? 1 : 0);
+        aoa.push(line);
       }
 
       const ws = XLSX.utils.aoa_to_sheet(aoa);
-      ws['!cols'] = [
-        { wch: 8 }, { wch: 7 }, { wch: 14 },
-        { wch: 8 }, { wch: 8 }, { wch: 6 }, { wch: 6 }, { wch: 8 }, { wch: 8 },
-        { wch: 8 }, { wch: 8 }, { wch: 6 }, { wch: 6 }, { wch: 8 }, { wch: 8 },
-        { wch: 8 }, { wch: 8 }, { wch: 6 }, { wch: 6 }, { wch: 8 }, { wch: 8 }
-      ];
+      ws['!cols'] = cols.map(c => ({ wch: c.key === 'name' ? 14 : (c.label.length >= 6 ? 13 : 8) }))
+        .concat([{ wch: 13 }, { wch: 13 }, { wch: 13 }, { wch: 13 }]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'メイン');
-
       const today = new Date();
       const ymd = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
       XLSX.writeFile(wb, `ABC計算くんR_${ABC_VERSION}_${modeLabel}_${ymd}.xlsx`);
