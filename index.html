@@ -1612,7 +1612,7 @@
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.4.0</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.5.0</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
@@ -2333,7 +2333,7 @@
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.4.0</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.5.0</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -2521,7 +2521,10 @@
         <label style="font-size:0.9rem; display:flex; gap:6px; align-items:center; margin-bottom:10px;">
           <input type="checkbox" id="jwRecIncludePast"> 過去ログも含む（2023年度の旧記録も検索対象にする）
         </label>
-        <div id="jwRecStatus" class="status-msg"></div>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div id="jwRecStatus" class="status-msg" style="margin:0;"></div>
+          <button type="button" id="jwRecExcelBtn" class="btn-outline" style="padding:8px 14px;" disabled>📥 検索結果をExcelでダウンロード</button>
+        </div>
         <div id="jwRecError" class="error-msg"></div>
         <div style="overflow-x:auto; margin-top:8px;">
           <table class="jw-list" id="jwRecTable">
@@ -8358,7 +8361,7 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN v2.4.0
+    // 時間割変更ソフトONBIN v2.5.0
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
     const JW_UNDER_CONSTRUCTION = false;
@@ -8995,6 +8998,44 @@
       jwSearchRecords();
     });
     jwEl('jwRecSearchBtn').addEventListener('click', jwSearchRecords);
+    jwEl('jwRecExcelBtn').addEventListener('click', jwDownloadRecordsExcel);
+    // 検索結果リストと同じ項目（操作列を除く）でExcel用の2次元配列を作る
+    function jwRecordsToAoa(records) {
+      const aoa = [['変更日', '時限', 'クラス', '変更教員', '科目', '振替教員', '振替科目', '振替日', '理由', '種別']];
+      (records || []).forEach(rec => {
+        aoa.push([
+          jwDateLabel(rec.fromDate, rec.fromDay, ''),
+          rec.fromPeriod ? Number(rec.fromPeriod) : '',
+          rec.className || '',
+          rec.fromTeacher || '',
+          rec.fromSubject || '',
+          rec.toTeacher || '',
+          rec.toSubject || '',
+          rec.toDate ? jwDateLabel(rec.toDate, rec.toDay, rec.toPeriod) : '未定',
+          rec.reason || '',
+          (rec.type || '') + ((rec.kubun === '過去ログ' || rec.period === '過去ログ') ? '（過去）' : '')
+        ]);
+      });
+      return aoa;
+    }
+    function jwDownloadRecordsExcel() {
+      if (!jwRecordsCache || jwRecordsCache.length === 0) {
+        jwEl('jwRecError').textContent = 'ダウンロードできる検索結果がありません。先に検索してください。';
+        return;
+      }
+      const aoa = jwRecordsToAoa(jwRecordsCache);
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [
+        { wch: 14 }, { wch: 7 }, { wch: 12 }, { wch: 14 }, { wch: 16 },
+        { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 24 }, { wch: 14 }
+      ];
+      ws['!autofilter'] = { ref: 'A1:J' + aoa.length };
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '蓄積データ');
+      const today = new Date();
+      const ymd = today.getFullYear() + String(today.getMonth() + 1).padStart(2, '0') + String(today.getDate()).padStart(2, '0');
+      XLSX.writeFile(wb, 'ONBIN_蓄積データ_' + ymd + '.xlsx');
+    }
     async function jwSearchRecords() {
       jwEl('jwRecStatus').textContent = '検索しています...';
       jwEl('jwRecError').textContent = '';
@@ -9017,6 +9058,7 @@
       }
     }
     function jwRenderRecords() {
+      jwEl('jwRecExcelBtn').disabled = jwRecordsCache.length === 0;
       const tbody = jwEl('jwRecTable').querySelector('tbody');
       tbody.innerHTML = '';
       if (jwRecordsCache.length === 0) {
