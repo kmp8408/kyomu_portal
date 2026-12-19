@@ -1666,7 +1666,7 @@
         <div id="tileAbc" class="portal-tile">
           <div>
             <div class="tile-icon">🧮</div>
-            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.4.3</span></div>
+            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.4.4</span></div>
             <div class="tile-desc">
               前期・後期の知識点・思考点・主体性から、観点別評価・仮評定・年度評定を自動計算します。詳細モード（素点・平常点・除外）と見込み点の代入にも対応（Excel入出力・コピペ対応）。
             </div>
@@ -2255,7 +2255,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <h2>🧮 ABC計算くんR</h2>
-          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.4.3</span>
+          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.4.4</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">表示：</span>
@@ -2327,7 +2327,7 @@
       <div id="abcInfoBanner" class="success-msg hidden" style="background: var(--success-light); border: 1px solid #a7f3d0; padding: 8px 14px; border-radius: 6px; margin-bottom: 12px;"></div>
 
       <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
-        💡 <strong>入力・コピペのヒント：</strong>知識点・思考点は100点満点換算整数値で入力。素点・平常点はそのまま入力。白いセルのみ入力可能です（点数は<strong>空欄か0〜100の整数</strong>、主体性は <strong>A / B / C</strong>、中間仮評定は<strong>空欄か1〜5</strong>）。Excelやスプレッドシートで複数セルをコピーし、この表の任意の入力セルを選択して <strong>Ctrl+V（貼り付け）</strong> すると一括反映されます（計算列をまたぐ表全体のコピペにも対応。詳細モードでは詳細の列順で貼り付けられます）。<br />
+        💡 <strong>入力・コピペのヒント：</strong>知識点・思考点は100点満点換算整数値で入力。素点・平常点はそのまま入力。白いセルのみ入力可能です（点数は<strong>空欄か0〜100の整数</strong>、主体性は <strong>A / B / C</strong>、中間仮評定は<strong>空欄か1〜5</strong>）。Excelやスプレッドシートで複数セルをコピーし、この表の任意の入力セルを選択して <strong>Ctrl+V（貼り付け）</strong> すると一括反映されます（計算列をまたぐ表全体のコピペにも対応。詳細モードでは詳細の列順で貼り付けられます）。<strong>矢印キー</strong>で入力枠を上下左右に移動できます（左右は文字の端にいるときに移動）。<br />
         🎯 <strong>見込み：</strong>空欄の点数セル（知識素点・思考素点・素点合計・知識点・思考点）を選択して「見込み」ボタンを押すと、同じ生徒の同種の点数から見込み点を計算して代入します。<span style="background:#dbeafe; color:#1d4ed8; font-weight:bold; padding:0 4px;">青＝100%</span>、<span style="background:#cffafe; color:#0e7490; font-weight:bold; padding:0 4px;">水色＝80%</span>で表示され、平均点計算からは除外されます（素点は横の「除外」が1になります）。
       </p>
 
@@ -7167,9 +7167,9 @@
     
     // ==========================================
     // 4-3. ABC計算くんR モジュール（ブラウザ完結）
-    // v1.4.3: 簡易/詳細モード＋見込み点代入
+    // v1.4.4: 矢印キーで入力枠を移動（簡易/詳細モード＋見込み点代入はv1.4.0）
     // ==========================================
-    const ABC_VERSION = 'v1.4.3';
+    const ABC_VERSION = 'v1.4.4';
 
     // cluc!AA2:AJ30 平均点別判定基準表
     const ABC_AVG_THRESHOLDS = [
@@ -7694,20 +7694,50 @@
       recalcAllAbc();
     }
 
-    // Enterキーでのセル移動
+    // Enter・矢印キーでのセル移動（入力可能セル間のみ。計算列は飛ばす）
+    function abcFocusCell(r, c) {
+      const nextEl = abcTableBody.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+      if (!nextEl) return false;
+      nextEl.focus();
+      if (nextEl.tagName === 'INPUT' && nextEl.select) nextEl.select();
+      return true;
+    }
     function handleAbcCellKeydown(e) {
-      if (e.key !== 'Enter') return;
-      e.preventDefault();
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target;
       const r = Number(el.dataset.r);
       const c = Number(el.dataset.c);
-      const nextR = e.shiftKey ? r - 1 : r + 1;
-      if (nextR >= 0 && nextR < abcRowsData.length) {
-        const nextEl = abcTableBody.querySelector(`[data-r="${nextR}"][data-c="${c}"]`);
-        if (nextEl) {
-          nextEl.focus();
-          if (nextEl.select) nextEl.select();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const nextR = e.shiftKey ? r - 1 : r + 1;
+        if (nextR >= 0 && nextR < abcRowsData.length) abcFocusCell(nextR, c);
+        return;
+      }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        const nextR = e.key === 'ArrowUp' ? r - 1 : r + 1;
+        if (nextR >= 0 && nextR < abcRowsData.length) abcFocusCell(nextR, c);
+        return;
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        // テキスト入力中はカーソル移動を優先し、文字の端にいるときだけセル移動する
+        if (el.tagName === 'INPUT') {
+          const start = el.selectionStart;
+          const end = el.selectionEnd;
+          if (start === null) return;
+          // 全選択（セル移動直後の状態）は端にいるものとして移動を許す。部分選択はカーソル操作優先
+          const fullSel = start === 0 && end === el.value.length && el.value.length > 0;
+          if (start !== end && !fullSel) return;
+          if (e.key === 'ArrowLeft' && start !== 0) return;
+          if (e.key === 'ArrowRight' && end !== el.value.length) return;
         }
+        const cols = abcColsForMode(abcViewMode);
+        const inputCols = cols.map((col, i) => col.type !== 'auto' ? i : -1).filter(i => i >= 0);
+        const idx = inputCols.indexOf(c);
+        const nextIdx = e.key === 'ArrowLeft' ? idx - 1 : idx + 1;
+        if (idx < 0 || nextIdx < 0 || nextIdx >= inputCols.length) return;
+        e.preventDefault();
+        abcFocusCell(r, inputCols[nextIdx]);
       }
     }
 
