@@ -1678,7 +1678,7 @@
         <div id="tileGh" class="portal-tile">
           <div>
             <div class="tile-icon">📊</div>
-            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.8.1</span></div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.8.2</span></div>
             <div class="tile-desc">
               学校評価アンケートの3年比較グラフを閲覧・印刷できます。元データの取込などの編集は、編集権限のある先生のみです。
             </div>
@@ -3318,7 +3318,7 @@
   <div id="ghAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.8.1</span></h2>
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.8.2</span></h2>
         <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="ghStatus" class="status-msg"></div>
@@ -3425,7 +3425,7 @@
 
       <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
-          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.8.1</h3>
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.8.2</h3>
           <div class="gh-note" style="font-size:0.92rem; color:inherit;">
             <p><b>毎年の手順</b></p>
             <ol style="line-height:1.9;">
@@ -15196,7 +15196,7 @@ function ghPdcaCircled(n) {
 }
 
 // ============================================================
-    // 学校評価アンケート集計ソフト v1.8.1（全教員閲覧可・編集はhyoka権限、PDCA Excel入出力）
+    // 学校評価アンケート集計ソフト v1.8.2（全教員閲覧可・編集はhyoka権限、PDCA Excel入出力）
     // ============================================================
     const ghAppView = document.getElementById('ghAppView');
     let ghAvailable = {};   // target -> {year: respondents}
@@ -16802,7 +16802,7 @@ function ghPdcaCircled(n) {
     }
 
 // ============================================================
-// 学校評価PDCA v1.8.1（閲覧=全員 / コメント編集=admin+hyoka+pdca /
+// 学校評価PDCA v1.8.2（閲覧=全員 / コメント編集=admin+hyoka+pdca /
 // 構成・紐づけ・年度作成=adminのみ）
 // ============================================================
 let ghPdca = null; // {year,years,majors,items,mapping,canEdit,isAdmin}
@@ -17195,7 +17195,7 @@ ghPdcaDraft.map(i => '<button type="button" class="sub-tab-btn' +
 (i.subNo === ghPdcaSubNo? ' active': '') + '" data-ghpdca-subtab="' + i.subNo + '">' +
 ghPdcaCircled(i.subNo) + '</button>').join('') +
 '<span style="flex:1;"></span>' +
-'<label><input type="checkbox" id="ghPdcaDoneChk" ' +
+'<label title="全小項目の入力が終わったらチェックしてください。一覧で「完了」と表示されます。チェックしなくても保存・Excel出力はできます。"><input type="checkbox" id="ghPdcaDoneChk" ' +
 (ghPdcaStatusLabel(m.status) === '完了'? 'checked': '') + ' ' + dis + '> 入力完了</label>' +
 (canEdit? '<button type="button" id="ghPdcaSaveBtn" class="btn-primary" style="padding:7px 20px;">保存</button>': '') +
 '<button type="button" id="ghPdcaFoldBtn" class="btn-outline" style="padding:7px 12px;">折りたたむ</button></div>' +
