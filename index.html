@@ -1612,7 +1612,7 @@
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.5.0</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.6.0</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
@@ -2333,7 +2333,7 @@
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.5.0</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.6.0</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -2585,6 +2585,7 @@
           <button type="button" id="jwDeleteVersionBtn" class="btn-danger hidden" style="padding:9px 14px;">この版を削除</button>
         </div>
         <div id="jwAllStatus" class="status-msg"></div>
+        <div id="jwViewVersionWarning" class="hidden" style="background:#fff3cd; color:#664d03; border:1px solid #ffecb5; border-radius:8px; padding:10px 14px; margin:10px 0; font-size:0.9rem;"></div>
         <div style="overflow:auto; max-height:70vh; border:1px solid var(--border-light); border-radius:8px;">
           <table class="jw-all-table" id="jwAllTable"></table>
         </div>
@@ -8361,7 +8362,7 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN v2.5.0
+    // 時間割変更ソフトONBIN v2.6.0
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
     const JW_UNDER_CONSTRUCTION = false;
@@ -8369,6 +8370,7 @@
     const JW_PERIODS = [1, 2, 3, 4, 5, 6, 7];
 
     let jwLoaded = false;
+    let jwLoading = false;   // 初回（使用中版）自動ロードの二重実行防止
     let jwVersions = [];
     let jwActiveVersionId = '';
     let jwTeachers = [];        // 使用中版の教員一覧
@@ -8450,14 +8452,20 @@
         return;
       }
       showScreen('jw');
-      if (jwLoaded) return;
-      jwEl('jwLoadStatus').textContent = '時間割データを読み込んでいます...';
+      // 読み込み済みなら再読み込みしない（セッションキャッシュ維持）。
+      // 未読み込み（ログイン後最初に開いたとき）は使用中の版を必ず自動ロードする。
+      if (jwLoaded || jwLoading) return;
+      jwLoading = true;
+      jwEl('jwLoadStatus').textContent = '使用中の時間割を読み込んでいます...';
+      jwEl('jwVersionLabel').textContent = '使用中の時間割を読み込んでいます...';
       jwEl('jwLoadError').textContent = '';
       try {
         const res = await callGas(Object.assign({ action: 'jwGetInit' }, jwAuth()));
         if (res.status !== 'success') throw new Error(res.message || '読み込みに失敗しました。');
+        if (!res.activeVersionId) throw new Error('使用中の時間割が登録されていません。教務の先生に確認してください。');
         jwVersions = res.versions || [];
-        jwActiveVersionId = res.activeVersionId || '';
+        jwActiveVersionId = res.activeVersionId;
+        // 検索（コマ変更・三角替え）は常にこの使用中版の教員データで行う
         jwTeachers = res.teachers || [];
         jwViewTeachers = jwTeachers;
         jwViewVersionId = jwActiveVersionId;
@@ -8471,8 +8479,35 @@
         jwSetupAfterInit();
       } catch (err) {
         jwEl('jwLoadStatus').textContent = '';
+        jwEl('jwVersionLabel').textContent = '';
         jwEl('jwLoadError').textContent = 'エラー: ' + err.message;
+      } finally {
+        jwLoading = false;
       }
+    }
+
+    // 使用中版の自動ロードが終わるまで検索させない（古い・空のデータで検索防止）
+    function jwEnsureLoaded() {
+      if (jwLoaded) return true;
+      jwEl('jwLoadStatus').textContent = '使用中の時間割を読み込んでいます。読み込み完了後に検索してください。';
+      openJwApp();
+      return false;
+    }
+
+    // 時間割タブで使用中ではない版を表示しているときの注意表示
+    function jwUpdateViewVersionWarning() {
+      const el = jwEl('jwViewVersionWarning');
+      if (!el) return;
+      const viewing = jwVersions.find(v => v.id === jwViewVersionId);
+      const active = jwVersions.find(v => v.id === jwActiveVersionId);
+      if (!viewing || !active || jwViewVersionId === jwActiveVersionId) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = '⚠ 表示中の「' + viewing.name + '」は使用中の時間割ではありません（閲覧のみ）。'
+        + 'コマ変更検索・三角替え検索は使用中の時間割「' + active.name + '」で行われます。';
+      el.classList.remove('hidden');
     }
 
     function jwSetupAfterInit() {
@@ -8503,6 +8538,7 @@
       jwRenderMyGrid();
       jwSetupTriangle();
       jwSetupVersionSelect();
+      jwUpdateViewVersionWarning();
       jwRenderAllTable();
       if (jwIsAdmin || jwCanEditRecords) { jwRenderShozokuTable(); jwRenderMappingTable(); }
     }
@@ -8839,6 +8875,7 @@
     }
 
     jwEl('jwTriSearchBtn').addEventListener('click', () => {
+      if (!jwEnsureLoaded()) return;
       const me = jwTeacherByName(jwEl('jwTriTeacher').value);
       const resultEl = jwEl('jwTriResult');
       if (!me || !jwEl('jwTriGive').value || !jwEl('jwTriWant').value) {
@@ -9202,6 +9239,7 @@
       if (versionId === jwActiveVersionId) {
         jwViewTeachers = jwTeachers;
         jwViewVersionId = versionId;
+        jwUpdateViewVersionWarning();
         jwRenderAllTable();
         return;
       }
@@ -9212,8 +9250,13 @@
         jwViewTeachers = res.teachers || [];
         jwViewVersionId = versionId;
         jwEl('jwAllStatus').textContent = '';
+        jwUpdateViewVersionWarning();
         jwRenderAllTable();
       } catch (err) {
+        // 読み込めなかった版を選択したままにしない（表示中の版に戻す）
+        jwEl('jwVersionSelect').value = jwViewVersionId;
+        jwUpdateDeleteVersionBtn();
+        jwUpdateViewVersionWarning();
         jwEl('jwAllStatus').textContent = 'エラー: ' + err.message;
       }
     });
@@ -9554,9 +9597,20 @@
 
     function jwResetOnLogout() {
       jwLoaded = false;
+      jwLoading = false;
       jwTeachers = [];
       jwViewTeachers = [];
       jwVersions = [];
+      jwActiveVersionId = '';
+      jwViewVersionId = '';
+      // 前回ログイン時の表示（版名・全体表など）を残さない
+      jwEl('jwVersionLabel').textContent = '';
+      jwEl('jwVersionSelect').innerHTML = '';
+      jwEl('jwAllTable').innerHTML = '';
+      jwEl('jwMyGrid').innerHTML = '';
+      jwEl('jwTeacherSelect').innerHTML = '';
+      jwEl('jwTriTeacher').innerHTML = '';
+      jwUpdateViewVersionWarning();
       jwSelectedSlot = null;
       jwSelectedCandidate = null;
       jwLastRecord = null;
