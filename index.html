@@ -1612,7 +1612,7 @@
         <div id="tileJw" class="portal-tile">
           <div>
             <div class="tile-icon">🕐</div>
-            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.3.0</span></div>
+            <div class="tile-title">時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.4.0</span></div>
             <div class="tile-desc">
               変更したいコマから自習監督・授業交換の候補を探して登録します。三角替え検索、蓄積データの検索、時間割の閲覧もできます。
             </div>
@@ -2333,7 +2333,7 @@
   <div id="jwAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.3.0</span></h2>
+        <h2 style="margin-bottom:6px;">🕐 時間割変更ソフトONBIN <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v2.4.0</span></h2>
         <span id="jwVersionLabel" style="font-size:0.85rem; color:var(--text-muted);"></span>
       </div>
       <div id="jwLoadStatus" class="status-msg"></div>
@@ -2579,6 +2579,7 @@
             <input id="jwAllSearch" placeholder="例：森">
           </div>
           <button type="button" id="jwSetActiveBtn" class="btn-outline hidden" style="padding:9px 14px;">この版を使用中にする</button>
+          <button type="button" id="jwDeleteVersionBtn" class="btn-danger hidden" style="padding:9px 14px;">この版を削除</button>
         </div>
         <div id="jwAllStatus" class="status-msg"></div>
         <div style="overflow:auto; max-height:70vh; border:1px solid var(--border-light); border-radius:8px;">
@@ -8357,7 +8358,7 @@
     });
 
     // ==========================================
-    // 時間割変更ソフトONBIN v2.3.0
+    // 時間割変更ソフトONBIN v2.4.0
     // ==========================================
     // 公開時はこのフラグを false にすると全教員が利用できる
     const JW_UNDER_CONSTRUCTION = false;
@@ -8494,6 +8495,8 @@
       // 管理者エリア
       jwEl('jwAdminArea').classList.toggle('hidden', !(jwIsAdmin || jwCanEditRecords));
       jwEl('jwSetActiveBtn').classList.toggle('hidden', !(jwIsAdmin || jwCanEditRecords));
+      jwEl('jwDeleteVersionBtn').classList.toggle('hidden', !(jwIsAdmin || jwCanEditRecords));
+      jwUpdateDeleteVersionBtn();
       jwRenderMyGrid();
       jwSetupTriangle();
       jwSetupVersionSelect();
@@ -9132,6 +9135,16 @@
     }
 
     // --- 5. 時間割 ---
+
+    // 使用中の版は削除不可（ボタン無効化。サーバー側でも判定）
+    function jwUpdateDeleteVersionBtn() {
+      const btn = jwEl('jwDeleteVersionBtn');
+      if (!btn) return;
+      const versionId = jwEl('jwVersionSelect').value;
+      const isActive = !versionId || versionId === jwActiveVersionId;
+      btn.disabled = isActive;
+      btn.title = isActive ? '使用中の版は削除できません' : '表示中の版を削除します';
+    }
     function jwSetupVersionSelect() {
       const sel = jwEl('jwVersionSelect');
       sel.innerHTML = jwVersions.map(v =>
@@ -9139,8 +9152,10 @@
         + (v.id === jwActiveVersionId ? '（使用中）' : '') + '</option>'
       ).join('');
       sel.value = jwViewVersionId;
+      jwUpdateDeleteVersionBtn();
     }
     jwEl('jwVersionSelect').addEventListener('change', async () => {
+      jwUpdateDeleteVersionBtn();
       const versionId = jwEl('jwVersionSelect').value;
       if (versionId === jwActiveVersionId) {
         jwViewTeachers = jwTeachers;
@@ -9195,6 +9210,31 @@
       try {
         const res = await callGas(Object.assign({ action: 'jwSetActiveVersion', versionId }, jwAuth()));
         if (res.status !== 'success') throw new Error(res.message || '切り替えに失敗しました。');
+        jwLoaded = false;
+        jwEl('jwAllStatus').textContent = '';
+        openJwApp();
+      } catch (err) {
+        jwEl('jwAllStatus').textContent = 'エラー: ' + err.message;
+      }
+    });
+
+    jwEl('jwDeleteVersionBtn').addEventListener('click', async () => {
+      const versionId = jwEl('jwVersionSelect').value;
+      const version = jwVersions.find(v => v.id === versionId);
+      if (!version) return;
+      if (versionId === jwActiveVersionId) {
+        jwEl('jwAllStatus').textContent = '使用中の版は削除できません。先に別の版を使用中に切り替えてください。';
+        return;
+      }
+      const label = '版名：' + version.name
+        + (version.createdAt ? '\n登録日時：' + version.createdAt : '')
+        + (version.createdBy ? '\n登録者：' + version.createdBy : '');
+      if (!confirm('この時間割の版を削除しますか？\n' + label
+        + '\n\nこの版の時間割データも削除され、元に戻せません。変更記録は削除されません。')) return;
+      jwEl('jwAllStatus').textContent = '削除しています...';
+      try {
+        const res = await callGas(Object.assign({ action: 'jwDeleteVersion', versionId }, jwAuth()));
+        if (res.status !== 'success') throw new Error(res.message || '削除に失敗しました。');
         jwLoaded = false;
         jwEl('jwAllStatus').textContent = '';
         openJwApp();
