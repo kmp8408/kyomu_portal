@@ -1666,7 +1666,7 @@
         <div id="tileAbc" class="portal-tile">
           <div>
             <div class="tile-icon">🧮</div>
-            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.4.2</span></div>
+            <div class="tile-title">ABC計算くんR <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.4.3</span></div>
             <div class="tile-desc">
               前期・後期の知識点・思考点・主体性から、観点別評価・仮評定・年度評定を自動計算します。詳細モード（素点・平常点・除外）と見込み点の代入にも対応（Excel入出力・コピペ対応）。
             </div>
@@ -2255,7 +2255,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <h2>🧮 ABC計算くんR</h2>
-          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.4.2</span>
+          <span class="version-tag" style="background: var(--accent-light); color: var(--accent); border-color: #bae6fd;">v1.4.3</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">表示：</span>
@@ -7167,9 +7167,9 @@
     
     // ==========================================
     // 4-3. ABC計算くんR モジュール（ブラウザ完結）
-    // v1.4.2: 簡易/詳細モード＋見込み点代入
+    // v1.4.3: 簡易/詳細モード＋見込み点代入
     // ==========================================
-    const ABC_VERSION = 'v1.4.2';
+    const ABC_VERSION = 'v1.4.3';
 
     // cluc!AA2:AJ30 平均点別判定基準表
     const ABC_AVG_THRESHOLDS = [
@@ -7375,14 +7375,68 @@
     }
 
     function getSampleAbcRows() {
-      const samples = [
-        { cls: 'A', num: '1', name: '賢明太郎', zK: '81', zS: '72', zH: 'A', kK: '100', kS: '65', kH: 'A',
-          zMidK: '40', zMidS: '35', zMidT: '75', zFinK: '42', zFinS: '38', zFinT: '80', zHei1: '80', zHei2: '85' },
-        { cls: 'A', num: '2', name: '賢明次郎', zK: '90', zS: '85', zH: 'A', kK: '93', kS: '65', kH: 'A',
-          zMidK: '45', zMidS: '40', zMidT: '85', zFinK: '44', zFinS: '41', zFinT: '85', zHei1: '90', zHei2: '88' },
-        { cls: 'A', num: '3', name: '賢明花子', zK: '', zS: '', zH: 'A', kK: '97', kS: '65', kH: 'A' },
-        { cls: 'A', num: '4', name: '賢明梅子', zK: '88', zS: '86', zH: 'A', kK: '100', kS: '65', kH: 'A' }
-      ].map(r => abcEnsureRow(Object.assign(createEmptyAbcRow(), r)));
+      // Aクラス20人・Bクラス10人。名前はあいうえお順の歴史上の人物。
+      // 4人目（井伊直弼）は前期期末を欠席した想定で、空欄＋除外1とし、
+      // 「見込み」ボタンの使い方を試せるようにしてある。
+      const names = [
+        '明智光秀', '足利尊氏', '安倍晴明', '井伊直弼', '石田三成',
+        '伊藤博文', '上杉謙信', '榎本武揚', '織田信長', '勝海舟',
+        '加藤清正', '木戸孝允', '楠木正成', '黒田官兵衛', '西郷隆盛',
+        '坂本龍馬', '真田幸村', '島津義弘', '菅原道真', '平清盛',
+        '武田信玄', '伊達政宗', '長宗我部元親', '徳川家康', '豊臣秀吉',
+        '中臣鎌足', '新渡戸稲造', '服部半蔵', '平賀源内', '福沢諭吉'
+      ];
+      // 各生徒の基礎的な得点水準（素点合計・知識点などの目安）
+      const base = [
+        78, 64, 88, 72, 70, 85, 82, 58, 90, 76,
+        74, 84, 61, 80, 77, 83, 75, 69, 92, 66,
+        81, 73, 56, 87, 89, 52, 86, 67, 79, 91
+      ];
+      const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+      // テストごとの素点（知識・思考・合計）。合計は必ず知識＋思考に一致させる
+      const sotan = (b, seed) => {
+        const k = clamp((b + ((seed * 7) % 9) - 4) * 0.52);
+        const s = clamp((b - 2 + ((seed * 5) % 9) - 4) * 0.48);
+        return [String(k), String(s), String(k + s)];
+      };
+      const shutai = (b, seed) => {
+        const v = b + ((seed * 3) % 11) - 5;
+        return v >= 80 ? 'A' : v >= 60 ? 'B' : 'C';
+      };
+      const samples = names.map((name, i) => {
+        const b = base[i];
+        const [zMidK, zMidS, zMidT] = sotan(b, i + 1);
+        const [zFinK, zFinS, zFinT] = sotan(b + 2, i + 11);
+        const [kMidK, kMidS, kMidT] = sotan(b + 1, i + 21);
+        const [kFinK, kFinS, kFinT] = sotan(b + 3, i + 31);
+        const midTotal = Number(zMidT);
+        const row = {
+          cls: i < 20 ? 'A' : 'B',
+          num: String(i < 20 ? i + 1 : i - 19),
+          name,
+          zMidK, zMidS, zMidT, zMidEx: '0',
+          zMidHyotei: String(midTotal >= 85 ? 5 : midTotal >= 70 ? 4 : midTotal >= 55 ? 3 : midTotal >= 40 ? 2 : 1),
+          zFinK, zFinS, zFinT, zFinEx: '0',
+          zHei1: String(clamp(b + ((i * 5) % 11) - 5)),
+          zHei2: String(clamp(b + 2 + ((i * 7) % 11) - 5)),
+          zK: String(clamp(b + 1 + ((i * 3) % 7) - 3)),
+          zS: String(clamp(b - 3 + ((i * 4) % 7) - 3)),
+          zH: shutai(b, i + 1),
+          kMidK, kMidS, kMidT, kMidEx: '0',
+          kFinK, kFinS, kFinT, kFinEx: '0',
+          kHei1: String(clamp(b + 1 + ((i * 6) % 11) - 5)),
+          kHei2: String(clamp(b + 3 + ((i * 8) % 11) - 5)),
+          kK: String(clamp(b + 3 + ((i * 4) % 7) - 3)),
+          kS: String(clamp(b - 1 + ((i * 5) % 7) - 3)),
+          kH: shutai(b + 2, i + 7)
+        };
+        if (i === 3) {
+          // 前期期末欠席：素点は空欄、除外1。前期の知識点・思考点も未確定として空欄
+          row.zFinK = ''; row.zFinS = ''; row.zFinT = ''; row.zFinEx = '1';
+          row.zK = ''; row.zS = '';
+        }
+        return abcEnsureRow(Object.assign(createEmptyAbcRow(), row));
+      });
       while (samples.length < 45) samples.push(createEmptyAbcRow());
       return samples;
     }
