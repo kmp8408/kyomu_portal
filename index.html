@@ -1487,8 +1487,24 @@
     .gh-pdca-table thead th { background: #f3f4f6; text-align: center; }
     .gh-pdca-no { text-align: center; font-weight: 700; font-size: 1rem; }
     .gh-pdca-upd { color: var(--text-muted, #6b7280); font-size: 0.72rem; }
-    .gh-pdca-sticky { position: sticky; top: 0; z-index: 50; background: #fff; border: 1px solid var(--border-light, #d1d5db);
-      border-radius: 10px; padding: 10px 14px; margin: 8px 0 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-height: 62vh; overflow: auto; }
+    /* PDCAコメント編集: 左=参照グラフデータ、右=入力フォーム（スクロール追随） */
+    .gh-pdca-edit-layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+    .gh-pdca-results-col { min-width: 0; }
+    .gh-pdca-form-col { min-width: 0; position: sticky; top: 76px; z-index: 50; }
+    .gh-pdca-sticky { background: #fff; border: 1px solid var(--border-light, #d1d5db);
+      border-radius: 10px; padding: 10px 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+      max-height: calc(100vh - 92px); overflow: auto; box-sizing: border-box; }
+    .gh-pdca-edit-layout .gh-pdca-form-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1024px) {
+      /* 狭い画面では上下に戻す（入力フォームを先頭に置き、上部に追随させる） */
+      .gh-pdca-edit-layout { grid-template-columns: minmax(0, 1fr); }
+      .gh-pdca-form-col { order: -1; }
+      .gh-pdca-sticky { max-height: 62vh; }
+      .gh-pdca-edit-layout .gh-pdca-form-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .gh-pdca-edit-layout .gh-pdca-form-grid { grid-template-columns: 1fr; }
+    }
     .gh-pdca-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .gh-pdca-form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 700; }
     .gh-pdca-form-grid textarea, .gh-pdca-form-grid input { padding: 7px; border: 1px solid var(--border-light, #d1d5db);
@@ -1662,7 +1678,7 @@
         <div id="tileGh" class="portal-tile">
           <div>
             <div class="tile-icon">📊</div>
-            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.7.1</span></div>
+            <div class="tile-title">学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.8.0</span></div>
             <div class="tile-desc">
               学校評価アンケートの3年比較グラフを閲覧・印刷できます。元データの取込などの編集は、編集権限のある先生のみです。
             </div>
@@ -3302,7 +3318,7 @@
   <div id="ghAppView" class="container-wide hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.7.1</span></h2>
+        <h2 style="margin-bottom:6px;">📊 学校評価アンケート集計ソフト <span style="font-size:0.75rem; font-weight:bold; color:var(--accent); background:var(--accent-light); padding:1px 7px; border-radius:6px;">v1.8.0</span></h2>
         <button type="button" id="ghManualBtn" class="btn-outline" style="padding:6px 14px; font-size:0.85rem;">📖 マニュアル</button>
       </div>
       <div id="ghStatus" class="status-msg"></div>
@@ -3409,7 +3425,7 @@
 
       <div id="ghManualModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:flex; align-items:center; justify-content:center;">
         <div style="background:#fff; border-radius:12px; max-width:720px; width:92%; max-height:86vh; overflow:auto; padding:22px 26px;">
-          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.7.1</h3>
+          <h3 style="margin-top:0;">📖 学校評価アンケート集計ソフト マニュアル v1.8.0</h3>
           <div class="gh-note" style="font-size:0.92rem; color:inherit;">
             <p><b>毎年の手順</b></p>
             <ol style="line-height:1.9;">
@@ -3426,7 +3442,7 @@
               <li>自由記述は「自由記述」タブで確認できます。基準年度に記述がある設問だけが件数付きで表示されます（生徒・保護者・教職員とも同じ扱いです）。学年のチェックとキーワードで絞り込み、元データ順／学年順／クラス順／記述の長さ順に並び替えできます。「🖨 自由記述を印刷」は表示中の設問を現在の絞り込み・並び順のまま、「🖨 全設問を印刷」は記述がある全設問をまとめてA4で印刷します。</li>
               <li>教職員の大項目・行動項目・表示順は、「データ取込・管理」タブの「教職員対応表」で編集権限のある先生が変更できます。設問が増減した場合はここで対応表を直してください。</li>
               <li>同じ対象・年度を取り込み直すと上書き確認が出ます。教職員データが後から出た場合も、その時点で取り込めば3年比較に加わります。</li>
-              <li>「🔄 PDCA」タブでは、8つの大項目（＋全体共通）について、関連するアンケート結果を見ながらCheck・目標到達度・実際到達度・Actionを入力できます。閲覧は全先生可、コメント編集はadmin・評価編集・PDCA編集（ユーザー一覧管理で「🔄PDCA編集」）の先生のみ、構成（小項目・評価指標・Do・担当者・紐づけ）の編集と年度作成はadminのみです。結果表示は「関連絞り」（既定）と「全部ON」を切り替えられます。完成Excel（A3横2ページ）のダウンロードと、Plan/Do入りExcelの取り込み（admin）もできます。</li>
+              <li>「🔄 PDCA」タブでは、8つの大項目（＋全体共通）について、左側の関連するアンケート結果（グラフデータ）を見ながら、右側の入力フォームでCheck・目標到達度・実際到達度・Actionを入力できます。グラフをスクロールしても入力フォームはついてきます（狭い画面では上下表示に戻ります）。閲覧は全先生可、コメント編集はadmin・評価編集・PDCA編集（ユーザー一覧管理で「🔄PDCA編集」）の先生のみ、構成（小項目・評価指標・Do・担当者・紐づけ）の編集と年度作成はadminのみです。結果表示は「関連絞り」（既定）と「全部ON」を切り替えられます。完成Excel（A3横2ページ）のダウンロードと、Plan/Do入りExcelの取り込み（admin）もできます。</li>
               <li>閲覧・印刷・Excelダウンロードは全先生が利用できます。データの取込・削除、母数の入力、表紙情報・教職員対応表の変更は編集権限のある先生だけができます（admin、またはユーザー一覧管理で「📊評価編集」にチェックが付いた先生）。編集権限がない先生の画面には「データ取込・管理」タブと母数の入力欄は表示されません。</li>
             </ul>
           </div>
@@ -15180,7 +15196,7 @@ function ghPdcaCircled(n) {
 }
 
 // ============================================================
-    // 学校評価アンケート集計ソフト v1.7.1（全教員閲覧可・編集はhyoka権限、PDCA Excel入出力）
+    // 学校評価アンケート集計ソフト v1.8.0（全教員閲覧可・編集はhyoka権限、PDCA Excel入出力）
     // ============================================================
     const ghAppView = document.getElementById('ghAppView');
     let ghAvailable = {};   // target -> {year: respondents}
@@ -16786,7 +16802,7 @@ function ghPdcaCircled(n) {
     }
 
 // ============================================================
-// 学校評価PDCA v1.7.1（閲覧=全員 / コメント編集=admin+hyoka+pdca /
+// 学校評価PDCA v1.8.0（閲覧=全員 / コメント編集=admin+hyoka+pdca /
 // 構成・紐づけ・年度作成=adminのみ）
 // ============================================================
 let ghPdca = null; // {year,years,majors,items,mapping,canEdit,isAdmin}
@@ -17169,10 +17185,11 @@ const canEdit = ghPdcaCanEdit() && no <= 8;
 let html = '<div class="gh-toolbar"><button type="button" id="ghPdcaBackBtn" class="btn-outline" style="padding:7px 14px;">← 一覧へ戻る</button>' +
 '<b>' + ghPdca.year + '年度　' + no + '．' + ghEsc(m.title) + '</b>' +
 (m.owner? '<span class="gh-note" style="margin:0;">担当：' + ghEsc(m.owner) + '</span>': '') + '</div>';
+let formHtml = '';
 if (no <= 8) {
 const item = ghPdcaDraft.find(i => i.subNo === ghPdcaSubNo) || ghPdcaDraft[0];
 const dis = canEdit? '': 'disabled';
-html += '<div class="gh-pdca-sticky" id="ghPdcaSticky">' +
+formHtml = '<div class="gh-pdca-form-col"><div class="gh-pdca-sticky" id="ghPdcaSticky">' +
 '<div class="gh-toolbar" style="margin:0 0 6px;">' +
 ghPdcaDraft.map(i => '<button type="button" class="sub-tab-btn' +
 (i.subNo === ghPdcaSubNo? ' active': '') + '" data-ghpdca-subtab="' + i.subNo + '">' +
@@ -17192,15 +17209,19 @@ ghPdcaCircled(i.subNo) + '</button>').join('') +
 '<label>実際到達度<input type="text" id="ghPdcaF_actual" value="' + ghEsc(item.actual) + '" ' + dis + '></label>' +
 '</div>' +
 (canEdit? '': '<p class="gh-note">コメント編集は admin・評価編集・PDCA編集の先生のみです（閲覧のみ）。</p>') +
-'</div></div>';
+'</div></div></div>';
 }
-html += '<div class="gh-toolbar"><b>アンケート結果</b>' +
+// 左=参照グラフデータ、右=入力フォーム（全体共通はフォームなしで結果のみ全幅）
+const resultsHtml = '<div class="gh-pdca-results-col"><div class="gh-toolbar"><b>アンケート結果</b>' +
 '<label><input type="radio" name="ghPdcaMode" value="related"' +
 (ghPdcaMode === 'related'? ' checked': '') + '> 関連絞り</label>' +
 '<label><input type="radio" name="ghPdcaMode" value="all"' +
 (ghPdcaMode === 'all'? ' checked': '') + '> 全部ON</label>' +
 '<span class="gh-note" style="margin:0;">肯定率は①とてもそう思う＋②そう思うの割合（全体）です。</span></div>' +
-'<div id="ghPdcaResults"><p class="gh-note">結果を読み込んでいます…</p></div>';
+'<div id="ghPdcaResults"><p class="gh-note">結果を読み込んでいます…</p></div></div>';
+html += formHtml
+? '<div class="gh-pdca-edit-layout">' + resultsHtml + formHtml + '</div>'
+: resultsHtml;
 ghEl('ghPdcaArea').innerHTML = html;
 ghEl('ghPdcaBackBtn').addEventListener('click', () => {
 ghPdcaOpenNo = null; ghPdcaDraft = null;
